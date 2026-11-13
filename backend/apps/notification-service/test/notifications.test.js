@@ -56,6 +56,26 @@ test('internal event ingestion requires key and creates valid producer events', 
   }
 });
 
+test('direct event delivery accepts object data', async () => {
+  const originalCreate = Notification.create;
+  let created;
+  Notification.create = async (notification) => {
+    created = notification;
+  };
+
+  try {
+    await eventConsumer.publishEvent({
+      event_id: 'direct-object-data',
+      type: 'event.published',
+      recipient_role: 'user',
+      data: { source: 'direct' },
+    });
+    assert.deepEqual(created.data, { source: 'direct' });
+  } finally {
+    Notification.create = originalCreate;
+  }
+});
+
 test('receipt schema and user mutations keep role notifications shared', async () => {
   assert.equal(Notification.schema.path('readAt'), undefined);
   assert.deepEqual(

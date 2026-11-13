@@ -9,7 +9,7 @@ async function publishEvent(event) {
 
 function parseMessage(message) {
   let data = {};
-  if (message.data) {
+  if (typeof message.data === 'string') {
     try {
       data = JSON.parse(message.data);
     } catch (_error) {
@@ -17,6 +17,8 @@ function parseMessage(message) {
       error.name = 'InvalidNotificationEvent';
       throw error;
     }
+  } else if (message.data && typeof message.data === 'object' && !Array.isArray(message.data)) {
+    data = message.data;
   }
   return { ...message, data };
 }
