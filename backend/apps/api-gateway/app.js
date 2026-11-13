@@ -21,7 +21,7 @@ proxy.on('error', handleProxyError);
 // Set the 'trust proxy' setting to 1 to ensure that the application correctly identifies the client's IP address when behind a reverse proxy or load balancer. This is important for accurate rate limiting and logging of client requests.
 app.set('trust proxy', 1);
 
-// Rate limiting middleware is applied globally to all routes. It uses Redis if REDIS_URL is set, otherwise it falls back to in-memory rate limiting for local development.
+// Rate limiting middleware is applied globally to all routes using in-memory counters.
 // The rate limit is set to 100 requests per minute per IP address. If the limit is exceeded, a 429 Too Many Requests response is returned.
 app.use(rateLimit({ windowMs: 60_000, max: 100 }));
 

@@ -32,7 +32,6 @@ Event service -> event_uploads volume
 | Nginx | `nginx` | 80 | Public entry point and gateway load balancer |
 | API gateway 1 | `gateway1` | 4000 → 4000 | Routing and JWT authentication |
 | API gateway 2 | `gateway2` | 4001 → 4000 | Routing and JWT authentication |
-| Redis | `redis` | 6379 | Shared Redis service |
 | Registration | `register` | 5001 | Account creation and password hashing |
 | Login | `login` | 5002 | Credential validation and JWT issuance |
 | Request | `request-service` | 8000 | Leave requests and pre-scholarship registrations |
@@ -42,7 +41,7 @@ Event service -> event_uploads volume
 | Member | `member-service` | 8004 | Member profiles and protected document history |
 | Notification | `notification-service` | 8005 | In-app notifications and user receipt state |
 
-MongoDB is external; Compose does not provision it. Node services use `MONGO_URI`; Python services use `MONGODB_URI`.
+MongoDB is external; Compose does not provision it. Node services use `MONGO_URI`; Python services use `MONGODB_URI`. Services use in-memory rate limiting and direct notification delivery; Redis is not required.
 
 ## Current limitations
 

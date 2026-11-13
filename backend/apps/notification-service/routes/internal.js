@@ -21,14 +21,14 @@ router.post('/events', async (req, res) => {
     return res.status(400).json({ message: 'data must be an object' });
   }
 
-  const streamId = await eventConsumer.publishEvent({
+  await eventConsumer.publishEvent({
     event_id: eventId.trim(),
     type,
     recipient_id: recipientId?.trim(),
     recipient_role: recipientRole?.trim(),
     data: data || {},
   });
-  res.status(202).json({ status: 'queued', streamId });
+  res.status(201).json({ status: 'created' });
 });
 
 module.exports = router;

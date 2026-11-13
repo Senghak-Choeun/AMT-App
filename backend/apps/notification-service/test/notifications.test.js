@@ -36,10 +36,10 @@ test.before(async () => {
 
 test.after(async () => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
 
-test('internal event ingestion requires key and queues valid producer events', async () => {
+test('internal event ingestion requires key and creates valid producer events', async () => {
   const originalPublishEvent = eventConsumer.publishEvent;
-  let queued;
-  eventConsumer.publishEvent = async (event) => { queued = event; return '1-0'; };
+  let created;
+  eventConsumer.publishEvent = async (event) => { created = event; return null; };
   try {
     const denied = await fetch(`${url}/api/v1/internal/events`, { method: 'POST' });
     assert.equal(denied.status, 401);
@@ -49,8 +49,8 @@ test('internal event ingestion requires key and queues valid producer events', a
       headers: { 'Content-Type': 'application/json', 'x-internal-api-key': 'notification-test-key' },
       body: JSON.stringify({ event_id: 'event-service:1:published', type: 'event.published', recipient_role: 'user' }),
     });
-    assert.deepEqual(await accepted.json(), { status: 'queued', streamId: '1-0' });
-    assert.deepEqual(queued, { event_id: 'event-service:1:published', type: 'event.published', recipient_id: undefined, recipient_role: 'user', data: {} });
+    assert.deepEqual(await accepted.json(), { status: 'created' });
+    assert.deepEqual(created, { event_id: 'event-service:1:published', type: 'event.published', recipient_id: undefined, recipient_role: 'user', data: {} });
   } finally {
     eventConsumer.publishEvent = originalPublishEvent;
   }

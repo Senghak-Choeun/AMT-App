@@ -1,10 +1,10 @@
 # Notification Service
 
-Express service that stores in-app notifications in MongoDB and consumes trusted notification events from a Redis Stream.
+Express service that stores in-app notifications in MongoDB and accepts trusted internal notification events.
 
 ## Configuration
 
-Copy `.env.example` to `.env`, then configure the MongoDB URI, the same JWT secret used by the login service, Redis, and `INTERNAL_API_KEY`.
+Copy `.env.example` to `.env`, then configure the MongoDB URI, the same JWT secret used by the login service, and `INTERNAL_API_KEY`.
 
 ## User API
 
@@ -38,7 +38,7 @@ Supported event types are `request.approved`, `request.rejected`, `attendance.ab
 
 Event service publishes `event.published` when an event becomes published and `event.updated` for later published-event changes. Attendance service publishes `attendance.absent` when an admin marks a record absent, otherwise `attendance.corrected` after an admin correction. Both call `POST /api/v1/internal/events` directly with `x-internal-api-key`; it is not exposed for mobile clients. Producer delivery has a three-second timeout and does not roll back completed source writes; retry failed deliveries from an outbox when guaranteed delivery is required.
 
-At-least-once Redis delivery is made idempotent using a unique `event_id` plus recipient constraint.
+Direct notification delivery is idempotent using a unique `event_id` plus recipient constraint.
 
 ## Read and delete state
 

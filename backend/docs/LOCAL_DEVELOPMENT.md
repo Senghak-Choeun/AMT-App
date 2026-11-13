@@ -1,14 +1,34 @@
 # Local Development
 
-Create service-specific `.env` files first. Run each command from repository root in separate terminal.
+Copy the root environment template and edit the MongoDB credentials and secrets:
+
+```bash
+cp .env.example .env
+```
+
+Start every backend service without Docker:
+
+```bash
+./run-all.sh
+```
+
+The launcher exports the root `.env` to every process, starts Node services with
+their actual entrypoints, and starts the FastAPI services with `uv run uvicorn`.
+Redis is not required; rate limiting is in-memory and notifications are delivered directly.
+It stops all child processes when you press `Ctrl+C`.
+
+To start services manually, run each command from the backend root in a separate terminal:
 
 ```bash
 cd apps/api-gateway && npm ci && node server.js
 cd apps/registration-service && npm ci && node index.js
 cd apps/login-service && npm ci && node index.js
 cd apps/attendance-service && npm ci && node server.js
+cd apps/notification-service && npm ci && node server.js
 cd apps/request-service && uv sync && uv run uvicorn app.main:app --reload --port 8000
 cd apps/event-service && uv sync && uv run uvicorn app.main:app --reload --port 8001
+cd apps/library-service && uv sync && uv run uvicorn app.main:app --reload --port 8003
+cd apps/member-service && uv sync && uv run uvicorn app.main:app --reload --port 8004
 ```
 
 Run service tests:
