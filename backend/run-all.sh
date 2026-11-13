@@ -9,14 +9,31 @@ if [[ ! -f "$BACKEND_DIR/.env" ]]; then
   exit 1
 fi
 
-set -a
-# shellcheck disable=SC1091
-source "$BACKEND_DIR/.env"
-set +a
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%$'\r'}"
+  line="${line#$'\ufeff'}"
+  [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+
+  if [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+    export "${BASH_REMATCH[2]}=${BASH_REMATCH[3]}"
+  else
+    echo "Invalid environment line in $BACKEND_DIR/.env" >&2
+    exit 1
+  fi
+done < "$BACKEND_DIR/.env"
 
 : "${JWT_SECRET:?JWT_SECRET is required in backend/.env}"
 : "${MONGO_URI:?MONGO_URI is required in backend/.env}"
 : "${MONGODB_URI:?MONGODB_URI is required in backend/.env}"
+
+if command -v uv >/dev/null 2>&1; then
+  uv_runner=(uv)
+elif command -v py >/dev/null 2>&1; then
+  uv_runner=(py -m uv)
+else
+  echo "uv is required for Python services. Install it with: py -m pip install uv" >&2
+  exit 1
+fi
 
 children=()
 
@@ -38,7 +55,7 @@ start_python() {
   echo "Starting $service..."
   (
     cd "$APPS_DIR/$service"
-    exec uv run uvicorn app.main:app --host 127.0.0.1 --port "$port"
+    exec "${uv_runner[@]}" run uvicorn app.main:app --host 127.0.0.1 --port "$port"
   ) &
   children+=("$!")
 }
