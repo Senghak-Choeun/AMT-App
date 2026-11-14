@@ -10,7 +10,7 @@
     --color-card: #fff8e7;
     --color-muted: #f6eecf;
     --color-muted-foreground: rgba(0, 0, 0, 0.6);
-    --color-primary: #081126;
+    --color-primary: #003f76;
     --color-accent: #ea7a53;
     --color-border: rgba(0, 0, 0, 0.1);
     --color-success: #16a34a;
@@ -37,12 +37,18 @@
     --spacing-24: 96px;
     --spacing-30: 120px;
 
-    --font-sans: sans-regular;
-    --font-sans-light: sans-light;
-    --font-sans-medium: sans-medium;
-    --font-sans-semibold: sans-semibold;
-    --font-sans-bold: sans-bold;
-    --font-sans-extrabold: sans-extrabold;
+    --font-sans: JakartaSans;
+    --font-sans-light: JakartaSans;
+    --font-sans-medium: JakartaSans-Medium;
+    --font-sans-semibold: JakartaSans-SemiBold;
+    --font-sans-bold: JakartaSans-Bold;
+    --font-sans-extrabold: JakartaSans-ExtraBold;
+    --font-inter: Inter;
+    --font-inter-bold: Inter-Bold;
+    --font-inter-extrabold: Inter-ExtraBold;
+    --font-jakarta: JakartaSans;
+    --font-jakarta-bold: JakartaSans-Bold;
+    --font-khmer: Komtumruy;
 }
 
 @layer components {

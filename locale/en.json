@@ -1,0 +1,12 @@
+{
+  "appTitle": "AMT-Super App",
+  "splashDescription": "សមាគម សិស្ស-និស្សិតអាហារូបករណ៍\nសម្ដេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន និងសម្ដេចកិត្តិព្រឹទ្ធបណ្ឌិត",
+  "language": "Language",
+  "switchToKhmer": "ខ្មែរ",
+  "switchToEnglish": "English",
+  "exampleTitle": "Typography and language",
+  "jakartaExample": "Apple (Jakarta Sans)",
+  "interExample": "Heading (Inter)",
+  "khmerExample": "អត្ថបទគំរូជាភាសាខ្មែរ (Komtumruy)",
+  "exampleDescription": "This page verifies the configured fonts, theme color, and locale state."
+}
