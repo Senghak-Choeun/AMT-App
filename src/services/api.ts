@@ -25,7 +25,48 @@ export type LeaveRequestPayload = {
   end_date: string;
 };
 
+export type MemberProfile = {
+  id: string;
+  user_id: string;
+  email: string;
+  role: string;
+  full_name: string | null;
+  phone: string | null;
+  address: string | null;
+  date_of_birth: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HomeEvent = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  start_at: string;
+  end_at: string | null;
+  status: string;
+  images: string[];
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type UnreadNotificationCount = {
+  unreadCount: number;
+};
+
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:4000';
+
+export function getGatewayAssetUrl(assetUrl: string): string {
+  const parsed = new URL(assetUrl, API_BASE_URL);
+  const uploadPath = parsed.pathname.match(/\/uploads\/events\/[^/]+$/)?.[0];
+  if (!uploadPath) return parsed.toString();
+
+  const gatewayBase = API_BASE_URL.replace(/\/$/, '');
+  return `${gatewayBase}/event${uploadPath}`;
+}
 
 type JsonRequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
@@ -94,4 +135,19 @@ export function createLeaveRequest(
 
 export function getMyLeaveRequests(token: string): Promise<unknown[]> {
   return authRequest<unknown[]>('/request/leave-requests', token);
+}
+
+export function getMyProfile(token: string): Promise<MemberProfile> {
+  return authRequest<MemberProfile>('/members/api/v1/members/me', token);
+}
+
+export function getHomeEvents(token: string, limit = 20): Promise<HomeEvent[]> {
+  return authRequest<HomeEvent[]>(`/event/events?limit=${limit}`, token);
+}
+
+export function getUnreadNotificationCount(token: string): Promise<UnreadNotificationCount> {
+  return authRequest<UnreadNotificationCount>(
+    '/notification/api/v1/notifications/unread-count',
+    token,
+  );
 }

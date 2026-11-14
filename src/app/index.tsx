@@ -25,7 +25,7 @@ export default function App() {
         useNativeDriver: true,
       }).start(({ finished }) => {
         if (finished) {
-            router.replace('/example');
+            router.replace('/(tabs)');
             // Future authentication routing:
             // router.replace(token ? '/onboarding' : '/(auth)/sign-in');
         }
