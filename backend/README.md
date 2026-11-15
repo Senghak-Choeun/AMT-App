@@ -55,6 +55,16 @@ MongoDB is external; Compose does not provision it. Node services use `MONGO_URI
 - Shared JWT secret for login, gateway, request, event, and attendance services
 - Python 3.12 and `uv` for Python services outside Docker
 
+## Install deployment dependencies
+
+From the backend directory, install production dependencies for every app with a supported lockfile:
+
+```bash
+./install-dependencies.sh
+```
+
+The script uses `npm ci --omit=dev` for Node.js apps with `package-lock.json` and `uv sync --locked --no-dev` for FastAPI apps with `uv.lock`. It requires `npm` and `uv` to be installed.
+
 ## Configuration
 
 See [configuration guide](docs/CONFIGURATION.md).

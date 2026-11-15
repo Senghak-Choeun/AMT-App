@@ -13,7 +13,7 @@ Start every backend service without Docker:
 ```
 
 The launcher exports the root `.env` to every process, starts Node services with
-their actual entrypoints, and starts the FastAPI services with `uv run uvicorn`.
+their actual entrypoints, and starts the FastAPI services with `uv run python -m uvicorn`.
 Redis is not required; rate limiting is in-memory and notifications are delivered directly.
 It stops all child processes when you press `Ctrl+C`.
 
@@ -25,10 +25,10 @@ cd apps/registration-service && npm ci && node index.js
 cd apps/login-service && npm ci && node index.js
 cd apps/attendance-service && npm ci && node server.js
 cd apps/notification-service && npm ci && node server.js
-cd apps/request-service && uv sync && uv run uvicorn app.main:app --reload --port 8000
-cd apps/event-service && uv sync && uv run uvicorn app.main:app --reload --port 8001
-cd apps/library-service && uv sync && uv run uvicorn app.main:app --reload --port 8003
-cd apps/member-service && uv sync && uv run uvicorn app.main:app --reload --port 8004
+cd apps/request-service && uv sync && uv run python -m uvicorn app.main:app --reload --port 8000
+cd apps/event-service && uv sync && uv run python -m uvicorn app.main:app --reload --port 8001
+cd apps/library-service && uv sync && uv run python -m uvicorn app.main:app --reload --port 8003
+cd apps/member-service && uv sync && uv run python -m uvicorn app.main:app --reload --port 8004
 ```
 
 Run service tests:

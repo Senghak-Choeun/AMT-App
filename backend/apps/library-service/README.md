@@ -58,7 +58,7 @@ List endpoints return the total in an `X-Total-Count` header. `GET /health` is p
 ```bash
 uv sync
 cp .env.example .env        # set MONGODB_URI and the same JWT_SECRET as the auth service
-uv run uvicorn app.main:app --reload --port 8003
+uv run python -m uvicorn app.main:app --reload --port 8003
 ```
 
 Swagger UI: http://localhost:8003/docs

@@ -30,7 +30,7 @@ Requires Python 3.12, `uv`, reachable MongoDB, and JWT secret shared with login 
 curl -LsSf https://astral.sh/uv/install.sh | sh
 cp .env.example .env
 uv sync
-uv run uvicorn app.main:app --reload --port 8001
+uv run python -m uvicorn app.main:app --reload --port 8001
 ```
 
 Required configuration includes `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, and `JWT_ALGORITHM`. Storage settings include `PUBLIC_BASE_URL`, `UPLOAD_DIR`, `MAX_IMAGE_MB`, and `MAX_IMAGES_PER_EVENT`. Application startup pings MongoDB and fails when database is unreachable.
