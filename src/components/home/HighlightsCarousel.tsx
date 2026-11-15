@@ -62,9 +62,10 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
   const [selectedSlide, setSelectedSlide] = useState<CarouselSlide | null>(null);
   const { width: windowWidth } = useWindowDimensions();
   const copy = getTranslations(locale);
-  const cardWidth = Math.max(0, Math.min(windowWidth - 40, 430));
+  const contentWidth = Math.min(windowWidth, 520);
+  const cardWidth = Math.max(0, Math.min(contentWidth - 40, 430));
   const cardHeight = Math.round((cardWidth * 1365) / 2048);
-  const sideInset = Math.max((windowWidth - cardWidth) / 2, 20);
+  const sideInset = Math.max((contentWidth - cardWidth) / 2, 20);
   const interval = cardWidth + CARD_GAP;
   const imageHeaders = useMemo(
     () => token ? { Authorization: `Bearer ${token}` } : undefined,

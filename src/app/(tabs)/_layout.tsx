@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
@@ -25,6 +26,8 @@ function TabIcon({
 export default function TabLayout() {
   const locale = useAppStore((state) => state.locale);
   const copy = getTranslations(locale);
+  const insets = useSafeAreaInsets();
+  const tabBarBottomPadding = Math.max(insets.bottom, 5);
 
   return (
     <Tabs
@@ -34,10 +37,10 @@ export default function TabLayout() {
         tabBarActiveTintColor: '#1769AA',
         tabBarInactiveTintColor: '#8A96A3',
         tabBarStyle: {
-          height: 62,
+          height: 57 + tabBarBottomPadding,
           borderTopColor: '#E9EDF2',
           paddingTop: 5,
-          paddingBottom: 5,
+          paddingBottom: tabBarBottomPadding,
           backgroundColor: '#FFFFFF',
         },
         tabBarLabelStyle: {

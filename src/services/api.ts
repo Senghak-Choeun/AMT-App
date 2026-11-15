@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 // ==================================
 export type HealthResponse = {
   status: string;
@@ -60,7 +62,11 @@ export type UnreadNotificationCount = {
 
 // ==================================
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:4000';
+const expoHost = Constants.expoConfig?.hostUri?.split(':')[0];
+const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_URL
+  ?? (expoHost ? `http://${expoHost}:4000` : 'http://127.0.0.1:4000')
+).replace(/\/$/, '');
 
 export function getGatewayAssetUrl(assetUrl: string): string {
   const parsed = new URL(assetUrl, API_BASE_URL);

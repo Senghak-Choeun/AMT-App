@@ -64,7 +64,7 @@ export default function HomeScreen() {
       : getFallbackHomeNews(copy);
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']} style={{ width: '100%' }}>
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       <HomeHeader
         profile={data?.profile ?? null}
         unreadCount={data?.unreadCount ?? 0}
@@ -77,8 +77,7 @@ export default function HomeScreen() {
       />
       <ScrollView
         className="flex-1 bg-[#F8FAFC]"
-        style={{ width: '100%' }}
-        contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 20 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={() => void refresh()} tintColor="#1769AA" />
         }

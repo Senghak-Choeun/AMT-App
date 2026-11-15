@@ -9,11 +9,11 @@ export function ServiceCard({ service, onPress }: ServiceCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      className="w-[23%] items-center rounded-xl py-2 active:bg-slate-50"
+      className="w-[24%] min-w-0 items-center rounded-xl py-2 active:bg-slate-50"
       onPress={onPress}
     >
       <View
-        className="mb-2 h-11 w-11 items-center justify-center rounded-xl"
+        className="mb-2 h-11 w-11 shrink-0 items-center justify-center rounded-xl"
         style={{ backgroundColor: service.color }}
       >
         <ServiceIcon name={service.icon} color="#FFFFFF" />
