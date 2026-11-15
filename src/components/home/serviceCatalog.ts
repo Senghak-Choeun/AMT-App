@@ -1,22 +1,7 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
-
 import type { TranslationKey } from '@/i18n';
+import type { HomeService, HomeServiceDefinition } from '@/components/home/home.dto';
 
-type HomeServiceDefinition = {
-  key: string;
-  labelKey: TranslationKey;
-  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
-  color: string;
-};
-
-export type HomeService = {
-  key: string;
-  label: string;
-  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
-  color: string;
-};
-
+export type { HomeService } from '@/components/home/home.dto';
 export const homeServiceCatalog: HomeServiceDefinition[] = [
   {
     key: 'requests',

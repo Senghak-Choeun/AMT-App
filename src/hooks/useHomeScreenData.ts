@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { getHomeScreenData, type HomeScreenData } from '@/services/home';
-
+// ==================================
 type StoredHomeData = {
   token: string;
   data: HomeScreenData;
@@ -19,6 +19,7 @@ type HomeScreenState = {
   isRefreshing: boolean;
   refresh: () => Promise<void>;
 };
+// ==================================
 
 export function useHomeScreenData(token: string | null): HomeScreenState {
   const [storedData, setStoredData] = useState<StoredHomeData | null>(null);

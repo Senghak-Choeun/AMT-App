@@ -1,19 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import type { MemberProfile } from '@/services/api';
-
-type HomeHeaderProps = {
-  profile: MemberProfile | null;
-  unreadCount: number;
-  greeting: string;
-  languageLabel: string;
-  notificationsLabel: string;
-  languageValue: string;
-  onToggleLanguage: () => void;
-  onNotificationsPress: () => void;
-};
-
+import type { HomeHeaderProps } from '@/components/home/home.dto';
 export function HomeHeader({
   profile,
   unreadCount,

@@ -1,10 +1,6 @@
 import { Image, Text, View } from 'react-native';
 
-type HomeBannerProps = {
-  title: string;
-  subtitle: string;
-  logoLabel: string;
-};
+import type { HomeBannerProps } from '@/components/home/home.dto';
 
 export function HomeBanner({ title, subtitle, logoLabel }: HomeBannerProps) {
   return (

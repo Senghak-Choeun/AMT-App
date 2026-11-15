@@ -38,7 +38,7 @@ List endpoints return the total in an `X-Total-Count` header.
 ```bash
 uv sync
 cp .env.example .env        # set MONGODB_URI and the same JWT_SECRET as the auth service
-uv run uvicorn app.main:app --reload --port 8004
+uv run python -m uvicorn app.main:app --reload --port 8004
 ```
 
 Swagger UI: http://localhost:8004/docs

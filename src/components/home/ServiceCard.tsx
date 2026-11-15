@@ -1,14 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { ServiceIcon } from '@/components/home/ServiceIcon';
-import type { HomeService } from '@/components/home/serviceCatalog';
+import type { ServiceCardProps } from '@/components/home/home.dto';
 
-export type { HomeService } from '@/components/home/serviceCatalog';
-
-type ServiceCardProps = {
-  service: HomeService;
-  onPress: () => void;
-};
+export type { HomeService } from '@/components/home/home.dto';
 
 export function ServiceCard({ service, onPress }: ServiceCardProps) {
   return (

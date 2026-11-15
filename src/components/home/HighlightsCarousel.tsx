@@ -10,35 +10,22 @@ import {
   Text,
   View,
   useWindowDimensions,
-  type ImageSourcePropType,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import type { Locale } from '@/store/useAppStore';
-import type { HomeEvent } from '@/services/api';
 import { getGatewayAssetUrl } from '@/services/api';
+import type {
+  CarouselSlide,
+  CarouselSlideRendererProps,
+  HighlightsCarouselProps,
+  LocalHighlightAsset,
+} from '@/components/home/home.dto';
 import { getTranslations } from '@/i18n';
 import communityPhoto from '../../../assets/images/home/IMG_3255.jpg';
 import studentPhoto from '../../../assets/images/home/IMG_3256.jpg';
 import wellnessPhoto from '../../../assets/images/home/IMG_3257.jpg';
 import exchangePhoto from '../../../assets/images/home/IMG_3258.jpg';
-
-type CarouselSlide = {
-  id: string;
-  source: ImageSourcePropType;
-  title: string;
-  description: string;
-  event?: HomeEvent;
-};
-
-type LocalHighlightAsset = {
-  id: string;
-  source: ImageSourcePropType;
-  titleKey: 'highlightCommunityTitle' | 'highlightStudentsTitle' | 'highlightWellnessTitle' | 'highlightExchangeTitle';
-  descriptionKey: 'highlightCommunityDescription' | 'highlightStudentsDescription' | 'highlightWellnessDescription' | 'highlightExchangeDescription';
-};
-
 const localHighlightAssets: LocalHighlightAsset[] = [
   {
     id: 'community-ceremony',
@@ -65,12 +52,6 @@ const localHighlightAssets: LocalHighlightAsset[] = [
     descriptionKey: 'highlightExchangeDescription',
   },
 ];
-
-type HighlightsCarouselProps = {
-  events: HomeEvent[];
-  token: string | null;
-  locale: Locale;
-};
 
 const SLIDE_INTERVAL_MS = 5000;
 const CARD_GAP = 12;
@@ -143,7 +124,7 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
     );
   }
 
-  const renderSlide = ({ item, index }: { item: CarouselSlide; index: number }) => (
+  const renderSlide = ({ item, index }: CarouselSlideRendererProps) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${item.title}. ${copy.homeTapForDetails}`}

@@ -55,7 +55,7 @@ start_python() {
   echo "Starting $service..."
   (
     cd "$APPS_DIR/$service"
-    exec "${uv_runner[@]}" run uvicorn app.main:app --host 127.0.0.1 --port "$port"
+    exec "${uv_runner[@]}" run python -m uvicorn app.main:app --host 127.0.0.1 --port "$port"
   ) &
   children+=("$!")
 }

@@ -1,14 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image, Text, View } from 'react-native';
 
-type NewsCardProps = {
-  title: string;
-  description: string;
-  dateLabel: string;
-  logoLabel: string;
-  organizationLabel: string;
-  hasAttachments: boolean;
-};
+import type { NewsCardProps } from '@/components/home/home.dto';
 
 export function NewsCard({
   title,
