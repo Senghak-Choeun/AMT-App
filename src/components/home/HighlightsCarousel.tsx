@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -21,6 +22,7 @@ import type {
   HighlightsCarouselProps,
   LocalHighlightAsset,
 } from '@/components/home/home.dto';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTranslations } from '@/i18n';
 import communityPhoto from '../../../assets/images/home/IMG_3255.jpg';
 import studentPhoto from '../../../assets/images/home/IMG_3256.jpg';
@@ -57,12 +59,15 @@ const SLIDE_INTERVAL_MS = 5000;
 const CARD_GAP = 12;
 
 export function HighlightsCarousel({ events, token, locale }: HighlightsCarouselProps) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<CarouselSlide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedSlide, setSelectedSlide] = useState<CarouselSlide | null>(null);
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const copy = getTranslations(locale);
   const contentWidth = Math.min(windowWidth, 520);
+  const sheetImageHeight = Math.min(260, Math.max(190, windowHeight * 0.3));
   const cardWidth = Math.max(0, Math.min(contentWidth - 40, 430));
   const cardHeight = Math.round((cardWidth * 1365) / 2048);
   const sideInset = Math.max((contentWidth - cardWidth) / 2, 20);
@@ -202,44 +207,99 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
         visible={selectedSlide !== null}
         onRequestClose={() => setSelectedSlide(null)}
       >
-        <View className="flex-1 justify-end bg-black/50">
-          <View className="max-h-[82%] rounded-t-3xl bg-white p-5">
-            <View className="mb-4 flex-row items-start justify-between">
-              <Text className="mr-4 flex-1 font-khmer text-lg text-slate-900">
-                {selectedSlide?.title}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={copy.close}
-                className="h-9 w-9 items-center justify-center rounded-full bg-slate-100"
-                onPress={() => setSelectedSlide(null)}
+        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={copy.close}
+            onPress={() => setSelectedSlide(null)}
+            style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.5)' }]}
+          />
+          {selectedSlide ? (
+            <View
+              style={{
+                minHeight: windowHeight * 0.72,
+                maxHeight: windowHeight * 0.9,
+                overflow: 'hidden',
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                backgroundColor: '#FFFFFF',
+              }}
+            >
+              <Image
+                source={selectedSlide.source}
+                style={{ width: '100%', height: sheetImageHeight }}
+                resizeMode="cover"
+              />
+              <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}
+                showsVerticalScrollIndicator={false}
               >
-                <MaterialCommunityIcons name="close" size={20} color="#334155" />
-              </Pressable>
+                <Text className="font-khmer text-base font-semibold text-slate-900">
+                  {selectedSlide.title}
+                </Text>
+                {selectedEvent?.start_at ? (
+                  <Text className="mt-2 font-khmer text-xs text-slate-500">
+                    {copy.eventDate}: {new Date(selectedEvent.start_at).toLocaleDateString(locale === 'kh' ? 'km-KH' : 'en-US')}
+                  </Text>
+                ) : null}
+                {selectedEvent?.location ? (
+                  <Text className="mt-1 font-khmer text-xs text-slate-500">
+                    {copy.eventLocation}: {selectedEvent.location}
+                  </Text>
+                ) : null}
+                <Text className="mt-2 font-khmer text-sm leading-6 text-slate-600">
+                  {selectedSlide.description}
+                </Text>
+              </ScrollView>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  columnGap: 12,
+                  paddingHorizontal: 16,
+                  paddingTop: 12,
+                  paddingBottom: Math.max(insets.bottom, 16),
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: '#E5E7EB',
+                  backgroundColor: '#FFFFFF',
+                }}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setSelectedSlide(null)}
+                  style={{
+                    flex: 1,
+                    minHeight: 44,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderWidth: 1,
+                    borderColor: '#A7AFB8',
+                    borderRadius: 10,
+                    backgroundColor: '#FFFFFF',
+                  }}
+                >
+                  <Text className="font-khmer text-xs font-medium text-slate-700">{copy.close}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setSelectedSlide(null);
+                    router.push('/(tabs)/notifications');
+                  }}
+                  style={{
+                    flex: 1,
+                    minHeight: 44,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 10,
+                    backgroundColor: '#287BEA',
+                  }}
+                >
+                  <Text className="font-khmer text-xs font-semibold text-white">{copy.readMore}</Text>
+                </Pressable>
+              </View>
             </View>
-            <ScrollView className="shrink" showsVerticalScrollIndicator={false}>
-              {selectedSlide ? (
-                <Image
-                  source={selectedSlide.source}
-                  style={{ width: '100%', height: 240, borderRadius: 16, marginBottom: 16 }}
-                  resizeMode="stretch"
-                />
-              ) : null}
-              {selectedEvent?.start_at ? (
-                <Text className="mb-2 font-khmer text-xs text-slate-500">
-                  {copy.eventDate}: {new Date(selectedEvent.start_at).toLocaleDateString(locale === 'kh' ? 'km-KH' : 'en-US')}
-                </Text>
-              ) : null}
-              {selectedEvent?.location ? (
-                <Text className="mb-2 font-khmer text-xs text-slate-500">
-                  {copy.eventLocation}: {selectedEvent.location}
-                </Text>
-              ) : null}
-              <Text className="font-khmer text-sm leading-6 text-slate-700">
-                {selectedSlide?.description}
-              </Text>
-            </ScrollView>
-          </View>
+          ) : null}
         </View>
       </Modal>
     </View>

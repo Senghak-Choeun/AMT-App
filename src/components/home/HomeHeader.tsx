@@ -7,9 +7,11 @@ export function HomeHeader({
   unreadCount,
   greeting,
   languageLabel,
+  searchLabel,
   notificationsLabel,
   languageValue,
   onToggleLanguage,
+  onSearchPress,
   onNotificationsPress,
 }: HomeHeaderProps) {
   const displayName = profile?.full_name || profile?.email?.split('@')[0] || '';
@@ -28,6 +30,14 @@ export function HomeHeader({
           </Text>
         </View>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={searchLabel}
+        className="h-10 w-10 items-center justify-center rounded-full"
+        onPress={onSearchPress}
+      >
+        <MaterialCommunityIcons name="magnify" size={21} color="#475569" />
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={languageLabel}

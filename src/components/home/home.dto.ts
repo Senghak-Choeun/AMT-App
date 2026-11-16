@@ -53,9 +53,11 @@ export type HomeHeaderProps = {
   unreadCount: number;
   greeting: string;
   languageLabel: string;
+  searchLabel: string;
   notificationsLabel: string;
   languageValue: string;
   onToggleLanguage: () => void;
+  onSearchPress: () => void;
   onNotificationsPress: () => void;
 };
 

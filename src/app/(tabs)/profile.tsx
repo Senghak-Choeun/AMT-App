@@ -27,7 +27,10 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F8FAFC] px-5 pt-4" edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
         <Text className="font-khmer text-xl text-slate-900">{copy.tabProfile}</Text>
         <Text className="mt-1 font-khmer text-sm text-slate-500">{copy.profileDescription}</Text>
         {loading ? (
