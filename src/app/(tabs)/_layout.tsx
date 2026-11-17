@@ -1,48 +1,71 @@
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
-const tabIcons: Record<'index' | 'services' | 'notifications' | 'profile', ComponentProps<typeof MaterialCommunityIcons>['name']> = {
-  index: 'home-variant-outline',
-  services: 'view-grid-outline',
-  notifications: 'newspaper-variant-outline',
-  profile: 'account-circle-outline',
+type TabName = 'index' | 'services' | 'notifications' | 'profile';
+type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+const tabIcons: Record<TabName, { active: IconName; inactive: IconName }> = {
+  index: { active: 'home-variant', inactive: 'home-variant-outline' },
+  services: { active: 'view-grid', inactive: 'view-grid-outline' },
+  notifications: { active: 'newspaper-variant', inactive: 'newspaper-variant-outline' },
+  profile: { active: 'account-circle', inactive: 'account-circle-outline' },
 };
 
 function TabIcon({
   name,
   color,
+  focused,
 }: {
-  name: ComponentProps<typeof MaterialCommunityIcons>['name'];
+  name: TabName;
   color: string;
+  focused: boolean;
 }) {
-  return <MaterialCommunityIcons name={name} size={21} color={color} />;
+  return <MaterialCommunityIcons name={tabIcons[name][focused ? 'active' : 'inactive']} size={27} color={color} />;
 }
 
 export default function TabLayout() {
   const locale = useAppStore((state) => state.locale);
   const copy = getTranslations(locale);
+  const insets = useSafeAreaInsets();
+  const tabBarBottomPadding = Math.min(insets.bottom, 8);
+  const tabBarBottomMargin = Math.max(insets.bottom - tabBarBottomPadding, 8);
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: '#FFFFFF' },
-        tabBarActiveTintColor: '#1769AA',
-        tabBarInactiveTintColor: '#8A96A3',
-        tabBarStyle: {
-          height: 62,
-          borderTopColor: '#E9EDF2',
-          paddingTop: 5,
-          paddingBottom: 5,
-          backgroundColor: '#FFFFFF',
+        tabBarActiveTintColor: '#0866FF',
+        tabBarInactiveTintColor: '#202124',
+        tabBarShowLabel: false,
+        tabBarActiveBackgroundColor: '#E1EEFF',
+        tabBarItemStyle: {
+          borderRadius: 28,
+          overflow: 'hidden',
+          marginHorizontal: 4,
+          marginVertical: 3,
         },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans-Medium',
+        tabBarStyle: {
+          height: 60 + tabBarBottomPadding,
+          marginHorizontal: 12,
+          marginBottom: tabBarBottomMargin,
+          borderTopWidth: 0,
+          borderWidth: 1,
+          borderColor: '#E6E8EB',
+          borderRadius: 40,
+          paddingTop: 2,
+          paddingBottom: tabBarBottomPadding,
+          backgroundColor: '#FFFFFF',
+          shadowColor: '#17212B',
+          shadowOpacity: 0.12,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 8,
         },
       }}
     >
@@ -50,28 +73,28 @@ export default function TabLayout() {
         name="index"
         options={{
           title: copy.tabHome,
-          tabBarIcon: ({ color }) => <TabIcon name={tabIcons.index} color={String(color)} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="index" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="services"
         options={{
           title: copy.tabServices,
-          tabBarIcon: ({ color }) => <TabIcon name={tabIcons.services} color={String(color)} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="services" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="notifications"
         options={{
           title: copy.tabNotifications,
-          tabBarIcon: ({ color }) => <TabIcon name={tabIcons.notifications} color={String(color)} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="notifications" color={String(color)} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: copy.tabProfile,
-          tabBarIcon: ({ color }) => <TabIcon name={tabIcons.profile} color={String(color)} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="profile" color={String(color)} focused={focused} />,
         }}
       />
     </Tabs>

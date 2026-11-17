@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getTranslations } from '@/i18n';
@@ -27,31 +27,36 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F8FAFC] px-5 pt-4" edges={['top']}>
-      <Text className="font-khmer text-xl text-slate-900">{copy.tabProfile}</Text>
-      <Text className="mt-1 font-khmer text-sm text-slate-500">{copy.profileDescription}</Text>
-      {loading ? (
-        <View className="mt-8 items-center"><ActivityIndicator color="#1769AA" /></View>
-      ) : profile ? (
-        <View className="mt-5 rounded-2xl bg-white p-5">
-          <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-[#EAF3FC]">
-            <Text className="font-jakarta-bold text-xl text-primary">
-              {(profile.full_name || profile.email).slice(0, 1).toUpperCase()}
-            </Text>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
+        <Text className="font-khmer text-xl text-slate-900">{copy.tabProfile}</Text>
+        <Text className="mt-1 font-khmer text-sm text-slate-500">{copy.profileDescription}</Text>
+        {loading ? (
+          <View className="mt-8 items-center"><ActivityIndicator color="#1769AA" /></View>
+        ) : profile ? (
+          <View className="mt-5 rounded-2xl bg-white p-5">
+            <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-[#EAF3FC]">
+              <Text className="font-jakarta-bold text-xl text-primary">
+                {(profile.full_name || profile.email).slice(0, 1).toUpperCase()}
+              </Text>
+            </View>
+            <Text className="font-khmer text-lg text-slate-900">{profile.full_name || profile.email}</Text>
+            <ProfileField label={copy.email} value={profile.email} />
+            <ProfileField label={copy.phone} value={profile.phone || '—'} />
+            <ProfileField label={copy.role} value={profile.role} />
           </View>
-          <Text className="font-khmer text-lg text-slate-900">{profile.full_name || profile.email}</Text>
-          <ProfileField label={copy.email} value={profile.email} />
-          <ProfileField label={copy.phone} value={profile.phone || '—'} />
-          <ProfileField label={copy.role} value={profile.role} />
-        </View>
-      ) : token ? (
-        <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
-          {copy.homeErrorTitle}
-        </Text>
-      ) : (
-        <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
-          {copy.signInRequired}
-        </Text>
-      )}
+        ) : token ? (
+          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
+            {copy.homeErrorTitle}
+          </Text>
+        ) : (
+          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
+            {copy.signInRequired}
+          </Text>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
