@@ -19,13 +19,13 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
-import * as SplashScreen from 'expo-splash-screen';
+import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 
 import '@/global.css';
 
-SplashScreen.preventAutoHideAsync().catch(() => undefined);
+preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -47,7 +47,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync().catch(() => undefined);
+      hideAsync().catch(() => undefined);
     }
   }, [fontError, fontsLoaded]);
 

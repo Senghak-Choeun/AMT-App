@@ -1,60 +1,78 @@
-import { useEffect, useState } from 'react';
-import { Animated, Image, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Modal, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
-const SPLASH_DURATION = 2500;
+type Lang = 'kh' | 'en';
+
+const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
+  { code: 'kh', label: 'ភាសាខ្មែរ', flag: '🇰🇭' },
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+];
 
 export default function App() {
   const locale = useAppStore((state) => state.locale);
-  const [opacity] = useState(() => new Animated.Value(0));
-  const copy = getTranslations(locale);
-
-  useEffect(() => {
-    const fadeIn = Animated.timing(opacity, {
-      toValue: 1,
-      duration: 350,
-      useNativeDriver: true,
-    });
-    const timer = setTimeout(() => {
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 250,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) {
-            router.replace('/(tabs)');
-            // Future authentication routing:
-            // router.replace(token ? '/onboarding' : '/(auth)/sign-in');
-        }
-      });
-    }, SPLASH_DURATION - 250);
-
-    fadeIn.start();
-    return () => {
-      clearTimeout(timer);
-      opacity.stopAnimation();
-    };
-  }, [opacity]);
+  const setLocale = useAppStore((state) => state.setLocale);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const lang: Lang = locale;
 
   return (
-    <View className="flex-1 items-center justify-center bg-primary px-8">
-      <Animated.View className="items-center" style={{ opacity }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#03406F' }}>
+      <View className="splash-container">
+        <View className="splash-main">
         <Image
-          accessibilityLabel="AMT-Super App"
-          className="h-56 w-56"
+          accessibilityLabel="AMT logo"
           resizeMode="contain"
           source={require('../../assets/images/AMT-splash.png')}
+          className="splash-logo"
         />
-        <Text className="mt-8 text-center text-3xl font-inter-extrabold text-white">
-          {copy.appTitle}
-        </Text>
-        <Text className="mt-3 text-center text-base font-khmer leading-7 text-white/90">
-          {copy.splashDescription}
-        </Text>
-      </Animated.View>
-    </View>
+          <Text className="splash-title">AMT</Text>
+          <Text className="splash-subtitle">SUPER APP</Text>
+          <Text className="splash-description">
+            សមាគម សិស្ស-និស្សិតអាហារូបករណ៍{'\n'}
+            សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន និងសម្តេចកិត្តិព្រឹទ្ធបណ្ឌិត
+          </Text>
+          <View className="splash-divider" />
+        </View>
+
+        <View className="splash-actions">
+          <Pressable accessibilityRole="button" className="splash-primary" onPress={() => router.push('/(auth)/sign-in')}>
+            <MaterialCommunityIcons name="arrow-right" size={18} color="#FFFFFF" />
+            <Text className="splash-primary-text">ចាប់ផ្តើម</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" className="splash-language" onPress={() => setSheetOpen(true)}>
+            <MaterialCommunityIcons name="web" size={17} color="#FFFFFF" />
+            <Text className="splash-language-text">ជ្រើសរើសភាសា / Select Language</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <Modal animationType="slide" transparent visible={sheetOpen} onRequestClose={() => setSheetOpen(false)}>
+        <Pressable className="language-overlay" onPress={() => setSheetOpen(false)}>
+          <Pressable className="language-sheet" onPress={() => undefined}>
+            <View className="language-sheet-grip" />
+            {LANGUAGES.map((item, index) => (
+              <Pressable
+                key={item.code}
+                className={`language-option${index === 0 ? ' language-option-divider' : ''}`}
+                onPress={() => {
+                  setLocale(item.code);
+                  setSheetOpen(false);
+                }}
+              >
+                <Text className="language-flag">{item.flag}</Text>
+                <Text className="language-label">{item.label}</Text>
+                <View className={`language-radio${lang === item.code ? ' language-radio-active' : ''}`}>
+                  {lang === item.code ? <View className="language-radio-dot" /> : null}
+                </View>
+              </Pressable>
+            ))}
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </SafeAreaView>
   );
 }
