@@ -22,6 +22,24 @@ export type AuthResponse = {
   token: string;
 };
 
+export type RegisterPayload = {
+  name: string;
+  emailid: string;
+  pass: string;
+  mobile: string;
+};
+
+export type RegisterResponse = {
+  message: string;
+  user: {
+    _id: string;
+    name: string;
+    emailid: string;
+    mobile: number;
+    role: 'user' | 'admin';
+  };
+};
+
 export type LeaveRequestPayload = {
   reason: string;
   start_date: string;
@@ -127,6 +145,13 @@ export function getBackendHealth(): Promise<HealthResponse> {
 
 export function login(payload: LoginPayload): Promise<AuthResponse> {
   return publicRequest<AuthResponse>('/auth/login', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export function register(payload: RegisterPayload): Promise<RegisterResponse> {
+  return publicRequest<RegisterResponse>('/register/register', {
     method: 'POST',
     body: payload,
   });

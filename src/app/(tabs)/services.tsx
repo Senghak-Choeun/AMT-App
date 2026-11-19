@@ -31,9 +31,11 @@ export default function ServicesScreen() {
         unreadCount={data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}
+        searchLabel={copy.searchServices}
         notificationsLabel={copy.tabNotifications}
         languageValue={locale === 'kh' ? 'ខ្មែរ' : 'EN'}
         onToggleLanguage={toggleLocale}
+        onSearchPress={() => router.push('/(tabs)/services')}
         onNotificationsPress={() => router.push('/(tabs)/notifications')}
       />
       <ScrollView
