@@ -6,14 +6,14 @@ services:
   request-service:
     extends: { file: common.yaml, service: base }
     build: ../apps/request-service
-    env_file: ./.env
+    env_file: ../.env
     environment: { <<: *env, PORT: "8000", MONGODB_URI: "${MONGO_URI}" }
     ports: ["${EC2_B_IP}:8000:8000"]
 
   event-service:
     extends: { file: common.yaml, service: base }
     build: ../apps/event-service
-    env_file: ./.env
+    env_file: ../.env
     environment: { <<: *env, PORT: "8001", MONGODB_URI: "${MONGO_URI}" }
     ports: ["${EC2_B_IP}:8001:8001"]
     volumes: [event_uploads:/backend/uploads]

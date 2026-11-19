@@ -3,19 +3,10 @@ x-base: &base
   restart: unless-stopped
 
 services:
-  nginx:
-    build: ./nginx
-    container_name: nginx
-    depends_on: [gateway1, gateway2]
-    ports: ["80:80"]
-    networks: [app-net]
-
   register:
     build: ./apps/registration-service
     container_name: registration-service
-    env_file:
-      - path: ./apps/registration-service/.env
-        required: false
+    env_file: ./.env
     environment: [PORT=5001]
     ports: ["5001:5001"]
     networks: [app-net]
@@ -23,9 +14,7 @@ services:
   login:
     build: ./apps/login-service
     container_name: login-service
-    env_file:
-      - path: ./apps/login-service/.env
-        required: false
+    env_file: ./.env
     environment: [PORT=5002]
     ports: ["5002:5002"]
     networks: [app-net]
@@ -34,9 +23,7 @@ services:
     <<: *base
     build: ./apps/request-service
     container_name: request-service
-    env_file:
-      - path: ./apps/request-service/.env
-        required: false
+    env_file: ./.env
     ports: ["8000:8000"]
     networks: [app-net]
 
@@ -44,9 +31,7 @@ services:
     <<: *base
     build: ./apps/event-service
     container_name: event-service
-    env_file:
-      - path: ./apps/event-service/.env
-        required: false
+    env_file: ./.env
     environment:
       NOTIFICATION_SERVICE_URL: http://notification-service:8005
     ports: ["8001:8001"]
@@ -58,9 +43,7 @@ services:
     <<: *base
     build: ./apps/attendance-service
     container_name: attendance-service
-    env_file:
-      - path: ./apps/attendance-service/.env
-        required: false
+    env_file: ./.env
     environment:
       NOTIFICATION_SERVICE_URL: http://notification-service:8005
     ports: ["8002:8002"]
@@ -71,9 +54,7 @@ services:
     <<: *base
     build: ./apps/library-service
     container_name: library-service
-    env_file:
-      - path: ./apps/library-service/.env
-        required: false
+    env_file: ./.env
     ports: ["8003:8003"]
     networks: [app-net]
 
@@ -81,9 +62,7 @@ services:
     <<: *base
     build: ./apps/member-service
     container_name: member-service
-    env_file:
-      - path: ./apps/member-service/.env
-        required: false
+    env_file: ./.env
     ports: ["8004:8004"]
     volumes: [member_uploads:/backend/uploads]
     networks: [app-net]
@@ -92,9 +71,7 @@ services:
     <<: *base
     build: ./apps/notification-service
     container_name: notification-service
-    env_file:
-      - path: ./apps/notification-service/.env
-        required: false
+    env_file: ./.env
     ports: ["8005:8005"]
     networks: [app-net]
 
@@ -102,9 +79,7 @@ services:
     <<: *base
     build: ./apps/api-gateway
     container_name: gateway1
-    env_file:
-      - path: ./apps/api-gateway/.env
-        required: false
+    env_file: ./.env
     environment:
       - PORT=4000
       - REGISTER_SERVICE_URL=http://registration-service:5001
@@ -119,26 +94,7 @@ services:
     depends_on: [register, login, request-service, event-service, attendance-service, library-service, member-service, notification-service]
     networks: [app-net]
 
-  gateway2:
-    <<: *base
-    build: ./apps/api-gateway
-    container_name: gateway2
-    env_file:
-      - path: ./apps/api-gateway/.env
-        required: false
-    environment:
-      - PORT=4000
-      - REGISTER_SERVICE_URL=http://registration-service:5001
-      - LOGIN_SERVICE_URL=http://login-service:5002
-      - REQUEST_SERVICE_URL=http://request-service:8000
-      - EVENT_SERVICE_URL=http://event-service:8001
-      - ATTENDANCE_SERVICE_URL=http://attendance-service:8002
-      - LIBRARY_SERVICE_URL=http://library-service:8003
-      - MEMBER_SERVICE_URL=http://member-service:8004
-      - NOTIFICATION_SERVICE_URL=http://notification-service:8005
-    ports: ["4001:4000"]
-    depends_on: [register, login, request-service, event-service, attendance-service, library-service, member-service, notification-service]
-    networks: [app-net]
+  
 
 networks:
   app-net:

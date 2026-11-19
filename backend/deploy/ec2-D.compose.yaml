@@ -3,7 +3,7 @@ services:
   library-service:
     extends: { file: common.yaml, service: base }
     build: ../apps/library-service
-    env_file: ./.env
+    env_file: ../.env
     environment:
       MONGODB_URI: "${MONGO_URI}"
     ports: ["${EC2_D_IP}:8003:8003"]
@@ -11,7 +11,7 @@ services:
   member-service:
     extends: { file: common.yaml, service: base }
     build: ../apps/member-service
-    env_file: ./.env
+    env_file: ../.env
     environment:
       MONGODB_URI: "${MONGO_URI}"
     ports: ["${EC2_D_IP}:8004:8004"]
