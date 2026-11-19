@@ -356,6 +356,202 @@
         @apply text-sm font-sans-bold text-accent;
     }
 
+    .splash-container {
+        @apply flex-1 bg-[#03406F] px-4 pb-8;
+    }
+
+    .splash-main {
+        @apply flex-1 items-center justify-center px-6 pt-16;
+    }
+
+    .splash-logo {
+        @apply h-[150px] w-[150px];
+    }
+
+    .splash-title {
+        @apply mt-10 text-center text-[56px] font-sans-extrabold leading-none tracking-[4px] text-white;
+    }
+
+    .splash-subtitle {
+        @apply mt-2 text-center text-[28px] font-sans-semibold tracking-[3px] text-white;
+    }
+
+    .splash-description {
+        @apply mt-10 max-w-[320px] text-center text-[13px] font-khmer leading-6 text-white/90;
+    }
+
+    .splash-divider {
+        @apply mt-2 h-px w-[220px] bg-white/60;
+    }
+
+    .splash-actions {
+        @apply gap-5;
+    }
+
+    .splash-primary {
+        @apply h-[38px] w-full flex-row items-center justify-center gap-2 rounded-full bg-[#1186C9];
+    }
+
+    .splash-primary-text {
+        @apply text-[14px] font-sans-medium text-white;
+    }
+
+    .splash-language {
+        @apply mx-auto flex-row items-center gap-2;
+    }
+
+    .splash-language-text {
+        @apply text-[13px] font-khmer text-white/90;
+    }
+
+    .language-overlay {
+        @apply flex-1 justify-end bg-black/40;
+    }
+
+    .language-sheet {
+        @apply rounded-t-3xl bg-white px-4 pb-8 pt-3;
+    }
+
+    .language-sheet-grip {
+        @apply mx-auto mb-4 h-1 w-9 rounded-full bg-gray-400;
+    }
+
+    .language-option {
+        @apply flex-row items-center gap-3 px-2 py-3;
+    }
+
+    .language-option-divider {
+        @apply border-b border-gray-200;
+    }
+
+    .language-flag {
+        @apply text-xl leading-none;
+    }
+
+    .language-label {
+        @apply flex-1 text-[14px] text-[#1b1b1b];
+    }
+
+    .language-radio {
+        @apply size-5 items-center justify-center rounded-full border-2 border-gray-500;
+    }
+
+    .language-radio-active {
+        @apply border-[#1186C9];
+    }
+
+    .language-radio-dot {
+        @apply size-2.5 rounded-full bg-[#1186C9];
+    }
+
+    .auth-page-content {
+        @apply w-full max-w-[420px] grow self-center px-[30px] pb-6 pt-10;
+    }
+
+    .auth-page-header {
+        @apply items-center;
+    }
+
+    .auth-page-logo {
+        @apply h-[80px] w-[80px];
+    }
+
+    .auth-page-name {
+        @apply mt-3 font-khmer text-[26px] leading-none text-black;
+    }
+
+    .auth-page-title {
+        @apply mt-12 text-[17px] font-khmer text-gray-900;
+    }
+
+    .auth-page-form {
+        @apply mt-4;
+    }
+
+    .auth-page-label {
+        @apply mb-1.5 text-[12px] font-khmer text-gray-800;
+    }
+
+    .auth-page-label-spaced {
+        @apply mt-4;
+    }
+
+    .auth-page-input {
+        @apply h-[34px] w-full rounded-md border border-[#DDE3EE] bg-[#F1F4FA] px-3 text-[12px] font-khmer text-gray-800;
+    }
+
+    .auth-page-password {
+        @apply relative;
+    }
+
+    .auth-page-password-input {
+        @apply pr-10;
+    }
+
+    .auth-page-eye {
+        @apply absolute right-3 top-0 h-[34px] justify-center;
+    }
+
+    .auth-page-forgot {
+        @apply mt-3 self-end text-right text-[12px] font-khmer text-[#2A4FC4];
+    }
+
+    .auth-page-error {
+        @apply mt-2 text-[12px] font-khmer text-red-600;
+    }
+
+    .auth-page-button {
+        @apply mt-4 h-[32px] w-full items-center justify-center rounded-md bg-[#1186C9];
+    }
+
+    .auth-page-button-disabled {
+        @apply opacity-60;
+    }
+
+    .auth-page-button-text {
+        @apply text-[13px] font-khmer font-sans-medium text-white;
+    }
+
+    .auth-page-divider {
+        @apply my-5 flex-row items-center gap-3;
+    }
+
+    .auth-page-divider-line {
+        @apply h-px flex-1 bg-gray-300;
+    }
+
+    .auth-page-divider-text {
+        @apply text-[11px] font-khmer text-gray-600;
+    }
+
+    .auth-page-google {
+        @apply h-[30px] w-full flex-row items-center justify-center gap-2 rounded-md bg-[#F1F4FA];
+    }
+
+    .auth-page-google-g {
+        @apply text-[16px] font-sans-bold text-[#4285F4];
+    }
+
+    .auth-page-google-text {
+        @apply text-[12px] font-sans-medium text-gray-800;
+    }
+
+    .auth-page-link-row {
+        @apply mt-8 flex-row justify-center;
+    }
+
+    .auth-page-link-copy {
+        @apply text-[12px] font-khmer text-gray-800;
+    }
+
+    .auth-page-link {
+        @apply text-[12px] font-khmer text-[#2A4FC4];
+    }
+
+    .auth-page-footer {
+        @apply mt-auto pt-10 text-center text-[11px] font-khmer text-gray-400;
+    }
+
     .modal-overlay {
         @apply flex-1 bg-black/50;
     }

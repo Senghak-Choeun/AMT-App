@@ -7,4 +7,23 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    settings: {
+      'import/resolver': {
+        node: { extensions: ['.js', '.jsx', '.ts', '.tsx'] },
+        typescript: true,
+      },
+    },
+    rules: {
+      'import/no-unresolved': [
+        'error',
+        {
+          ignore: [
+            '^@expo/vector-icons$',
+            '^@expo-google-fonts/(inter|kantumruy-pro|plus-jakarta-sans)$',
+          ],
+        },
+      ],
+    },
+  },
 ]);
