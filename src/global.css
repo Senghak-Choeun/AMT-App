@@ -448,6 +448,14 @@
         @apply w-full max-w-[420px] grow self-center px-[30px] pb-6 pt-10;
     }
 
+    .auth-page-language {
+        @apply mb-2 self-end rounded-full border border-gray-300 px-3 py-1;
+    }
+
+    .auth-page-language-text {
+        @apply text-[12px] font-khmer text-gray-700;
+    }
+
     .auth-page-header {
         @apply items-center;
     }

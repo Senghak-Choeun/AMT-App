@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { useAppStore } from '@/store/useAppStore';
+import { getTranslations } from '@/i18n';
+import { hydrateLocale, useAppStore } from '@/store/useAppStore';
 
 type Lang = 'kh' | 'en';
 
@@ -16,8 +17,13 @@ const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
 export default function App() {
   const locale = useAppStore((state) => state.locale);
   const setLocale = useAppStore((state) => state.setLocale);
+  const t = getTranslations(locale);
   const [sheetOpen, setSheetOpen] = useState(false);
   const lang: Lang = locale;
+
+  useEffect(() => {
+    void hydrateLocale();
+  }, []);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#03406F' }}>
@@ -31,21 +37,18 @@ export default function App() {
         />
           <Text className="splash-title">AMT</Text>
           <Text className="splash-subtitle">SUPER APP</Text>
-          <Text className="splash-description">
-            សមាគម សិស្ស-និស្សិតអាហារូបករណ៍{'\n'}
-            សម្តេចអគ្គមហាសេនាបតីតេជោ ហ៊ុន សែន និងសម្តេចកិត្តិព្រឹទ្ធបណ្ឌិត
-          </Text>
+          <Text className="splash-description">{t.splashDescription}</Text>
           <View className="splash-divider" />
         </View>
 
         <View className="splash-actions">
           <Pressable accessibilityRole="button" className="splash-primary" onPress={() => router.push('/(auth)/sign-in')}>
             <MaterialCommunityIcons name="arrow-right" size={18} color="#FFFFFF" />
-            <Text className="splash-primary-text">ចាប់ផ្តើម</Text>
+            <Text className="splash-primary-text">{t.splashStart}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" className="splash-language" onPress={() => setSheetOpen(true)}>
             <MaterialCommunityIcons name="web" size={17} color="#FFFFFF" />
-            <Text className="splash-language-text">ជ្រើសរើសភាសា / Select Language</Text>
+            <Text className="splash-language-text">{t.splashSelectLanguage}</Text>
           </Pressable>
         </View>
       </View>

@@ -6,14 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
-type TabName = 'index' | 'services' | 'notifications' | 'profile';
+type TabName = 'index' | 'services' | 'notifications' | 'settings';
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 const tabIcons: Record<TabName, { active: IconName; inactive: IconName }> = {
   index: { active: 'home-variant', inactive: 'home-variant-outline' },
   services: { active: 'view-grid', inactive: 'view-grid-outline' },
   notifications: { active: 'newspaper-variant', inactive: 'newspaper-variant-outline' },
-  profile: { active: 'account-circle', inactive: 'account-circle-outline' },
+  settings: { active: 'account-circle', inactive: 'account-circle-outline' },
 };
 
 function TabIcon({
@@ -92,9 +92,13 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="profile"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="settings"
         options={{
-          title: copy.tabProfile,
-          tabBarIcon: ({ color, focused }) => <TabIcon name="profile" color={String(color)} focused={focused} />,
+          title: copy.tabSettings,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="settings" color={String(color)} focused={focused} />,
         }}
       />
     </Tabs>

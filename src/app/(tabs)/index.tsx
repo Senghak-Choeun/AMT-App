@@ -207,6 +207,7 @@ export default function HomeScreen() {
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
+  const storedProfile = useAppStore((state) => state.profile);
   const copy = getTranslations(locale);
   const { data, error, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
   const isKhmer = locale === 'kh';
@@ -264,7 +265,7 @@ export default function HomeScreen() {
     // Explicit style so layout does not depend on NativeWind being applied on native.
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <HomeHeader
-        profile={data?.profile ?? null}
+        profile={storedProfile ?? data?.profile ?? null}
         unreadCount={data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}

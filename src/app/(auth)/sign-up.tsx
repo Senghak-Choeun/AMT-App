@@ -5,8 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { register } from '@/services/api';
+import { getTranslations } from '@/i18n';
+import { useAppStore } from '@/store/useAppStore';
 
 export default function SignUp() {
+  const locale = useAppStore((state) => state.locale);
+  const toggleLocale = useAppStore((state) => state.toggleLocale);
+  const t = getTranslations(locale);
   const [name, setName] = useState('');
   const [emailid, setEmailid] = useState('');
   const [mobile, setMobile] = useState('');
@@ -18,23 +23,23 @@ export default function SignUp() {
 
   async function handleSignUp() {
     if (!name.trim() || !emailid.trim() || !mobile.trim()) {
-      setErrorMessage('សូមបំពេញព័ត៌មានទាំងអស់');
+      setErrorMessage(t.authRequiredFields);
       return;
     }
     if (!/^\S+@\S+\.\S+$/.test(emailid)) {
-      setErrorMessage('សូមបញ្ចូលអ៊ីមែលឲ្យបានត្រឹមត្រូវ');
+      setErrorMessage(t.authInvalidEmail);
       return;
     }
     if (pass.length < 8) {
-      setErrorMessage('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួអក្សរ');
+      setErrorMessage(t.authPasswordTooShort);
       return;
     }
     if (pass !== confirm) {
-      setErrorMessage('ពាក្យសម្ងាត់មិនដូចគ្នាទេ');
+      setErrorMessage(t.authPasswordMismatch);
       return;
     }
     if (!/^\d+$/.test(mobile)) {
-      setErrorMessage('សូមបញ្ចូលលេខទូរស័ព្ទជាលេខ');
+      setErrorMessage(t.authInvalidPhone);
       return;
     }
 
@@ -44,7 +49,7 @@ export default function SignUp() {
       await register({ name: name.trim(), emailid: emailid.trim(), pass, mobile: mobile.trim() });
       router.replace('/(auth)/sign-in');
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'មិនអាចបង្កើតគណនីបានទេ');
+      setErrorMessage(error instanceof Error ? error.message : t.authSignUpFailed);
     } finally {
       setIsSubmitting(false);
     }
@@ -57,29 +62,32 @@ export default function SignUp() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <Pressable className="auth-page-language" onPress={toggleLocale} accessibilityRole="button">
+          <Text className="auth-page-language-text">{locale === 'en' ? t.switchToKhmer : t.switchToEnglish}</Text>
+        </Pressable>
         <View className="auth-page-header">
           <Image
-            accessibilityLabel="AMT logo"
+            accessibilityLabel={t.amtLogoLabel}
             source={require('../../../assets/images/AMT-splash.png')}
             resizeMode="contain"
             className="auth-page-logo"
           />
-          <Text className="auth-page-name">អ.ម.ត</Text>
+          <Text className="auth-page-name">{t.amtShortName}</Text>
         </View>
 
-        <Text className="auth-page-title">បង្កើតគណនី</Text>
+        <Text className="auth-page-title">{t.authCreateAccount}</Text>
 
         <View className="auth-page-form">
-          <Text className="auth-page-label">ឈ្មោះពេញ</Text>
+          <Text className="auth-page-label">{t.authFullName}</Text>
           <TextInput
             className="auth-page-input"
             onChangeText={setName}
-            placeholder="ឈ្មោះពេញ"
+            placeholder={t.authFullName}
             placeholderTextColor="#9CA3AF"
             value={name}
           />
 
-          <Text className="auth-page-label auth-page-label-spaced">អ៊ីមែល</Text>
+          <Text className="auth-page-label auth-page-label-spaced">{t.email}</Text>
           <TextInput
             autoCapitalize="none"
             autoComplete="email"
@@ -91,7 +99,7 @@ export default function SignUp() {
             value={emailid}
           />
 
-          <Text className="auth-page-label auth-page-label-spaced">លេខទូរស័ព្ទ</Text>
+          <Text className="auth-page-label auth-page-label-spaced">{t.authPhoneNumber}</Text>
           <TextInput
             className="auth-page-input"
             keyboardType="phone-pad"
@@ -101,13 +109,13 @@ export default function SignUp() {
             value={mobile}
           />
 
-          <Text className="auth-page-label auth-page-label-spaced">ពាក្យសម្ងាត់</Text>
+          <Text className="auth-page-label auth-page-label-spaced">{t.authPassword}</Text>
           <View className="auth-page-password">
             <TextInput
               autoComplete="new-password"
               className="auth-page-input auth-page-password-input"
               onChangeText={setPass}
-              placeholder="At least 8 characters"
+              placeholder={t.authPasswordPlaceholder}
               placeholderTextColor="#9CA3AF"
               secureTextEntry={!showPassword}
               value={pass}
@@ -117,12 +125,12 @@ export default function SignUp() {
             </Pressable>
           </View>
 
-          <Text className="auth-page-label auth-page-label-spaced">ផ្ទៀងផ្ទាត់ពាក្យសម្ងាត់</Text>
+          <Text className="auth-page-label auth-page-label-spaced">{t.authConfirmPassword}</Text>
           <TextInput
             autoComplete="new-password"
             className="auth-page-input"
             onChangeText={setConfirm}
-            placeholder="At least 8 characters"
+            placeholder={t.authPasswordPlaceholder}
             placeholderTextColor="#9CA3AF"
             secureTextEntry={!showPassword}
             value={confirm}
@@ -134,27 +142,27 @@ export default function SignUp() {
             disabled={isSubmitting}
             onPress={() => void handleSignUp()}
           >
-            <Text className="auth-page-button-text">{isSubmitting ? 'កំពុងបង្កើតគណនី...' : 'ចុះឈ្មោះ'}</Text>
+            <Text className="auth-page-button-text">{isSubmitting ? t.authSigningUp : t.authCreateAccount}</Text>
           </Pressable>
         </View>
 
         <View className="auth-page-divider">
           <View className="auth-page-divider-line" />
-          <Text className="auth-page-divider-text">ចុះឈ្មោះតាម</Text>
+          <Text className="auth-page-divider-text">{t.authOrContinueWith}</Text>
           <View className="auth-page-divider-line" />
         </View>
 
-        <Pressable className="auth-page-google" onPress={() => setErrorMessage('Google sign-up មិនទាន់បានកំណត់ទេ')}>
+        <Pressable className="auth-page-google" onPress={() => setErrorMessage(t.authGoogleUnavailable)}>
           <Text className="auth-page-google-g">G</Text>
           <Text className="auth-page-google-text">Google</Text>
         </Pressable>
 
         <View className="auth-page-link-row">
-          <Text className="auth-page-link-copy">តើអ្នកមានគណនីរួចហើយមែនទេ? </Text>
-          <Link className="auth-page-link" href="/(auth)/sign-in">ចូលគណនី</Link>
+          <Text className="auth-page-link-copy">{t.authHaveAccount} </Text>
+          <Link className="auth-page-link" href="/(auth)/sign-in">{t.signIn}</Link>
         </View>
 
-        <Text className="auth-page-footer">© 2026 រក្សាសិទ្ធិគ្រប់យ៉ាង</Text>
+        <Text className="auth-page-footer">{t.authCopyright}</Text>
       </ScrollView>
     </SafeAreaView>
   );

@@ -7,12 +7,25 @@ const app = require('../app');
 const Person = require('../person.schema');
 const bcrypt = require('bcryptjs');
 const originalFindOne = Person.findOne;
+const originalFindById = Person.findById;
 const originalCompare = bcrypt.compare;
 let server;
 let url;
 
 async function request(body) {
   const response = await fetch(`${url}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return { status: response.status, body: await response.json() };
+}
+
+async function changePasswordRequest(body, token) {
+  const response = await fetch(`${url}/change-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
   return { status: response.status, body: await response.json() };
 }
 
@@ -23,10 +36,11 @@ test.before(async () => {
 });
 test.after(async () => {
   Person.findOne = originalFindOne;
+  Person.findById = originalFindById;
   bcrypt.compare = originalCompare;
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
-test.beforeEach(() => { Person.findOne = originalFindOne; bcrypt.compare = originalCompare; });
+test.beforeEach(() => { Person.findOne = originalFindOne; Person.findById = originalFindById; bcrypt.compare = originalCompare; });
 
 test('login validates credentials and handles lookup failures', async () => {
   assert.deepEqual(await request({}), { status: 400, body: { message: 'Please provide emailid, pass, and role' } });
@@ -51,4 +65,17 @@ test('login returns JWT with database identity', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(response.body.user, { _id: 'user-1', name: 'User', emailid: 'user@example.com', role: 'user' });
   assert.deepEqual(jwt.verify(response.body.token, process.env.JWT_SECRET), { id: 'user-1', emailid: 'user@example.com', role: 'user', iat: jwt.decode(response.body.token).iat, exp: jwt.decode(response.body.token).exp });
+});
+
+test('change-password validates input and current password', async () => {
+  assert.deepEqual(await changePasswordRequest({}), { status: 401, body: { message: 'Access Denied: Token missing' } });
+  const token = jwt.sign({ id: 'user-1', emailid: 'user@example.com', role: 'user' }, process.env.JWT_SECRET);
+  assert.equal((await changePasswordRequest({}, token)).status, 400);
+
+  Person.findById = async () => ({ pass: 'hash', save: async () => {} });
+  bcrypt.compare = async () => false;
+  assert.deepEqual(
+    await changePasswordRequest({ currentPassword: 'wrongpass', newPassword: 'newpassword' }, token),
+    { status: 400, body: { message: 'Current password is incorrect' } },
+  );
 });

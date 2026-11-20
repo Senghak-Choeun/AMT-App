@@ -14,6 +14,7 @@ export default function ServicesScreen() {
   const router = useRouter();
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
+  const storedProfile = useAppStore((state) => state.profile);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const copy = getTranslations(locale);
   const { data } = useHomeScreenData(token);
@@ -25,9 +26,9 @@ export default function ServicesScreen() {
     : '30%';
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F3F6FA' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <HomeHeader
-        profile={data?.profile ?? null}
+        profile={storedProfile ?? data?.profile ?? null}
         unreadCount={data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}

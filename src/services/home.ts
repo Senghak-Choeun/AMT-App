@@ -4,15 +4,7 @@ import {
   getUnreadNotificationCount,
 } from '@/services/api';
 import type { TranslationKey } from '@/i18n';
-// ==================================
-export type HomeNewsItem = {
-  id: string;
-  title: string;
-  description: string;
-  dateLabel: string;
-  hasAttachments: boolean;
-};
-// ==================================
+import {HomeNewsItem} from '@/services/service.dto';
 
 export function getFallbackHomeNews(copy: Record<TranslationKey, string>): HomeNewsItem[] {
   return [

@@ -5,9 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { login } from '@/services/api';
+import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function SignIn() {
+  const locale = useAppStore((state) => state.locale);
+  const toggleLocale = useAppStore((state) => state.toggleLocale);
+  const t = getTranslations(locale);
   const setToken = useAppStore((state) => state.setToken);
   const [emailid, setEmailid] = useState('');
   const [pass, setPass] = useState('');
@@ -17,11 +21,11 @@ export default function SignIn() {
 
   async function handleSignIn() {
     if (!/^\S+@\S+\.\S+$/.test(emailid)) {
-      setErrorMessage('សូមបញ្ចូលអ៊ីមែលឲ្យបានត្រឹមត្រូវ');
+      setErrorMessage(t.authInvalidEmail);
       return;
     }
     if (pass.length < 8) {
-      setErrorMessage('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួអក្សរ');
+      setErrorMessage(t.authPasswordTooShort);
       return;
     }
 
@@ -32,7 +36,7 @@ export default function SignIn() {
       setToken(response.token);
       router.replace('/(tabs)');
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'មិនអាចចូលគណនីបានទេ');
+      setErrorMessage(error instanceof Error ? error.message : t.authSignInFailed);
     } finally {
       setIsSubmitting(false);
     }
@@ -45,20 +49,23 @@ export default function SignIn() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <Pressable className="auth-page-language" onPress={toggleLocale} accessibilityRole="button">
+          <Text className="auth-page-language-text">{locale === 'en' ? t.switchToKhmer : t.switchToEnglish}</Text>
+        </Pressable>
         <View className="auth-page-header">
           <Image
-            accessibilityLabel="AMT logo"
+            accessibilityLabel={t.amtLogoLabel}
             source={require('../../../assets/images/AMT-splash.png')}
             resizeMode="contain"
             className="auth-page-logo"
           />
-          <Text className="auth-page-name">អ.ម.ត</Text>
+          <Text className="auth-page-name">{t.amtShortName}</Text>
         </View>
 
-        <Text className="auth-page-title">ស្វាគមន៍មកកាន់ AMT Super App</Text>
+        <Text className="auth-page-title">{t.authWelcomeTitle}</Text>
 
         <View className="auth-page-form">
-          <Text className="auth-page-label">អ៊ីមែល</Text>
+          <Text className="auth-page-label">{t.email}</Text>
           <TextInput
             autoCapitalize="none"
             autoComplete="email"
@@ -70,13 +77,13 @@ export default function SignIn() {
             value={emailid}
           />
 
-          <Text className="auth-page-label auth-page-label-spaced">ពាក្យសម្ងាត់</Text>
+          <Text className="auth-page-label auth-page-label-spaced">{t.authPassword}</Text>
           <View className="auth-page-password">
             <TextInput
               autoComplete="password"
               className="auth-page-input auth-page-password-input"
               onChangeText={setPass}
-              placeholder="At least 8 characters"
+              placeholder={t.authPasswordPlaceholder}
               placeholderTextColor="#9CA3AF"
               secureTextEntry={!showPassword}
               value={pass}
@@ -86,7 +93,7 @@ export default function SignIn() {
             </Pressable>
           </View>
 
-          <Text className="auth-page-forgot">ភ្លេចពាក្យសម្ងាត់?</Text>
+          <Text className="auth-page-forgot">{t.authForgotPassword}</Text>
           {errorMessage ? <Text className="auth-page-error">{errorMessage}</Text> : null}
 
           <Pressable
@@ -94,27 +101,27 @@ export default function SignIn() {
             disabled={isSubmitting}
             onPress={() => void handleSignIn()}
           >
-            <Text className="auth-page-button-text">{isSubmitting ? 'កំពុងចូលគណនី...' : 'ចូលគណនី'}</Text>
+            <Text className="auth-page-button-text">{isSubmitting ? t.authSigningIn : t.signIn}</Text>
           </Pressable>
         </View>
 
         <View className="auth-page-divider">
           <View className="auth-page-divider-line" />
-          <Text className="auth-page-divider-text">ចុះឈ្មោះតាម</Text>
+          <Text className="auth-page-divider-text">{t.authOrContinueWith}</Text>
           <View className="auth-page-divider-line" />
         </View>
 
-        <Pressable className="auth-page-google" onPress={() => setErrorMessage('Google sign-in មិនទាន់បានកំណត់ទេ')}>
+        <Pressable className="auth-page-google" onPress={() => setErrorMessage(t.authGoogleUnavailable)}>
           <Text className="auth-page-google-g">G</Text>
           <Text className="auth-page-google-text">Google</Text>
         </Pressable>
 
         <View className="auth-page-link-row">
-          <Text className="auth-page-link-copy">តើអ្នកពុំមានគណនីមែនទេ? </Text>
-          <Link className="auth-page-link" href="/(auth)/sign-up">បង្កើតគណនី</Link>
+          <Text className="auth-page-link-copy">{t.authNoAccount} </Text>
+          <Link className="auth-page-link" href="/(auth)/sign-up">{t.authCreateAccount}</Link>
         </View>
 
-        <Text className="auth-page-footer">© 2026 រក្សាសិទ្ធិគ្រប់យ៉ាង</Text>
+        <Text className="auth-page-footer">{t.authCopyright}</Text>
       </ScrollView>
     </SafeAreaView>
   );

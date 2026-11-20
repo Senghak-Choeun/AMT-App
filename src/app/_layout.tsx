@@ -20,8 +20,8 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
-import { Stack } from 'expo-router';
 import { useEffect } from 'react';
+import { AppStack } from '@/components/navigation/AppStack';
 
 import '@/global.css';
 
@@ -55,5 +55,5 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <AppStack />;
 }

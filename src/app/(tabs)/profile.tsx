@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getTranslations } from '@/i18n';
@@ -9,6 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 export default function ProfileScreen() {
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
+  const storedProfile = useAppStore((state) => state.profile);
   const copy = getTranslations(locale);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
 
@@ -16,13 +17,17 @@ export default function ProfileScreen() {
     let active = true;
     if (!token) return () => { active = false; };
     void getMyProfile(token)
-      .then((profile) => { if (active) setProfileResult({ token, profile }); })
+      .then((profile) => {
+        if (!active) return;
+        setProfileResult({ token, profile });
+        useAppStore.getState().setProfile(profile);
+      })
       .catch(() => { if (active) setProfileResult({ token, profile: null }); });
     return () => { active = false; };
   }, [token]);
 
   const hasLoaded = Boolean(token && profileResult?.token === token);
-  const profile = hasLoaded ? profileResult?.profile ?? null : null;
+  const profile = storedProfile ?? (hasLoaded ? profileResult?.profile ?? null : null);
   const loading = Boolean(token && !hasLoaded);
 
   return (
@@ -38,9 +43,13 @@ export default function ProfileScreen() {
         ) : profile ? (
           <View className="mt-5 rounded-2xl bg-white p-5">
             <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-[#EAF3FC]">
-              <Text className="font-jakarta-bold text-xl text-primary">
-                {(profile.full_name || profile.email).slice(0, 1).toUpperCase()}
-              </Text>
+              {profile.profile_image ? (
+                <Image source={{ uri: profile.profile_image }} className="h-full w-full rounded-full" resizeMode="cover" />
+              ) : (
+                <Text className="font-jakarta-bold text-xl text-primary">
+                  {(profile.full_name || profile.email).slice(0, 1).toUpperCase()}
+                </Text>
+              )}
             </View>
             <Text className="font-khmer text-lg text-slate-900">{profile.full_name || profile.email}</Text>
             <ProfileField label={copy.email} value={profile.email} />

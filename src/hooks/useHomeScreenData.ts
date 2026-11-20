@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { getHomeScreenData, type HomeScreenData } from '@/services/home';
+import { useAppStore } from '@/store/useAppStore';
 // ==================================
 type StoredHomeData = {
   token: string;
@@ -35,6 +36,7 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
         if (active) {
           setStoredData({ token, data });
           setStoredError(null);
+          useAppStore.getState().setProfile(data.profile);
         }
       })
       .catch((error: unknown) => {
@@ -56,6 +58,7 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
       const data = await getHomeScreenData(token);
       setStoredData({ token, data });
       setStoredError(null);
+      useAppStore.getState().setProfile(data.profile);
     } catch (error) {
       setStoredError({
         token,

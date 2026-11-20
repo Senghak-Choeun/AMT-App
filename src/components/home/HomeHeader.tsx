@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import type { HomeHeaderProps } from '@/components/home/home.dto';
@@ -16,12 +16,21 @@ export function HomeHeader({
 }: HomeHeaderProps) {
   const displayName = profile?.full_name || profile?.email?.split('@')[0] || '';
   const initials = displayName.trim().slice(0, 1).toUpperCase() || 'A';
+  const profileImage = profile?.profile_image;
 
   return (
     <View className="flex-row items-center justify-between px-5 pb-3 pt-2">
       <View className="flex-1 flex-row items-center">
         <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-[#E4EEF9]">
-          <Text className="font-jakarta-bold text-base text-primary">{initials}</Text>
+          {profileImage ? (
+            <Image
+              source={{ uri: profileImage }}
+              className="h-full w-full rounded-full"
+              resizeMode="cover"
+            />
+          ) : (
+            <Text className="font-jakarta-bold text-base text-primary">{initials}</Text>
+          )}
         </View>
         <View className="min-w-0 flex-1">
           <Text className="font-khmer text-[11px] text-slate-500">{greeting}</Text>

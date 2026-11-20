@@ -1,0 +1,107 @@
+
+export type HomeNewsItem = {
+  id: string;
+  title: string;
+  description: string;
+  dateLabel: string;
+  hasAttachments: boolean;
+};
+
+export type HealthResponse = {
+  status: string;
+};
+
+export type LoginPayload = {
+  emailid: string;
+  pass: string;
+  role: 'user' | 'admin';
+};
+
+export type AuthResponse = {
+  message: string;
+  user: {
+    _id: string;
+    name: string;
+    emailid: string;
+    role: 'user' | 'admin';
+  };
+  token: string;
+};
+
+export type RegisterPayload = {
+  name: string;
+  emailid: string;
+  pass: string;
+  mobile: string;
+};
+
+export type RegisterResponse = {
+  message: string;
+  user: {
+    _id: string;
+    name: string;
+    emailid: string;
+    mobile: number;
+    role: 'user' | 'admin';
+  };
+};
+
+export type LeaveRequestPayload = {
+  reason: string;
+  start_date: string;
+  end_date: string;
+};
+
+export type MemberProfile = {
+  id: string;
+  user_id: string;
+  email: string;
+  role: string;
+  full_name: string | null;
+  phone: string | null;
+  address: string | null;
+  date_of_birth: string | null;
+  profile_image: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MemberProfileUpdate = Pick<MemberProfile, 'full_name' | 'phone' | 'address' | 'date_of_birth' | 'profile_image'>;
+
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type MemberDocument = {
+  id: string;
+  user_id: string;
+  title: string;
+  doc_type: string;
+  description: string | null;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  document_date: string | null;
+  uploaded_at: string;
+  download_url: string;
+};
+
+export type HomeEvent = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  start_at: string;
+  end_at: string | null;
+  status: string;
+  images: string[];
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type UnreadNotificationCount = {
+  unreadCount: number;
+};

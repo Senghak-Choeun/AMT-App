@@ -25,4 +25,35 @@ app.post('/login', async (req, res) => {
   }
 });
 
+app.post('/change-password', async (req, res) => {
+  const authorization = req.headers.authorization;
+  const token = authorization && authorization.split(' ')[1];
+  const { currentPassword, newPassword } = req.body;
+
+  if (!token) return res.status(401).json({ message: 'Access Denied: Token missing' });
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ message: 'Please provide current Password and new Password' });
+  }
+  if (newPassword.length < 8) {
+    return res.status(400).json({ message: 'New password must be at least 8 characters' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const person = await Person.findById(decoded.id);
+    if (!person) return res.status(404).json({ message: 'User not found' });
+    if (!await bcrypt.compare(currentPassword, person.pass)) {
+      return res.status(400).json({ message: 'Current password is incorrect' });
+    }
+    person.pass = await bcrypt.hash(newPassword, 10);
+    await person.save();
+    res.status(200).json({ message: 'Password changed successfully' });
+  } catch (error) {
+    if (error && (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError')) {
+      return res.status(401).json({ message: 'Invalid or expired token' });
+    }
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 module.exports = app;
