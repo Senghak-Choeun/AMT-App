@@ -12,6 +12,8 @@ import {
   RegisterPayload,
   LoginPayload,
   ChangePasswordPayload,
+  AppNotification,
+  NotificationPreference,
 } from '@/services/service.dto';
 
 export type {
@@ -95,4 +97,39 @@ export function getUnreadNotificationCount(token: string): Promise<UnreadNotific
     '/notification/api/v1/notifications/unread-count',
     token,
   );
+}
+
+export function getNotifications(
+  token: string,
+  options: { skip?: number; limit?: number; read?: boolean; type?: string; since?: string } = {},
+): Promise<AppNotification[]> {
+  return authRequest<AppNotification[]>('/notification/api/v1/notifications', token, {
+    params: options,
+  });
+}
+
+export function getNotification(token: string, id: string): Promise<AppNotification> {
+  return authRequest<AppNotification>(`/notification/api/v1/notifications/${encodeURIComponent(id)}`, token);
+}
+
+export function markNotificationRead(token: string, id: string): Promise<AppNotification> {
+  return authRequest<AppNotification>(
+    `/notification/api/v1/notifications/${encodeURIComponent(id)}/read`,
+    token,
+    { method: 'PATCH' },
+  );
+}
+
+export function getNotificationPreference(token: string): Promise<NotificationPreference> {
+  return authRequest<NotificationPreference>('/notification/api/v1/notification-preferences/me', token);
+}
+
+export function updateNotificationPreference(
+  token: string,
+  inAppEnabled: boolean,
+): Promise<NotificationPreference> {
+  return authRequest<NotificationPreference>('/notification/api/v1/notification-preferences/me', token, {
+    method: 'PATCH',
+    data: { inAppEnabled },
+  });
 }

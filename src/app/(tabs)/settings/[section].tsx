@@ -49,6 +49,7 @@ export default function SettingsDetailScreen() {
   const [documentsResultToken, setDocumentsResultToken] = useState<string | null>(null);
   const [documentError, setDocumentError] = useState('');
   const [downloadingDocumentId, setDownloadingDocumentId] = useState<string | null>(null);
+  const [downloadedDocumentIds, setDownloadedDocumentIds] = useState<Set<string>>(() => new Set());
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -239,6 +240,7 @@ export default function SettingsDetailScreen() {
       const filename = `${document.id}-${document.original_filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
       const file = new File(Paths.cache, filename);
       await file.write(await downloadMyDocument(token, document.id));
+      setDownloadedDocumentIds((current) => new Set(current).add(document.id));
       try {
         await file.preview({ title: document.title, mimeType: document.content_type });
       } catch {
@@ -295,7 +297,7 @@ export default function SettingsDetailScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t.settingsProfileImage}
                   onPress={() => void pickProfileImage()}
-                  className="h-[96px] w-[96px] items-center justify-center overflow-hidden rounded-full bg-[#EAF3FC]"
+                  className="h-[96px] w-[96px] items-center justify-center overflow-hidden rounded-full border-2 border-[#C5D0DC] bg-[#EAF3FC]"
                 >
                   {profileImage ? (
                     <Image source={{ uri: profileImage }} className="h-full w-full" resizeMode="cover" />
@@ -334,16 +336,25 @@ export default function SettingsDetailScreen() {
                     <View className="flex-1">
                       <Text className="font-khmer text-[13px] text-slate-800">{document.title}</Text>
                       <Text className="mt-1 font-jakarta text-[11px] text-slate-500">{document.original_filename}</Text>
+                      {downloadedDocumentIds.has(document.id) ? (
+                        <View className="mt-1 flex-row items-center gap-1">
+                          <MaterialCommunityIcons name="check-circle" size={13} color="#12A150" />
+                          <Text className="font-khmer text-[10px] text-green-700">{t.settingsDocumentDownloaded}</Text>
+                        </View>
+                      ) : null}
                     </View>
                     <Pressable
                       accessibilityRole="button"
+                      accessibilityLabel={downloadedDocumentIds.has(document.id) ? t.settingsDocumentDownloaded : t.settingsDownloadDocument}
                       disabled={downloadingDocumentId === document.id}
                       onPress={() => void handleDownload(document)}
                       className="h-9 w-9 items-center justify-center rounded-full bg-[#EAF3FC]"
                     >
                       {downloadingDocumentId === document.id
                         ? <ActivityIndicator size="small" color="#1769AA" />
-                        : <MaterialCommunityIcons name="download-outline" size={19} color="#1769AA" />}
+                        : downloadedDocumentIds.has(document.id)
+                          ? <MaterialCommunityIcons name="check-circle" size={20} color="#12A150" />
+                          : <MaterialCommunityIcons name="download-outline" size={19} color="#1769AA" />}
                     </Pressable>
                   </View>
                 </View>

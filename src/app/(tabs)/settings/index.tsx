@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, ScrollView, Switch, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Notifications from 'expo-notifications';
 
 import { PersonalInformationSection } from '@/components/settings/PersonalInformationSection';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { getTranslations } from '@/i18n';
-import { getMyProfile } from '@/services/api';
+import { getMyProfile, getNotificationPreference, updateNotificationPreference } from '@/services/api';
 import type { MemberProfile } from '@/services/service.dto';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -20,8 +21,10 @@ export default function SettingsScreen() {
   const toggleDarkMode = useAppStore((state) => state.toggleDarkMode);
   const setToken = useAppStore((state) => state.setToken);
   const storedProfile = useAppStore((state) => state.profile);
+  const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
+  const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
   const t = getTranslations(locale);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [savingNotifications, setSavingNotifications] = useState(false);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
 
   useEffect(() => {
@@ -36,6 +39,37 @@ export default function SettingsScreen() {
       .catch(() => { if (active) setProfileResult({ token, profile: null }); });
     return () => { active = false; };
   }, [token]);
+
+  useEffect(() => {
+    let active = true;
+    if (!token) return () => { active = false; };
+    void getNotificationPreference(token).then((preference) => {
+      if (active) setNotificationsEnabled(preference.inAppEnabled);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [setNotificationsEnabled, token]);
+
+  async function changeNotificationPreference(enable: boolean) {
+    if (!token || savingNotifications) return;
+    setSavingNotifications(true);
+    try {
+      let allowed = enable;
+      if (enable && Platform.OS !== 'web') {
+        const current = await Notifications.getPermissionsAsync();
+        const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
+        allowed = permission.granted;
+      } else if (enable) {
+        allowed = false;
+      }
+      const result = await updateNotificationPreference(token, allowed);
+      setNotificationsEnabled(result.inAppEnabled);
+      if (enable && !allowed) Alert.alert(t.notificationPermissionTitle, t.notificationPermissionDenied);
+    } catch {
+      Alert.alert(t.notificationPermissionTitle, t.notificationPermissionSyncError);
+    } finally {
+      setSavingNotifications(false);
+    }
+  }
 
   const hasLoadedProfile = Boolean(token && profileResult?.token === token);
   const profile = storedProfile ?? (hasLoadedProfile ? profileResult?.profile ?? null : null);
@@ -54,7 +88,7 @@ export default function SettingsScreen() {
 
         <View className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
           <View className="items-center">
-            <View className="h-[82px] w-[82px] items-center justify-center rounded-full bg-[#EAF3FC]">
+            <View className="h-[82px] w-[82px] items-center justify-center rounded-full border-2 border-[#C5D0DC] bg-[#EAF3FC]">
               {profile?.profile_image ? (
                 <Image source={{ uri: profile.profile_image }} className="h-full w-full rounded-full" resizeMode="cover" />
               ) : (
@@ -98,7 +132,7 @@ export default function SettingsScreen() {
           <SettingsRow
             label={t.settingsNotifications}
             icon="bell-outline"
-            trailing={<View className="self-center"><Switch value={notificationsEnabled} onValueChange={setNotificationsEnabled} trackColor={{ false: '#D0D5DD', true: '#1686D9' }} thumbColor="#FFFFFF" /></View>}
+            trailing={<View className="self-center"><Switch value={notificationsEnabled ?? false} disabled={!token || savingNotifications} onValueChange={(value) => void changeNotificationPreference(value)} trackColor={{ false: '#D0D5DD', true: '#1686D9' }} thumbColor="#FFFFFF" /></View>}
           />
           <View className="mx-3 border-t border-slate-100" />
           <SettingsRow

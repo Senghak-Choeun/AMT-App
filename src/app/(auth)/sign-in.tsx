@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Notifications from 'expo-notifications';
 
-import { login } from '@/services/api';
+import { login, updateNotificationPreference } from '@/services/api';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -12,12 +13,17 @@ export default function SignIn() {
   const locale = useAppStore((state) => state.locale);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const t = getTranslations(locale);
+  const token = useAppStore((state) => state.token);
   const setToken = useAppStore((state) => state.setToken);
+  const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
+  const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
   const [emailid, setEmailid] = useState('');
   const [pass, setPass] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
+  const [isSavingNotificationChoice, setIsSavingNotificationChoice] = useState(false);
 
   async function handleSignIn() {
     if (!/^\S+@\S+\.\S+$/.test(emailid)) {
@@ -34,11 +40,41 @@ export default function SignIn() {
     try {
       const response = await login({ emailid: emailid.trim(), pass, role: 'user' });
       setToken(response.token);
-      router.replace('/(tabs)');
+      if (notificationsEnabled === null) {
+        setShowNotificationPrompt(true);
+      } else {
+        router.replace('/(tabs)');
+      }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t.authSignInFailed);
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function chooseNotifications(enable: boolean) {
+    if (isSavingNotificationChoice) return;
+    setIsSavingNotificationChoice(true);
+    try {
+      let enabled = enable;
+      if (enable) {
+        if (Platform.OS === 'web') {
+          enabled = false;
+        } else {
+          const current = await Notifications.getPermissionsAsync();
+          const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
+          enabled = permission.granted;
+        }
+      }
+      if (token) await updateNotificationPreference(token, enabled);
+      setNotificationsEnabled(enabled);
+      setShowNotificationPrompt(false);
+      if (enable && !enabled) Alert.alert(t.notificationPermissionTitle, t.notificationPermissionDenied);
+      router.replace('/(tabs)');
+    } catch {
+      Alert.alert(t.notificationPermissionTitle, t.notificationPermissionSyncError);
+    } finally {
+      setIsSavingNotificationChoice(false);
     }
   }
 
@@ -123,6 +159,34 @@ export default function SignIn() {
 
         <Text className="auth-page-footer">{t.authCopyright}</Text>
       </ScrollView>
+
+      <Modal animationType="fade" transparent visible={showNotificationPrompt} onRequestClose={() => undefined}>
+        <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(15, 23, 42, 0.45)', padding: 24 }}>
+          <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', padding: 22 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: '#EAF3FC', alignItems: 'center', justifyContent: 'center' }}>
+              <MaterialCommunityIcons name="bell-ring-outline" size={25} color="#1769AA" />
+            </View>
+            <Text style={{ marginTop: 16, color: '#101828', fontSize: 19, fontFamily: 'JakartaSans-Bold' }}>{t.notificationPermissionTitle}</Text>
+            <Text style={{ marginTop: 9, color: '#667085', fontSize: 14, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{t.notificationPermissionMessage}</Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={isSavingNotificationChoice}
+              onPress={() => void chooseNotifications(true)}
+              style={{ marginTop: 20, height: 48, borderRadius: 14, backgroundColor: '#1769AA', alignItems: 'center', justifyContent: 'center', opacity: isSavingNotificationChoice ? 0.6 : 1 }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{t.notificationAllow}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={isSavingNotificationChoice}
+              onPress={() => void chooseNotifications(false)}
+              style={{ marginTop: 8, height: 44, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ color: '#475467', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{t.notificationNotNow}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

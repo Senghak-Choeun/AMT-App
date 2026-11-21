@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getTranslations } from '@/i18n';
-import { hydrateLocale, useAppStore } from '@/store/useAppStore';
+import { hydrateLocale, hydrateNotificationPreference, useAppStore } from '@/store/useAppStore';
 
 type Lang = 'kh' | 'en';
 
@@ -23,6 +23,7 @@ export default function App() {
 
   useEffect(() => {
     void hydrateLocale();
+    void hydrateNotificationPreference();
   }, []);
 
   return (

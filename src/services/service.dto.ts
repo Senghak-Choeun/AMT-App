@@ -105,3 +105,22 @@ export type HomeEvent = {
 export type UnreadNotificationCount = {
   unreadCount: number;
 };
+
+export type AppNotification = {
+  id: string;
+  eventId: string;
+  type: string;
+  title: string;
+  message: string;
+  data: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string | null;
+  readAt: string | null;
+};
+
+export type NotificationPreference = {
+  userId: string;
+  inAppEnabled: boolean;
+  mutedTypes: string[];
+};

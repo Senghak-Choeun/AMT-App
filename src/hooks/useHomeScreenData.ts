@@ -37,6 +37,7 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
           setStoredData({ token, data });
           setStoredError(null);
           useAppStore.getState().setProfile(data.profile);
+          useAppStore.getState().setUnreadNotificationCount(data.unreadCount);
         }
       })
       .catch((error: unknown) => {
@@ -59,6 +60,7 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
       setStoredData({ token, data });
       setStoredError(null);
       useAppStore.getState().setProfile(data.profile);
+      useAppStore.getState().setUnreadNotificationCount(data.unreadCount);
     } catch (error) {
       setStoredError({
         token,

@@ -207,6 +207,7 @@ export default function HomeScreen() {
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
+  const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
   const storedProfile = useAppStore((state) => state.profile);
   const copy = getTranslations(locale);
   const { data, error, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
@@ -266,14 +267,11 @@ export default function HomeScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <HomeHeader
         profile={storedProfile ?? data?.profile ?? null}
-        unreadCount={data?.unreadCount ?? 0}
+        unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}
-        searchLabel={copy.searchServices}
         notificationsLabel={copy.tabNotifications}
-        languageValue={isKhmer ? 'ខ្មែរ' : 'EN'}
         onToggleLanguage={toggleLocale}
-        onSearchPress={() => router.push('/(tabs)/services')}
         onNotificationsPress={() => router.push('/(tabs)/notifications')}
       />
       <ScrollView

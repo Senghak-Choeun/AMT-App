@@ -80,6 +80,11 @@ router.get('/', async (req, res) => {
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 20, 1), 100);
   const filter = await accessibleFilter(req.user);
   if (req.query.type) filter.type = req.query.type;
+  if (req.query.since !== undefined) {
+    const since = new Date(req.query.since);
+    if (Number.isNaN(since.getTime())) return res.status(400).json({ message: 'since must be a valid date' });
+    filter.createdAt = { $gte: since };
+  }
   const read = readMatch(req.query.read);
 
   const pipeline = [
