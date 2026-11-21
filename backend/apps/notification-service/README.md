@@ -12,7 +12,7 @@ All user routes require `Authorization: Bearer <token>`. Through the gateway, pr
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/v1/notifications` | List a user's direct and role-targeted notifications. Supports `skip`, `limit`, `read=true|false`, and `type`. |
+| GET | `/api/v1/notifications` | List a user's direct and role-targeted notifications. Supports `skip`, `limit`, `read=true|false`, `type`, and `since` (ISO date; inclusive). |
 | GET | `/api/v1/notifications/unread-count` | Get unread count. |
 | GET | `/api/v1/notifications/{id}` | Get one accessible notification. |
 | PATCH | `/api/v1/notifications/{id}/read` | Mark one notification read. |

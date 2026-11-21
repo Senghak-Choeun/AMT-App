@@ -42,7 +42,7 @@ export default function ProfileScreen() {
           <View className="mt-8 items-center"><ActivityIndicator color="#1769AA" /></View>
         ) : profile ? (
           <View className="mt-5 rounded-2xl bg-white p-5">
-            <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-[#EAF3FC]">
+            <View className="mb-5 h-16 w-16 items-center justify-center rounded-full border-2 border-[#C5D0DC] bg-[#EAF3FC]">
               {profile.profile_image ? (
                 <Image source={{ uri: profile.profile_image }} className="h-full w-full rounded-full" resizeMode="cover" />
               ) : (
