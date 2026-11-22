@@ -6,7 +6,6 @@ import {
   MemberProfile,
   MemberProfileUpdate,
   MemberDocument,
-  LeaveRequestPayload,
   AuthResponse,
   RegisterResponse,
   RegisterPayload,
@@ -47,20 +46,6 @@ export function register(payload: RegisterPayload): Promise<RegisterResponse> {
     method: 'POST',
     data: payload,
   });
-}
-
-export function createLeaveRequest(
-  token: string,
-  payload: LeaveRequestPayload,
-): Promise<unknown> {
-  return authRequest('/request/leave-requests', token, {
-    method: 'POST',
-    data: payload,
-  });
-}
-
-export function getMyLeaveRequests(token: string): Promise<unknown[]> {
-  return authRequest<unknown[]>('/request/leave-requests', token);
 }
 
 export function getMyProfile(token: string): Promise<MemberProfile> {
