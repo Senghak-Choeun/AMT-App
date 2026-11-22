@@ -232,9 +232,8 @@ export default function HomeScreen() {
   }, [router, token]);
 
   const services = getHomeServices(copy);
-  const openService = (key: string) => {
-    if (key === 'requests') router.push({ pathname: '/(tabs)/services', params: { hub: 'requests' } });
-    else router.push('/(tabs)/services');
+  const openService = () => {
+    router.push('/(tabs)/services');
   };
 
   const dateFor = (date?: string) => {
@@ -338,7 +337,7 @@ export default function HomeScreen() {
           </View>
           <View className="flex-row flex-wrap justify-between gap-y-3">
             {services.map((service) => (
-              <ServiceCard key={service.key} service={service} onPress={() => openService(service.key)} />
+              <ServiceCard key={service.key} service={service} onPress={openService} />
             ))}
           </View>
         </View>
