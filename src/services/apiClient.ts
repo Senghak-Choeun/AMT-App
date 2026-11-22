@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import { create, isAxiosError, type AxiosError, type AxiosRequestConfig } from 'axios';
 import Constants from 'expo-constants';
 
 const expoHost = Constants.expoConfig?.hostUri?.split(':')[0];
@@ -30,8 +30,9 @@ export function setAuthTokenProvider(provider: (() => string | null | undefined)
   authTokenProvider = provider;
 }
 
-export const apiClient = axios.create({
+export const apiClient = create({
   baseURL: API_BASE_URL,
+  timeout: 15000,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
@@ -50,15 +51,40 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+export class ApiRequestError extends Error {
+  status?: number;
+  detail?: unknown;
+  fieldErrors: Record<string, string>;
+
+  constructor(message: string, options: { status?: number; detail?: unknown; fieldErrors?: Record<string, string> } = {}) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.status = options.status;
+    this.detail = options.detail;
+    this.fieldErrors = options.fieldErrors ?? {};
+  }
+}
+
 function extractApiError(err: unknown): Error {
-  if (axios.isAxiosError(err)) {
-    const axiosErr = err as AxiosError<{ message?: string }>;
+  if (isAxiosError(err)) {
+    const axiosErr = err as AxiosError<{ message?: string; detail?: unknown }>;
     const status = axiosErr.response?.status;
-    const message =
-      axiosErr.response?.data?.message ??
-      axiosErr.message ??
-      (status ? `Backend request failed with status ${status}` : 'Network request failed');
-    return new Error(message);
+    const body = axiosErr.response?.data;
+    const detail = body?.detail;
+    const fieldErrors: Record<string, string> = {};
+    if (Array.isArray(detail)) {
+      for (const issue of detail) {
+        if (issue && Array.isArray(issue.loc) && typeof issue.msg === 'string') {
+          const field = issue.loc[issue.loc.length - 1];
+          if (typeof field === 'string') fieldErrors[field] = issue.msg;
+        }
+      }
+    }
+    const message = body?.message ?? (typeof detail === 'string' ? detail : undefined) ??
+      (!status && (axiosErr.code === 'ERR_NETWORK' || axiosErr.code === 'ECONNABORTED' || axiosErr.code === 'ETIMEDOUT')
+        ? `Could not reach the server at ${API_BASE_URL}. Check your Wi-Fi and try again.`
+        : axiosErr.message ?? (status ? `Backend request failed with status ${status}` : 'Network request failed'));
+    return new ApiRequestError(message, { status, detail, fieldErrors });
   }
   return err instanceof Error ? err : new Error('Unknown API error');
 }
