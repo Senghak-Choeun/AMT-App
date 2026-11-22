@@ -1,4 +1,4 @@
-# NASA-Martian
+# AMT-App
 
 NASA-Martian is an Expo and React Native mobile application. The project uses
 Expo Router for file-based navigation, TypeScript for type safety, NativeWind
