@@ -5,8 +5,6 @@ import type { Locale } from '@/store/useAppStore';
 
 const translations = { en, kh };
 
-// Khmer translations for the request and scholarship screens need native review.
-
 export type TranslationKey = keyof typeof en;
 
 export function getTranslations(locale: Locale): Record<TranslationKey, string> {

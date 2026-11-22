@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HomeHeader } from '@/components/home/HomeHeader';
@@ -9,11 +9,9 @@ import { homeServiceCatalog } from '@/components/home/serviceCatalog';
 import { useHomeScreenData } from '@/hooks/useHomeScreenData';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { RequestsHubContent } from '@/components/requests/RequestsHubContent';
 
 export default function ServicesScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ hub?: string | string[] }>();
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
   const storedProfile = useAppStore((state) => state.profile);
@@ -24,23 +22,9 @@ export default function ServicesScreen() {
   const horizontalPadding = 16;
   const columnGap = 10;
   const [gridWidth, setGridWidth] = useState(0);
-  const [showHubFromServices, setShowHubFromServices] = useState(false);
   const cardWidth = gridWidth > 0
     ? Math.max(0, (gridWidth - columnGap * 2 - 6) / 3)
     : '30%';
-
-  function openService(key: string) {
-    if (key === 'requests') setShowHubFromServices(true);
-  }
-
-  const openedFromHome = params.hub === 'requests';
-  if (openedFromHome || showHubFromServices) {
-    return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#F4F6FA' }} edges={['top']}>
-        <RequestsHubContent onBack={() => { if (openedFromHome) router.back(); else setShowHubFromServices(false); }} />
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
@@ -77,12 +61,8 @@ export default function ServicesScreen() {
           }}
         >
           {homeServiceCatalog.map((service) => (
-            <Pressable
+            <View
               key={service.key}
-              accessibilityRole="button"
-              accessibilityLabel={copy[service.labelKey]}
-              onPress={() => openService(service.key)}
-              disabled={service.key !== 'requests'}
               style={{
                 width: cardWidth,
                 aspectRatio: 1.45,
@@ -120,7 +100,7 @@ export default function ServicesScreen() {
               >
                 {copy[service.labelKey]}
               </Text>
-            </Pressable>
+            </View>
           ))}
         </View>
       </ScrollView>
