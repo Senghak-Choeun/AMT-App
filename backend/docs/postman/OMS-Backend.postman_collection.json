@@ -381,6 +381,11 @@
           }
         },
         {
+          "name": "Get my registration profile",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/register/me", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] } },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Expected 200', function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
           "name": "Login admin (save adminToken)",
           "event": [
             {
@@ -1287,6 +1292,31 @@
           ]
         },
         {
+          "name": "Upload identity document (save memberDocumentId)",
+          "description": "Test fixture only. Real identity submissions must use a readable passport or National ID image/PDF.",
+          "request": {
+            "method": "POST",
+            "url": "{{gatewayUrl}}/members/api/v1/members/me/documents",
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "file", "type": "file", "src": "docs/postman/fixtures/member-test-document.pdf" },
+              { "key": "title", "value": "Test identity document", "type": "text" },
+              { "key": "doc_type", "value": "id_document", "type": "text" }
+            ] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Identity document uploaded', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().doc_type).to.eql('id_document'); });", "if (pm.response.code === 201) { pm.environment.set('memberDocumentId', pm.response.json().id); }"] } }]
+        },
+        {
+          "name": "Submit my identity",
+          "request": {
+            "method": "POST",
+            "url": "{{gatewayUrl}}/members/api/v1/members/me/identity",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Example Legal Name\",\n  \"phone\": \"0123456789\",\n  \"member_document_id\": \"{{memberDocumentId}}\"\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Identity is pending review', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().identity_status).to.eql('pending'); });"] } }]
+        },
+        {
           "name": "Download my document",
           "request": {
             "method": "GET",
@@ -1343,6 +1373,12 @@
               }
             }
           ]
+        },
+        {
+          "name": "Review member identity (admin)",
+          "request": { "method": "PATCH", "url": "{{gatewayUrl}}/members/api/v1/members/{{memberUserId}}/identity-review", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"approved\": true\n}", "options": { "raw": { "language": "json" } } } },
+          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Identity review completed', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().identity_status).to.eql('verified'); });"] } }]
         },
         {
           "name": "Get member profile (admin)",

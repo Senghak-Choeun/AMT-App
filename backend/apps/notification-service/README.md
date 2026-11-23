@@ -40,6 +40,12 @@ Event service publishes `event.published` when an event becomes published and `e
 
 Direct notification delivery is idempotent using a unique `event_id` plus recipient constraint.
 
+## Seed sample notifications
+
+Run `npm run seed` inside `apps/notification-service` to add sample community, marathon,
+volunteer, workshop, AI training, and cyber training notifications for role `user`.
+The seed is idempotent and assigns relative timestamps from one day to two weeks ago.
+
 ## Read and delete state
 
 Notification documents stay shared for role-targeted delivery. Per-user `NotificationReceipt` documents store `readAt` and `deletedAt`, keyed uniquely by notification ID plus user ID. Marking or hiding notification never changes another recipient's state or removes shared notification.

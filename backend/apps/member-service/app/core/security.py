@@ -10,6 +10,8 @@ class CurrentUser(BaseModel):
     id: str
     emailid: str
     role: str
+    name: str | None = None
+    mobile: str | None = None
 
 
 def decode_access_token(token: str) -> CurrentUser:

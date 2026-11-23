@@ -16,6 +16,9 @@ function registerProxyRoutes(app, proxy, services, middleware) {
 
     app.use(`/${service.prefix}`, ...middlewareStack, (req, res) => {
       console.log(`[Gateway] Routing to ${service.prefix} Service:`, req.method, req.originalUrl);
+      if (service.prefix === 'members' || service.prefix === 'member') {
+        req.url = req.originalUrl.replace(/^\/(?:members|member)(?=\/|$)/, '') || '/';
+      }
       proxy.web(req, res, { target: service.target });
     });
   });

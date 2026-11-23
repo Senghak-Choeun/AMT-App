@@ -15,6 +15,14 @@ class Member(MemberBase, Document):
     user_id: str  # `id` claim from the JWT issued by the auth service
     email: str
     role: str
+    identity_status: str = "unverified"
+    is_verified: bool = False
+    identity_submitted_name: str | None = None
+    identity_submitted_phone: str | None = None
+    identity_submitted_date_of_birth: str | None = None
+    identity_submitted_date_of_birth_address: str | None = None
+    identity_submitted_current_address: str | None = None
+    identity_document_id: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
 

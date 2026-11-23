@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     UPLOAD_DIR: str = "uploads"
     PUBLIC_BASE_URL: str = "http://localhost:4000/members"  # gateway URL + route prefix
-    MAX_DOCUMENT_MB: int = 10
+    MAX_DOCUMENT_MB: int = 5
 
     model_config = SettingsConfigDict(
         env_file=".env",

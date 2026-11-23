@@ -48,3 +48,11 @@ test('gateway blocks users from admin routes and proxies allowed roles', async (
   assert.deepEqual(await request('/event/events', admin, 'POST'), { status: 200, body: { path: '/events', method: 'POST' } });
   assert.deepEqual(await request('/library/api/v1/books', user), { status: 200, body: { path: '/api/v1/books', method: 'GET' } });
 });
+
+test('gateway strips the member prefix before proxying member routes', async () => {
+  const user = jwt.sign({ id: 'user-1', emailid: 'user@example.com', role: 'user' }, process.env.JWT_SECRET);
+  assert.deepEqual(await request('/members/api/v1/members/me/identity', user, 'POST'), {
+    status: 200,
+    body: { path: '/api/v1/members/me/identity', method: 'POST' },
+  });
+});

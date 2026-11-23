@@ -1,0 +1,23 @@
+$kind: http-request
+description: Test fixture only. Real identity submissions must use a readable passport or National ID image/PDF.
+url: "{{gatewayUrl}}/members/api/v1/members/me/documents"
+method: POST
+body:
+  type: form-data
+  form:
+    - key: file
+      type: file
+      src: "docs/postman/fixtures/member-test-document.pdf"
+    - key: title
+      type: text
+      value: "Test identity document"
+    - key: doc_type
+      type: text
+      value: "id_document"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Identity document uploaded', function () { pm.response.to.have.status(201); pm.expect(pm.response.json().doc_type).to.eql('id_document'); });
+      if (pm.response.code === 201) { pm.environment.set('memberDocumentId', pm.response.json().id); }
+    language: text/javascript
+order: 4300

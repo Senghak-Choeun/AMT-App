@@ -1,0 +1,14 @@
+$kind: http-request
+description: Authenticated partial registration details used until the member profile is verified.
+url: "{{gatewayUrl}}/register/me"
+method: GET
+auth:
+  type: bearer
+  bearer:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Expected 200', function () { pm.response.to.have.status(200); });
+    language: text/javascript
+order: 3000

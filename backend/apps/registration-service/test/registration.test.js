@@ -4,10 +4,12 @@ const assert = require('node:assert/strict');
 const app = require('../app');
 const Person = require('../person.schema');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const originalFindOne = Person.findOne;
 const originalSave = Person.prototype.save;
 const originalGenSalt = bcrypt.genSalt;
 const originalHash = bcrypt.hash;
+const originalFindById = Person.findById;
 let server;
 let url;
 
@@ -22,12 +24,12 @@ test.before(async () => {
   url = `http://127.0.0.1:${server.address().port}`;
 });
 test.after(async () => {
-  Person.findOne = originalFindOne; Person.prototype.save = originalSave; bcrypt.genSalt = originalGenSalt; bcrypt.hash = originalHash;
+  Person.findOne = originalFindOne; Person.findById = originalFindById; Person.prototype.save = originalSave; bcrypt.genSalt = originalGenSalt; bcrypt.hash = originalHash;
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
-test.beforeEach(() => { Person.findOne = originalFindOne; Person.prototype.save = originalSave; bcrypt.genSalt = originalGenSalt; bcrypt.hash = originalHash; });
+test.beforeEach(() => { Person.findOne = originalFindOne; Person.findById = originalFindById; Person.prototype.save = originalSave; bcrypt.genSalt = originalGenSalt; bcrypt.hash = originalHash; });
 
-const valid = { name: 'User', emailid: 'user@example.com', pass: 'secret', mobile: 12345678 };
+const valid = { name: 'User', emailid: 'user@example.com', pass: 'secret', mobile: '0123456789' };
 
 test('registration validates fields, duplicates, and database failures', async () => {
   assert.equal((await request({})).status, 400);
@@ -47,8 +49,24 @@ test('registration hashes password, defaults role, and excludes password respons
   assert.equal(response.status, 201);
   assert.equal(response.body.message, 'Account registered successfully');
   assert.match(response.body.user._id, /^[a-f0-9]{24}$/);
-  assert.deepEqual({ ...response.body.user, _id: undefined }, { _id: undefined, name: 'User', emailid: 'user@example.com', mobile: 12345678, role: 'user' });
+  assert.deepEqual({ ...response.body.user, _id: undefined }, { _id: undefined, name: 'User', emailid: 'user@example.com', mobile: '0123456789', role: 'user' });
   assert.ok(saved);
+});
+
+test('registration profile requires a valid bearer token and returns only partial profile fields', async () => {
+  process.env.JWT_SECRET = 'test-secret';
+  assert.equal((await fetch(`${url}/me`)).status, 401);
+  Person.findById = (id) => ({
+    select: async (fields) => {
+      assert.equal(id, '507f1f77bcf86cd799439011');
+      assert.equal(fields, 'name emailid mobile');
+      return { name: 'User', emailid: 'user@example.com', mobile: '0123456789' };
+    },
+  });
+  const token = jwt.sign({ id: '507f1f77bcf86cd799439011' }, process.env.JWT_SECRET);
+  const response = await fetch(`${url}/me`, { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { name: 'User', emailid: 'user@example.com', mobile: '0123456789' });
 });
 
 test('registration creates admins only for exact admin role', async () => {
