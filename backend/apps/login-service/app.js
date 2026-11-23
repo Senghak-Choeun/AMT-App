@@ -18,7 +18,7 @@ app.post('/login', async (req, res) => {
     if (person.role !== role) return res.status(403).json({ message: 'Access denied: Role mismatch' });
     if (!await bcrypt.compare(pass, person.pass)) return res.status(400).json({ message: 'Invalid credentials' });
 
-    const token = jwt.sign({ id: person._id, emailid: person.emailid, role: person.role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign({ id: person._id, emailid: person.emailid, role: person.role, name: person.name, mobile: String(person.mobile ?? '') }, process.env.JWT_SECRET, { expiresIn: '1h' });
     res.status(200).json({ message: 'Login successful', user: { _id: person._id, name: person.name, emailid: person.emailid, role: person.role }, token });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });

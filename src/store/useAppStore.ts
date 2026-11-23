@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as ImagePicker from 'expo-image-picker';
 
 import { getBackendHealth } from '@/services/api';
 import type { MemberProfile } from '@/services/service.dto';
@@ -16,12 +17,17 @@ type AppState = {
   backendStatus: BackendStatus;
   backendMessage: string | null;
   profile: MemberProfile | null;
+  registrationName: string;
+  registrationPhone: string;
   notificationsEnabled: boolean | null;
   unreadNotificationCount: number | null;
+  cameraPermissionStatus: 'unknown' | 'granted' | 'denied';
   setToken: (token: string | null) => void;
   setProfile: (profile: MemberProfile | null) => void;
+  setRegistrationProfile: (name: string, phone: string) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setUnreadNotificationCount: (count: number) => void;
+  setCameraPermissionStatus: (status: 'unknown' | 'granted' | 'denied') => void;
   decreaseUnreadForNotification: (id: string) => void;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
@@ -36,21 +42,51 @@ export const useAppStore = create<AppState>((set) => ({
   backendStatus: 'idle',
   backendMessage: null,
   profile: null,
+  registrationName: '',
+  registrationPhone: '',
   notificationsEnabled: null,
   unreadNotificationCount: null,
+  cameraPermissionStatus: 'unknown',
   setToken: (token) => set((state) => {
     if (state.token !== token) {
       countedReadNotifications.clear();
-      return { ...(token ? {} : { profile: null }), token, unreadNotificationCount: null };
+      return {
+        ...(token ? {} : { profile: null, registrationName: '', registrationPhone: '' }),
+        token,
+        unreadNotificationCount: null,
+      };
     }
-    return token ? { token } : { token, profile: null };
+    return token ? { token } : { token, profile: null, registrationName: '', registrationPhone: '' };
   }),
-  setProfile: (profile) => set({ profile }),
+  setProfile: (profile) => set((state) => ({
+    profile: profile
+      ? {
+          ...profile,
+          full_name: profile.full_name ?? (state.registrationName || null),
+          phone: profile.phone ?? (state.registrationPhone || null),
+        }
+      : null,
+  })),
+  setRegistrationProfile: (name, phone) => set((state) => ({
+    registrationName: name,
+    registrationPhone: phone,
+    profile: state.profile
+      ? {
+          ...state.profile,
+          full_name: state.profile.full_name ?? (name || null),
+          phone: state.profile.phone ?? (phone || null),
+        }
+      : null,
+  })),
   setNotificationsEnabled: (enabled) => {
     set({ notificationsEnabled: enabled });
     void AsyncStorage.setItem('amt.notificationsEnabled', String(enabled)).catch(() => undefined);
   },
   setUnreadNotificationCount: (count) => set({ unreadNotificationCount: Math.max(0, count) }),
+  setCameraPermissionStatus: (status) => {
+    set({ cameraPermissionStatus: status });
+    void AsyncStorage.setItem('amt.cameraPermissionStatus', status).catch(() => undefined);
+  },
   decreaseUnreadForNotification: (id) => set((state) => {
     if (countedReadNotifications.has(id)) return state;
     countedReadNotifications.add(id);
@@ -107,5 +143,26 @@ export async function hydrateNotificationPreference(): Promise<void> {
     }
   } catch {
     // Keep the in-memory default if storage is unavailable.
+  }
+}
+
+export async function hydrateCameraPermission(): Promise<void> {
+  try {
+    const current = await ImagePicker.getCameraPermissionsAsync();
+    const status = current.granted ? 'granted' : 'denied';
+    useAppStore.setState({ cameraPermissionStatus: status });
+    await AsyncStorage.setItem('amt.cameraPermissionStatus', status);
+    return;
+  } catch {
+    // Storage is a fallback if the OS permission API is unavailable.
+  }
+
+  try {
+    const status = await AsyncStorage.getItem('amt.cameraPermissionStatus');
+    if (status === 'granted' || status === 'denied') {
+      useAppStore.setState({ cameraPermissionStatus: status });
+    }
+  } catch {
+    // Keep the in-memory unknown state if storage is unavailable.
   }
 }

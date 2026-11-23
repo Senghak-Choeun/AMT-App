@@ -17,7 +17,15 @@ const NOTIFICATION_VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 30, minim
 function formatTime(dateValue: string, locale: 'en' | 'kh'): string {
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString(locale === 'kh' ? 'km-KH' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  if (elapsedMinutes < 60) return locale === 'kh' ? `${elapsedMinutes} នាទីមុន` : `${elapsedMinutes}m ago`;
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) return locale === 'kh' ? `${elapsedHours} ម៉ោងមុន` : `${elapsedHours}h ago`;
+  const elapsedDays = Math.floor(elapsedHours / 24);
+  if (elapsedDays < 7) return locale === 'kh' ? `${elapsedDays} ថ្ងៃមុន` : `${elapsedDays}d ago`;
+  const elapsedWeeks = Math.floor(elapsedDays / 7);
+  if (elapsedWeeks < 5) return locale === 'kh' ? `${elapsedWeeks} សប្តាហ៍មុន` : `${elapsedWeeks}w ago`;
+  return date.toLocaleDateString(locale === 'kh' ? 'km-KH' : 'en-US', { month: 'short', day: 'numeric' });
 }
 
 function isToday(dateValue: string): boolean {

@@ -41,10 +41,12 @@ export type RegisterResponse = {
     _id: string;
     name: string;
     emailid: string;
-    mobile: number;
+    mobile: string;
     role: 'user' | 'admin';
   };
 };
+
+export type RegistrationProfile = { name: string; emailid: string; mobile: string };
 
 export type LeaveRequestPayload = {
   reason: string;
@@ -61,12 +63,27 @@ export type MemberProfile = {
   phone: string | null;
   address: string | null;
   date_of_birth: string | null;
+  date_of_birth_address: string | null;
+  current_address: string | null;
   profile_image: string | null;
+  identity_status: 'unverified' | 'pending' | 'verified' | 'rejected';
+  is_verified: boolean;
+  identity_document_id: string | null;
   created_at: string;
   updated_at: string;
 };
 
-export type MemberProfileUpdate = Pick<MemberProfile, 'full_name' | 'phone' | 'address' | 'date_of_birth' | 'profile_image'>;
+export type IdentitySubmission = {
+  full_name: string;
+  phone: string;
+  date_of_birth: string;
+  date_of_birth_address: string;
+  current_address: string;
+  member_document_id?: string;
+  member_document_ids?: string[];
+};
+
+export type MemberProfileUpdate = Partial<Pick<MemberProfile, 'full_name' | 'phone' | 'address' | 'date_of_birth' | 'date_of_birth_address' | 'current_address' | 'profile_image'>>;
 
 export type ChangePasswordPayload = {
   currentPassword: string;

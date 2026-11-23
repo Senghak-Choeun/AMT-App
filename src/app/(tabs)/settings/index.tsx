@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Notifications from 'expo-notifications';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { PersonalInformationSection } from '@/components/settings/PersonalInformationSection';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { getTranslations } from '@/i18n';
-import { getMyProfile, getNotificationPreference, updateNotificationPreference } from '@/services/api';
+import { getMyProfile, getNotificationPreference, getRegistrationProfile, updateNotificationPreference } from '@/services/api';
 import type { MemberProfile } from '@/services/service.dto';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -23,13 +24,19 @@ export default function SettingsScreen() {
   const storedProfile = useAppStore((state) => state.profile);
   const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
+  const setRegistrationProfileInStore = useAppStore((state) => state.setRegistrationProfile);
   const t = getTranslations(locale);
   const [savingNotifications, setSavingNotifications] = useState(false);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
+  const [registrationProfile, setRegistrationProfile] = useState<{ token: string; name: string; phone: string } | null>(null);
 
   useEffect(() => {
     let active = true;
     if (!token) return () => { active = false; };
+    void getRegistrationProfile(token).then((result) => {
+      if (active) setRegistrationProfile({ token, name: result.name, phone: result.mobile });
+      if (active) useAppStore.getState().setRegistrationProfile(result.name, result.mobile);
+    }).catch(() => undefined);
     void getMyProfile(token)
       .then((result) => {
         if (!active) return;
@@ -38,7 +45,7 @@ export default function SettingsScreen() {
       })
       .catch(() => { if (active) setProfileResult({ token, profile: null }); });
     return () => { active = false; };
-  }, [token]);
+  }, [setRegistrationProfileInStore, token]);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +80,11 @@ export default function SettingsScreen() {
 
   const hasLoadedProfile = Boolean(token && profileResult?.token === token);
   const profile = storedProfile ?? (hasLoadedProfile ? profileResult?.profile ?? null : null);
+  const registrationName = registrationProfile?.token === token ? registrationProfile.name : '';
+  const isVerified = Boolean(profile?.is_verified || profile?.identity_status === 'verified');
+  const displayName = isVerified
+    ? (profile?.full_name || t.settingsNameUnavailable)
+    : (registrationName || profile?.full_name || t.settingsNameUnavailable);
   const loading = Boolean(token && !hasLoadedProfile);
   const background = darkMode ? '#111827' : '#F8FAFC';
   const primaryText = darkMode ? '#F9FAFB' : '#101828';
@@ -93,7 +105,7 @@ export default function SettingsScreen() {
                 <Image source={{ uri: profile.profile_image }} className="h-full w-full rounded-full" resizeMode="cover" />
               ) : (
                 <Text className="font-jakarta-bold text-[30px] text-primary">
-                  {(profile?.full_name || profile?.email || 'A').slice(0, 1).toUpperCase()}
+                  {(displayName || 'A').slice(0, 1).toUpperCase()}
                 </Text>
               )}
             </View>
@@ -101,13 +113,14 @@ export default function SettingsScreen() {
               <ActivityIndicator className="mt-3" color="#1769AA" />
             ) : profile ? (
               <>
-                <Text className="mt-3 font-khmer text-[17px] text-slate-900">{profile.full_name || profile.email}</Text>
+                <Text className="mt-3 font-khmer text-[17px] text-slate-900">{displayName}</Text>
                 <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{profile.email}</Text>
               </>
             ) : (
               <Text className="mt-3 font-khmer text-[13px] text-slate-500">{t.settingsNoProfile}</Text>
             )}
           </View>
+
           <View className="mt-2 items-end">
             <SettingsRow
               label={t.settingsEditProfile}
@@ -117,6 +130,20 @@ export default function SettingsScreen() {
             />
           </View>
         </View>
+
+        {profile && !isVerified ? (
+          <PressableStyleCard
+            status={profile.identity_status}
+            label={
+              profile.identity_status === 'pending'
+                ? t.settingsIdentityPending
+                : profile.identity_status === 'rejected'
+                  ? t.settingsIdentityRejected
+                  : t.settingsIdentityNotVerified
+            }
+            onPress={() => detailHref('identity')}
+          />
+        ) : null}
 
         <PersonalInformationSection
           title={t.settingsPersonalInformation}
@@ -156,5 +183,44 @@ export default function SettingsScreen() {
         </SettingsSection>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function PressableStyleCard({
+  status,
+  label,
+  onPress,
+}: {
+  status: 'unverified' | 'pending' | 'verified' | 'rejected';
+  label: string;
+  onPress: () => void;
+}) {
+  const colors = status === 'pending'
+    ? ['#FFF7E8', '#FFFDF7'] as const
+    : status === 'rejected'
+      ? ['#FFF0F0', '#FFFDFD'] as const
+      : ['#E8F3FC', '#F8FBFF'] as const;
+
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} className="mt-4 overflow-hidden rounded-2xl border border-[#DCEAF6]">
+      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="px-4 py-3">
+        <View className="flex-row items-center gap-3">
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-white">
+          <MaterialCommunityIcons
+            name={status === 'pending' ? 'clock-outline' : status === 'rejected' ? 'alert-circle-outline' : 'shield-account-outline'}
+            size={23}
+            color={status === 'rejected' ? '#DC2626' : '#1769AA'}
+          />
+          </View>
+          <View className="flex-1">
+            <Text className="font-khmer text-[13px] font-semibold leading-5 text-slate-900">{label}</Text>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={20} color="#98A2B3" />
+        </View>
+        <View className="mt-3 h-10 flex-row items-center justify-center rounded-xl bg-[#1769AA]">
+          <Text className="font-khmer text-[12px] text-white">{status === 'pending' ? 'View status' : 'Verify identity'}</Text>
+        </View>
+      </LinearGradient>
+    </Pressable>
   );
 }

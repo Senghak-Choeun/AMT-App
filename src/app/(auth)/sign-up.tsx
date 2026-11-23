@@ -38,7 +38,7 @@ export default function SignUp() {
       setErrorMessage(t.authPasswordMismatch);
       return;
     }
-    if (!/^\d+$/.test(mobile)) {
+    if (!/^0\d{9,10}$/.test(mobile)) {
       setErrorMessage(t.authInvalidPhone);
       return;
     }
@@ -103,6 +103,7 @@ export default function SignUp() {
           <TextInput
             className="auth-page-input"
             keyboardType="phone-pad"
+            maxLength={11}
             onChangeText={setMobile}
             placeholder="012345678"
             placeholderTextColor="#9CA3AF"

@@ -3,19 +3,25 @@ import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getTranslations } from '@/i18n';
-import { getMyProfile, type MemberProfile } from '@/services/api';
+import { getMyProfile, getRegistrationProfile, type MemberProfile } from '@/services/api';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function ProfileScreen() {
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
   const storedProfile = useAppStore((state) => state.profile);
+  const setRegistrationProfile = useAppStore((state) => state.setRegistrationProfile);
   const copy = getTranslations(locale);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
+  const [registrationName, setRegistrationName] = useState('');
 
   useEffect(() => {
     let active = true;
     if (!token) return () => { active = false; };
+    void getRegistrationProfile(token).then((registration) => {
+      if (active) setRegistrationName(registration.name);
+      if (active) setRegistrationProfile(registration.name, registration.mobile);
+    }).catch(() => undefined);
     void getMyProfile(token)
       .then((profile) => {
         if (!active) return;
@@ -24,11 +30,13 @@ export default function ProfileScreen() {
       })
       .catch(() => { if (active) setProfileResult({ token, profile: null }); });
     return () => { active = false; };
-  }, [token]);
+  }, [setRegistrationProfile, token]);
 
   const hasLoaded = Boolean(token && profileResult?.token === token);
   const profile = storedProfile ?? (hasLoaded ? profileResult?.profile ?? null : null);
   const loading = Boolean(token && !hasLoaded);
+  const isVerified = Boolean(profile?.is_verified || profile?.identity_status === 'verified');
+  const displayName = isVerified ? (profile?.full_name || profile?.email || '') : (registrationName || profile?.full_name || profile?.email || '');
 
   return (
     <SafeAreaView className="flex-1 bg-[#F8FAFC] px-5 pt-4" edges={['top']}>
@@ -47,14 +55,12 @@ export default function ProfileScreen() {
                 <Image source={{ uri: profile.profile_image }} className="h-full w-full rounded-full" resizeMode="cover" />
               ) : (
                 <Text className="font-jakarta-bold text-xl text-primary">
-                  {(profile.full_name || profile.email).slice(0, 1).toUpperCase()}
+                  {(displayName || 'A').slice(0, 1).toUpperCase()}
                 </Text>
               )}
             </View>
-            <Text className="font-khmer text-lg text-slate-900">{profile.full_name || profile.email}</Text>
+            <Text className="font-khmer text-lg text-slate-900">{displayName}</Text>
             <ProfileField label={copy.email} value={profile.email} />
-            <ProfileField label={copy.phone} value={profile.phone || '—'} />
-            <ProfileField label={copy.role} value={profile.role} />
           </View>
         ) : token ? (
           <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">

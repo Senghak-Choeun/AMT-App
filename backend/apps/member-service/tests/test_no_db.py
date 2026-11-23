@@ -87,7 +87,7 @@ async def test_upload_rejects_empty_file(client, member_headers):
 
 
 async def test_upload_rejects_oversized_file(client, member_headers):
-    big = PDF + b"0" * (10 * 1024 * 1024)
+    big = PDF + b"0" * (5 * 1024 * 1024)
     assert (await _upload(client, member_headers, content=big)).status_code == 413
 
 

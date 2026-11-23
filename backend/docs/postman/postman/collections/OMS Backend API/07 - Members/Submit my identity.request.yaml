@@ -1,0 +1,24 @@
+$kind: http-request
+description: Upload an id_document first, then submit the real name, phone and member document id for admin review.
+url: "{{gatewayUrl}}/members/api/v1/members/me/identity"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "full_name": "Example Legal Name",
+      "phone": "0123456789",
+      "member_document_id": "{{memberDocumentId}}"
+    }
+auth:
+  type: bearer
+  bearer:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Identity is pending review', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().identity_status).to.eql('pending'); });
+    language: text/javascript
+order: 4500

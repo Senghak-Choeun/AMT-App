@@ -14,6 +14,8 @@ import {
   ChangePasswordPayload,
   AppNotification,
   NotificationPreference,
+  IdentitySubmission,
+  RegistrationProfile,
 } from '@/services/service.dto';
 
 export type {
@@ -49,6 +51,10 @@ export function register(payload: RegisterPayload): Promise<RegisterResponse> {
   });
 }
 
+export function getRegistrationProfile(token: string): Promise<RegistrationProfile> {
+  return authRequest<RegistrationProfile>('/register/me', token);
+}
+
 export function createLeaveRequest(
   token: string,
   payload: LeaveRequestPayload,
@@ -71,6 +77,25 @@ export function updateMyProfile(token: string, payload: MemberProfileUpdate): Pr
   return authRequest<MemberProfile>('/members/api/v1/members/me', token, {
     method: 'PATCH',
     data: payload,
+  });
+}
+
+export function submitMyIdentity(token: string, payload: IdentitySubmission): Promise<MemberProfile> {
+  return authRequest<MemberProfile>('/members/api/v1/members/me/identity', token, { method: 'POST', data: payload });
+}
+
+export async function uploadMyDocument(
+  token: string,
+  asset: { uri: string; name: string; mimeType: string },
+  title: string,
+  docType: 'id_document' | 'other' = 'other',
+): Promise<MemberDocument> {
+  const data = new FormData();
+  data.append('file', { uri: asset.uri, name: asset.name, type: asset.mimeType } as unknown as Blob);
+  data.append('title', title);
+  data.append('doc_type', docType);
+  return authRequest<MemberDocument>('/members/api/v1/members/me/documents', token, {
+    method: 'POST', data, headers: { 'Content-Type': 'multipart/form-data' },
   });
 }
 

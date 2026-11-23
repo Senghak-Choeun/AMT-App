@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 
-import { login, updateNotificationPreference } from '@/services/api';
+import { getNotificationPreference, login, updateNotificationPreference } from '@/services/api';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -15,7 +15,6 @@ export default function SignIn() {
   const t = getTranslations(locale);
   const token = useAppStore((state) => state.token);
   const setToken = useAppStore((state) => state.setToken);
-  const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
   const [emailid, setEmailid] = useState('');
   const [pass, setPass] = useState('');
@@ -40,7 +39,12 @@ export default function SignIn() {
     try {
       const response = await login({ emailid: emailid.trim(), pass, role: 'user' });
       setToken(response.token);
-      if (notificationsEnabled === null) {
+      const preference = await getNotificationPreference(response.token).catch(() => null);
+      if (preference) setNotificationsEnabled(preference.inAppEnabled);
+      const osPermission = Platform.OS === 'web'
+        ? null
+        : await Notifications.getPermissionsAsync();
+      if (Platform.OS !== 'web' && osPermission && !osPermission.granted && osPermission.status === 'undetermined') {
         setShowNotificationPrompt(true);
       } else {
         router.replace('/(tabs)');
