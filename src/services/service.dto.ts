@@ -45,9 +45,7 @@ export type RegisterResponse = {
     role: 'user' | 'admin';
   };
 };
-
 export type RegistrationProfile = { name: string; emailid: string; mobile: string };
-
 export type LeaveRequestPayload = {
   reason: string;
   start_date: string;
