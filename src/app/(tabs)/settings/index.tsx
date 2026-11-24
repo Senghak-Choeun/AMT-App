@@ -11,6 +11,13 @@ import { SettingsRow } from '@/components/settings/SettingsRow';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { getTranslations } from '@/i18n';
 import { getMyProfile, getNotificationPreference, getRegistrationProfile, updateNotificationPreference } from '@/services/api';
+import {
+  disableBiometricLogin,
+  enableBiometricLogin,
+  getBiometricAvailability,
+  isBiometricLoginEnabled,
+  type BiometricType,
+} from '@/services/biometricAuth';
 import type { MemberProfile } from '@/services/service.dto';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -27,8 +34,24 @@ export default function SettingsScreen() {
   const setRegistrationProfileInStore = useAppStore((state) => state.setRegistrationProfile);
   const t = getTranslations(locale);
   const [savingNotifications, setSavingNotifications] = useState(false);
+  const [savingBiometric, setSavingBiometric] = useState(false);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [biometricTypes, setBiometricTypes] = useState<BiometricType[]>([]);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
   const [registrationProfile, setRegistrationProfile] = useState<{ token: string; name: string; phone: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      getBiometricAvailability(),
+      isBiometricLoginEnabled(),
+    ]).then(([availability, enabled]) => {
+      if (!active) return;
+      setBiometricTypes(availability.types);
+      setBiometricEnabled(enabled);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -76,6 +99,64 @@ export default function SettingsScreen() {
     } finally {
       setSavingNotifications(false);
     }
+  }
+
+  async function enableSelectedBiometric(type: BiometricType) {
+    if (!token || savingBiometric) return;
+    setSavingBiometric(true);
+    try {
+      const result = await enableBiometricLogin(token, type);
+      if (result.success) {
+        setBiometricEnabled(true);
+      } else if (result.error !== 'cancelled') {
+        const message = result.error === 'not_enrolled'
+          ? t.settingsBiometricNotEnrolled
+          : result.error === 'storage_failed'
+            ? t.settingsBiometricStorageError
+            : result.error === 'authentication_failed' && Platform.OS === 'ios'
+              ? t.settingsBiometricDevelopmentBuild
+            : result.error === 'hardware_missing' || result.error === 'unsupported'
+              ? t.settingsBiometricNotCompatible
+              : t.settingsBiometricAuthFailed;
+        Alert.alert(t.settingsBiometricLogin, message);
+      }
+    } catch {
+      Alert.alert(t.settingsBiometricEnableError);
+    } finally {
+      setSavingBiometric(false);
+    }
+  }
+
+  async function changeBiometricPreference(enable: boolean) {
+    if (savingBiometric) return;
+    if (!enable) {
+      setSavingBiometric(true);
+      try {
+        await disableBiometricLogin();
+        setBiometricEnabled(false);
+      } finally {
+        setSavingBiometric(false);
+      }
+      return;
+    }
+
+    if (Platform.OS === 'web' || biometricTypes.length === 0) {
+      Alert.alert(t.settingsBiometricLogin, t.settingsBiometricNotCompatible);
+      return;
+    }
+    if (biometricTypes.length === 1) {
+      await enableSelectedBiometric(biometricTypes[0]);
+      return;
+    }
+
+    Alert.alert(
+      t.settingsBiometricChoose,
+      '',
+      biometricTypes.map((type) => ({
+        text: type === 'face' ? t.settingsBiometricFace : t.settingsBiometricFingerprint,
+        onPress: () => void enableSelectedBiometric(type),
+      })),
+    );
   }
 
   const hasLoadedProfile = Boolean(token && profileResult?.token === token);
@@ -167,6 +248,31 @@ export default function SettingsScreen() {
             icon="brightness-6"
             trailing={<View className="self-center"><Switch value={darkMode} onValueChange={toggleDarkMode} trackColor={{ false: '#D0D5DD', true: '#1686D9' }} thumbColor="#FFFFFF" /></View>}
           />
+          <View className="mx-3 border-t border-slate-100" />
+          <SettingsRow
+            label={t.settingsBiometricLogin}
+            icon="fingerprint"
+            trailing={
+              <View className="self-center">
+                {savingBiometric ? (
+                  <ActivityIndicator color="#1769AA" />
+                ) : (
+                  <Switch
+                    value={biometricEnabled}
+                    disabled={!token || biometricTypes.length === 0 || Platform.OS === 'web'}
+                    onValueChange={(value) => void changeBiometricPreference(value)}
+                    trackColor={{ false: '#D0D5DD', true: '#1686D9' }}
+                    thumbColor="#FFFFFF"
+                  />
+                )}
+              </View>
+            }
+          />
+          {Platform.OS === 'web' || biometricTypes.length === 0 ? (
+            <Text className="px-3 pb-3 font-khmer text-[11px] text-slate-500">
+              {t.settingsBiometricNotCompatible}
+            </Text>
+          ) : null}
           <View className="mx-3 border-t border-slate-100" />
           <SettingsRow
             label={t.settingsLanguage}

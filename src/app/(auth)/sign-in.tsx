@@ -1,11 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Image, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 
-import { getNotificationPreference, login, updateNotificationPreference } from '@/services/api';
+import { getMyProfile, getNotificationPreference, login, updateNotificationPreference } from '@/services/api';
+import {
+  authenticateBiometricLogin,
+  getBiometricLoginToken,
+  getBiometricLoginType,
+  isBiometricLoginEnabled,
+  updateBiometricLoginToken,
+  type BiometricType,
+} from '@/services/biometricAuth';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -23,6 +31,24 @@ export default function SignIn() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
   const [isSavingNotificationChoice, setIsSavingNotificationChoice] = useState(false);
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+  const [biometricType, setBiometricType] = useState<BiometricType | null>(null);
+  const [isBiometricSubmitting, setIsBiometricSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      isBiometricLoginEnabled(),
+      getBiometricLoginType(),
+      getBiometricLoginToken(),
+    ]).then(([enabled, type, storedToken]) => {
+      if (active) {
+        setBiometricEnabled(enabled && Boolean(storedToken));
+        setBiometricType(type);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   async function handleSignIn() {
     if (!/^\S+@\S+\.\S+$/.test(emailid)) {
@@ -39,6 +65,7 @@ export default function SignIn() {
     try {
       const response = await login({ emailid: emailid.trim(), pass, role: 'user' });
       setToken(response.token);
+      await updateBiometricLoginToken(response.token).catch(() => undefined);
       const preference = await getNotificationPreference(response.token).catch(() => null);
       if (preference) setNotificationsEnabled(preference.inAppEnabled);
       const osPermission = Platform.OS === 'web'
@@ -79,6 +106,31 @@ export default function SignIn() {
       Alert.alert(t.notificationPermissionTitle, t.notificationPermissionSyncError);
     } finally {
       setIsSavingNotificationChoice(false);
+    }
+  }
+
+  async function handleBiometricSignIn() {
+    if (isBiometricSubmitting) return;
+    setErrorMessage('');
+    setIsBiometricSubmitting(true);
+    try {
+      const prompt = biometricType === 'face'
+        ? 'Use Face ID to sign in'
+        : 'Use fingerprint to sign in';
+      const storedToken = await authenticateBiometricLogin(prompt);
+      if (!storedToken) {
+        setErrorMessage(t.settingsBiometricAuthFailed);
+        return;
+      }
+      await getMyProfile(storedToken);
+      setToken(storedToken);
+      const preference = await getNotificationPreference(storedToken).catch(() => null);
+      if (preference) setNotificationsEnabled(preference.inAppEnabled);
+      router.replace('/(tabs)');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : t.authSignInFailed);
+    } finally {
+      setIsBiometricSubmitting(false);
     }
   }
 
@@ -144,6 +196,24 @@ export default function SignIn() {
             <Text className="auth-page-button-text">{isSubmitting ? t.authSigningIn : t.signIn}</Text>
           </Pressable>
         </View>
+
+        {biometricEnabled ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={isBiometricSubmitting}
+            className={`auth-page-google mt-3${isBiometricSubmitting ? ' auth-page-button-disabled' : ''}`}
+            onPress={() => void handleBiometricSignIn()}
+          >
+            <MaterialCommunityIcons
+              name={biometricType === 'face' ? 'face-recognition' : 'fingerprint'}
+              size={20}
+              color="#1769AA"
+            />
+            <Text className="auth-page-google-text">
+              {isBiometricSubmitting ? t.authSigningIn : t.authBiometricLogin}
+            </Text>
+          </Pressable>
+        ) : null}
 
         <View className="auth-page-divider">
           <View className="auth-page-divider-line" />
