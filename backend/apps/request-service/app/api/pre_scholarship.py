@@ -1,6 +1,7 @@
 from beanie import PydanticObjectId
 from beanie.operators import In
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.api.deps import get_current_user
 from app.core.cache import bump_version, cached_list
@@ -19,6 +20,7 @@ from app.utils.helpers import (
     get_owned_or_404,
     mark_cancelled,
 )
+from app.utils.attachments import attachment_path, save_attachment
 
 router = APIRouter(
     prefix="/pre-scholarship-registrations",
@@ -27,6 +29,33 @@ router = APIRouter(
 
 ACTIVE = [RequestStatus.PENDING.value, RequestStatus.APPROVED.value]
 NS = "prescholarship"
+
+
+@router.post("/attachments", status_code=status.HTTP_201_CREATED)
+async def upload_registration_attachment(
+    file: UploadFile = File(...), user: CurrentUser = Depends(get_current_user)
+):
+    stored = await save_attachment(file, user.id)
+    return {
+        "url": f"/request/pre-scholarship-registrations/attachments/{stored.stored_filename}",
+        "filename": stored.original_filename,
+    }
+
+
+@router.get("/attachments/{filename}")
+async def download_registration_attachment(
+    filename: str, user: CurrentUser = Depends(get_current_user)
+):
+    path = attachment_path(filename, user.id)
+    if not path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Attachment not found")
+    media_type = {
+        ".pdf": "application/pdf",
+        ".jpg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+    }.get(path.suffix.lower(), "application/octet-stream")
+    return FileResponse(path, media_type=media_type, filename=path.name)
 
 
 async def _ensure_not_duplicate(
@@ -54,6 +83,11 @@ async def _ensure_not_duplicate(
 async def send_registration(
     payload: PreScholarshipBase, user: CurrentUser = Depends(get_current_user)
 ):
+    if not payload.consent_accepted:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Consent is required before submitting this registration",
+        )
     await _ensure_not_duplicate(user.id, payload.academic_year)
     doc = Registration(
         **payload.model_dump(), student_id=user.id, student_email=user.emailid
