@@ -34,9 +34,9 @@ export function getAcademicYears(now = new Date()): string[] {
 // TODO: ASSUMED, confirm with backend. Only pending requests expose Edit and Cancel actions.
 export const EDITABLE_STATUSES: readonly RequestStatus[] = ['pending'];
 
-export type UploadFileInput = { uri: string; name: string; mimeType?: string | null };
+export type UploadFileInput = { uri: string; name: string; mimeType?: string | null; file?: Blob };
 
-// TODO: Replace with the approved upload API when one exists. The backend accepts URL strings only.
+// Leave-request uploads still use the legacy URL-only request contract.
 export async function uploadFile(file: UploadFileInput): Promise<string> {
   return `mock://attachments/${encodeURIComponent(file.name)}`;
 }
