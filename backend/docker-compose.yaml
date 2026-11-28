@@ -12,6 +12,7 @@ services:
     networks: [app-net]
 
   login:
+    <<: *base
     build: ./apps/login-service
     container_name: login-service
     env_file: ./.env
@@ -25,6 +26,7 @@ services:
     container_name: request-service
     env_file: ./.env
     ports: ["8000:8000"]
+    volumes: [request_uploads:/backend/uploads]
     networks: [app-net]
 
   event-service:
@@ -101,5 +103,6 @@ networks:
     driver: bridge
 
 volumes:
+  request_uploads:
   event_uploads:
   member_uploads:
