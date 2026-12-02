@@ -1,4 +1,4 @@
-import { authRequest, publicRequest } from '@/services/apiClient';
+import { authRequest, getGatewayAssetUrl, publicRequest } from '@/services/apiClient';
 import {
   HealthResponse,
   UnreadNotificationCount,
@@ -111,9 +111,23 @@ export function downloadMyDocument(token: string, documentId: string): Promise<A
   );
 }
 
-export function getHomeEvents(token: string, limit = 20): Promise<HomeEvent[]> {
+export function getEvents(
+  token: string,
+  options: { skip?: number; limit?: number; upcoming?: boolean; category?: string } = {},
+): Promise<HomeEvent[]> {
   return authRequest<HomeEvent[]>('/event/events', token, {
-    params: { limit },
+    params: options,
+  });
+}
+
+export function getHomeEvents(token: string, limit = 20): Promise<HomeEvent[]> {
+  return getEvents(token, { limit });
+}
+
+export function getEventImage(token: string, imageUrl: string): Promise<ArrayBuffer> {
+  return authRequest<ArrayBuffer>(getGatewayAssetUrl(imageUrl), token, {
+    responseType: 'arraybuffer',
+    headers: { Accept: 'image/*' },
   });
 }
 

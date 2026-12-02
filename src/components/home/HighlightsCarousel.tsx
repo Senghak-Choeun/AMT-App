@@ -15,7 +15,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { getGatewayAssetUrl } from '@/services/api';
+import { EventPhoto } from '@/components/events/EventPhoto';
 import type {
   CarouselSlide,
   CarouselSlideRendererProps,
@@ -72,11 +72,6 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
   const cardHeight = Math.round((cardWidth * 1365) / 2048);
   const sideInset = Math.max((contentWidth - cardWidth) / 2, 20);
   const interval = cardWidth + CARD_GAP;
-  const imageHeaders = useMemo(
-    () => token ? { Authorization: `Bearer ${token}` } : undefined,
-    [token],
-  );
-
   const slides = useMemo<CarouselSlide[]>(() => [
     ...localHighlightAssets.map((asset) => ({
       id: asset.id,
@@ -87,14 +82,14 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
     ...events.flatMap((event) => event.images.map((imageUrl, imageIndex) => ({
       id: `${event.id}-${imageIndex}`,
       source: {
-        uri: getGatewayAssetUrl(imageUrl),
-        headers: imageHeaders,
+        uri: imageUrl,
       },
+      imageUrl,
       title: event.title,
       description: event.description,
       event,
     }))),
-  ], [copy, events, imageHeaders]);
+  ], [copy, events]);
 
   useEffect(() => {
     if (slides.length < 2 || selectedSlide) return undefined;
@@ -138,11 +133,22 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
       style={{ width: cardWidth, height: cardHeight, marginRight: CARD_GAP }}
       onPress={() => setSelectedSlide(item)}
     >
-      <Image
-        source={item.source}
-        style={[StyleSheet.absoluteFill, { width: cardWidth, height: cardHeight }]}
-        resizeMode="contain"
-      />
+      {item.event ? (
+        <EventPhoto
+          uri={item.imageUrl ?? null}
+          token={token}
+          locale={locale}
+          accessibilityLabel={item.title}
+          height={cardHeight}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <Image
+          source={item.source}
+          style={[StyleSheet.absoluteFill, { width: cardWidth, height: cardHeight }]}
+          resizeMode="contain"
+        />
+      )}
       <View className="absolute inset-0 bg-black/10" />
       <View className="flex-1 justify-between p-4">
         <View className="self-start rounded-full bg-black/35 px-2.5 py-1">
@@ -225,11 +231,21 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                 backgroundColor: '#FFFFFF',
               }}
             >
-              <Image
-                source={selectedSlide.source}
-                style={{ width: '100%', height: sheetImageHeight }}
-                resizeMode="cover"
-              />
+              {selectedSlide.event ? (
+                <EventPhoto
+                  uri={selectedSlide.imageUrl ?? null}
+                  token={token}
+                  locale={locale}
+                  accessibilityLabel={selectedSlide.title}
+                  height={sheetImageHeight}
+                />
+              ) : (
+                <Image
+                  source={selectedSlide.source}
+                  style={{ width: '100%', height: sheetImageHeight }}
+                  resizeMode="cover"
+                />
+              )}
               <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}

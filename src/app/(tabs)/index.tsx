@@ -233,7 +233,8 @@ export default function HomeScreen() {
 
   const services = getHomeServices(copy);
   const openService = (key: string) => {
-    if (key === 'requests') router.push({ pathname: '/(tabs)/services', params: { hub: 'requests' } });
+    if (key === 'events') router.push('/events');
+    else if (key === 'requests') router.push({ pathname: '/(tabs)/services', params: { hub: 'requests' } });
     else router.push('/(tabs)/services');
   };
 
@@ -374,7 +375,7 @@ export default function HomeScreen() {
             <Pressable
               className="items-center py-3"
               accessibilityRole="button"
-              onPress={() => router.push('/(tabs)/notifications')}
+              onPress={() => router.push('/events')}
             >
               <Text className="font-khmer text-[11px] text-primary">{copy.seeAll}</Text>
             </Pressable>

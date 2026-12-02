@@ -20,14 +20,17 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useEffect, useState } from 'react';
 import { AppStack } from '@/components/navigation/AppStack';
 
 import '@/global.css';
+import { hydrateAppStore } from '@/store/useAppStore';
 
 preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
+  const [appStoreHydrated, setAppStoreHydrated] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     Inter: Inter_400Regular,
     'Inter-Medium': Inter_500Medium,
@@ -46,14 +49,26 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    void hydrateAppStore()
+      .catch((error: unknown) => {
+        console.error('Failed to restore saved app state', error);
+      })
+      .finally(() => setAppStoreHydrated(true));
+  }, []);
+
+  useEffect(() => {
+    if (appStoreHydrated && (fontsLoaded || fontError)) {
       hideAsync().catch(() => undefined);
     }
-  }, [fontError, fontsLoaded]);
+  }, [appStoreHydrated, fontError, fontsLoaded]);
 
-  if (!fontsLoaded && !fontError) {
+  if (!appStoreHydrated || (!fontsLoaded && !fontError)) {
     return null;
   }
 
-  return <AppStack />;
+  return (
+    <SafeAreaProvider>
+      <AppStack />
+    </SafeAreaProvider>
+  );
 }

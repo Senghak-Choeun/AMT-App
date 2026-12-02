@@ -1,9 +1,45 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 import { getBackendHealth } from '@/services/api';
 import type { MemberProfile } from '@/services/service.dto';
+
+const TOKEN_KEY = 'amt.auth.token';
+const LOCALE_KEY = 'amt.locale';
+
+async function readStoredValue(key: string): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    if (typeof globalThis.localStorage !== 'undefined') {
+      const value = globalThis.localStorage.getItem(key);
+      if (value !== null) return value;
+    }
+  } else {
+    const value = await SecureStore.getItemAsync(key).catch(() => null);
+    if (value !== null) return value;
+  }
+  return AsyncStorage.getItem(key).catch(() => null);
+}
+
+async function writeStoredValue(key: string, value: string | null): Promise<void> {
+  if (Platform.OS === 'web') {
+    if (typeof globalThis.localStorage === 'undefined') return;
+    if (value === null) {
+      globalThis.localStorage.removeItem(key);
+    } else {
+      globalThis.localStorage.setItem(key, value);
+    }
+    return;
+  }
+
+  if (value === null) {
+    await SecureStore.deleteItemAsync(key).catch(() => undefined);
+  } else {
+    await SecureStore.setItemAsync(key, value).catch(() => undefined);
+  }
+}
 
 type BackendStatus = 'idle' | 'loading' | 'online' | 'offline';
 export type Locale = 'en' | 'kh';
@@ -47,17 +83,20 @@ export const useAppStore = create<AppState>((set) => ({
   notificationsEnabled: null,
   unreadNotificationCount: null,
   cameraPermissionStatus: 'unknown',
-  setToken: (token) => set((state) => {
-    if (state.token !== token) {
-      countedReadNotifications.clear();
-      return {
-        ...(token ? {} : { profile: null, registrationName: '', registrationPhone: '' }),
-        token,
-        unreadNotificationCount: null,
-      };
-    }
-    return token ? { token } : { token, profile: null, registrationName: '', registrationPhone: '' };
-  }),
+  setToken: (token) => {
+    void writeStoredValue(TOKEN_KEY, token);
+    set((state) => {
+      if (state.token !== token) {
+        countedReadNotifications.clear();
+        return {
+          ...(token ? {} : { profile: null, registrationName: '', registrationPhone: '' }),
+          token,
+          unreadNotificationCount: null,
+        };
+      }
+      return token ? { token } : { token, profile: null, registrationName: '', registrationPhone: '' };
+    });
+  },
   setProfile: (profile) => set((state) => ({
     profile: profile
       ? {
@@ -98,11 +137,11 @@ export const useAppStore = create<AppState>((set) => ({
   }),
   setLocale: (locale) => {
     set({ locale });
-    void AsyncStorage.setItem('amt.locale', locale).catch(() => undefined);
+    void writeStoredValue(LOCALE_KEY, locale);
   },
   toggleLocale: () => set((state) => {
     const locale = state.locale === 'en' ? 'kh' : 'en';
-    void AsyncStorage.setItem('amt.locale', locale).catch(() => undefined);
+    void writeStoredValue(LOCALE_KEY, locale);
     return { locale };
   }),
   toggleDarkMode: () => set((state) => ({ darkMode: !state.darkMode })),
@@ -123,17 +162,6 @@ export const useAppStore = create<AppState>((set) => ({
     }
   },
 }));
-
-export async function hydrateLocale(): Promise<void> {
-  try {
-    const locale = await AsyncStorage.getItem('amt.locale');
-    if (locale === 'en' || locale === 'kh') {
-      useAppStore.getState().setLocale(locale);
-    }
-  } catch {
-    // Keep the in-memory default locale if storage is unavailable.
-  }
-}
 
 export async function hydrateNotificationPreference(): Promise<void> {
   try {
@@ -165,4 +193,15 @@ export async function hydrateCameraPermission(): Promise<void> {
   } catch {
     // Keep the in-memory unknown state if storage is unavailable.
   }
+}
+
+export async function hydrateAppStore(): Promise<void> {
+  const [token, locale] = await Promise.all([
+    readStoredValue(TOKEN_KEY),
+    readStoredValue(LOCALE_KEY),
+  ]);
+  useAppStore.setState({
+    token,
+    locale: locale === 'kh' ? 'kh' : 'en',
+  });
 }

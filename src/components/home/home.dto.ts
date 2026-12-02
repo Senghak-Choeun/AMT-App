@@ -13,6 +13,7 @@ export type CarouselSlide = {
   source: ImageSourcePropType;
   title: string;
   description: string;
+  imageUrl?: string;
   event?: HomeEvent;
 };
 

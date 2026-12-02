@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getTranslations } from '@/i18n';
-import { hydrateCameraPermission, hydrateLocale, hydrateNotificationPreference, useAppStore } from '@/store/useAppStore';
+import { hydrateCameraPermission, hydrateNotificationPreference, useAppStore } from '@/store/useAppStore';
 
 type Lang = 'kh' | 'en';
 
@@ -18,17 +18,20 @@ export default function App() {
   const locale = useAppStore((state) => state.locale);
   const setLocale = useAppStore((state) => state.setLocale);
   const t = getTranslations(locale);
+  const token = useAppStore((state) => state.token);
   const [sheetOpen, setSheetOpen] = useState(false);
   const lang: Lang = locale;
 
   useEffect(() => {
-    void hydrateLocale();
     void hydrateNotificationPreference();
     void hydrateCameraPermission();
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#03406F' }}>
+    <SafeAreaView
+      edges={['top', 'right', 'bottom', 'left']}
+      style={{ flex: 1, backgroundColor: '#03406F' }}
+    >
       <View className="splash-container">
         <View className="splash-main">
         <Image
@@ -44,7 +47,11 @@ export default function App() {
         </View>
 
         <View className="splash-actions">
-          <Pressable accessibilityRole="button" className="splash-primary" onPress={() => router.push('/(auth)/sign-in')}>
+          <Pressable
+            accessibilityRole="button"
+            className="splash-primary"
+            onPress={() => router.replace(token ? '/(tabs)' : '/(auth)/sign-in')}
+          >
             <MaterialCommunityIcons name="arrow-right" size={18} color="#FFFFFF" />
             <Text className="splash-primary-text">{t.splashStart}</Text>
           </Pressable>

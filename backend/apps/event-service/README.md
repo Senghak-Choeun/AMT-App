@@ -68,3 +68,13 @@ uv run pytest
 ```
 
 Route and schema tests run without MongoDB. Add `MONGODB_TEST_URI` when integration tests are added.
+
+## Seed sample events
+
+Set the event service's `.env` with a development `MONGODB_URI`, `MONGODB_DB_NAME`, and `JWT_SECRET`, then run:
+
+```bash
+uv run python -m app.seed_events
+```
+
+The command inserts four published events, attaches the bundled demo photo to them, refreshes that photo on records previously created by the seed command, and fills in missing photos on other published events without replacing existing photos.
