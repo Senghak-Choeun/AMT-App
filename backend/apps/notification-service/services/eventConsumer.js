@@ -1,6 +1,7 @@
 const Notification = require('../models/notification.model');
 const { createNotification } = require('./templates');
 const { allowsDirectDelivery } = require('./preferences');
+const pushDelivery = require('./pushDelivery');
 
 async function publishEvent(event) {
   await storeMessage(event);
@@ -31,13 +32,15 @@ async function storeMessage(message) {
     error.name = 'InvalidNotificationEvent';
     throw error;
   }
+  if (!(await allowsDirectDelivery(notification))) return;
+  let storedNotification;
   try {
-    if (!(await allowsDirectDelivery(notification))) return;
-    await Notification.create(notification);
+    storedNotification = await Notification.create(notification);
   } catch (error) {
-    // A duplicate event is already stored and can be ignored.
-    if (error?.code !== 11000) throw error;
+    if (error?.code === 11000) return;
+    throw error;
   }
+  await pushDelivery.sendPushNotifications(storedNotification);
 }
 
 async function startConsumer() {

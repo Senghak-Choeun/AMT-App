@@ -16,6 +16,11 @@ import {
 } from '@/services/biometricAuth';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
+import {
+  registerDevicePushToken,
+  requestDevicePushPermission,
+  unregisterDevicePushToken,
+} from '@/services/pushNotifications';
 
 export default function SignIn() {
   const locale = useAppStore((state) => state.locale);
@@ -71,6 +76,11 @@ export default function SignIn() {
       const osPermission = Platform.OS === 'web'
         ? null
         : await Notifications.getPermissionsAsync();
+      if (preference?.inAppEnabled && osPermission?.granted) {
+        await registerDevicePushToken(response.token).catch((error: unknown) => {
+          console.warn('[Push] Device registration failed:', error);
+        });
+      }
       if (Platform.OS !== 'web' && osPermission && !osPermission.granted && osPermission.status === 'undetermined') {
         setShowNotificationPrompt(true);
       } else {
@@ -89,13 +99,16 @@ export default function SignIn() {
     try {
       let enabled = enable;
       if (enable) {
-        if (Platform.OS === 'web') {
-          enabled = false;
-        } else {
-          const current = await Notifications.getPermissionsAsync();
-          const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
-          enabled = permission.granted;
-        }
+        enabled = await requestDevicePushPermission();
+      }
+      if (enable && enabled && token) await registerDevicePushToken(token);
+      if (!enable && token) {
+        await updateNotificationPreference(token, false);
+        setNotificationsEnabled(false);
+        await unregisterDevicePushToken(token);
+        setShowNotificationPrompt(false);
+        router.replace('/(tabs)');
+        return;
       }
       if (token) await updateNotificationPreference(token, enabled);
       setNotificationsEnabled(enabled);
@@ -126,6 +139,14 @@ export default function SignIn() {
       setToken(storedToken);
       const preference = await getNotificationPreference(storedToken).catch(() => null);
       if (preference) setNotificationsEnabled(preference.inAppEnabled);
+      const osPermission = Platform.OS === 'web'
+        ? null
+        : await Notifications.getPermissionsAsync();
+      if (preference?.inAppEnabled && osPermission?.granted) {
+        await registerDevicePushToken(storedToken).catch((error: unknown) => {
+          console.warn('[Push] Device registration failed:', error);
+        });
+      }
       router.replace('/(tabs)');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t.authSignInFailed);

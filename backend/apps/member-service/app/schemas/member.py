@@ -10,7 +10,7 @@ DOB_PATTERN = r"^(0[1-9]|[12][0-9]|3[01])-(0[1-9]|1[0-2])-[0-9]{4}$"
 
 class MemberBase(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
-    phone: str | None = Field(default=None, pattern=PHONE_PATTERN)
+    phone: str | None = None
     address: str | None = Field(default=None, min_length=2, max_length=300)
     date_of_birth: str | None = Field(default=None, pattern=DOB_PATTERN)
     date_of_birth_address: str | None = Field(default=None, min_length=2, max_length=300)
@@ -49,6 +49,7 @@ class MemberBase(BaseModel):
 
 class MemberUpdate(MemberBase):
     """Self-service profile edit. Send only the fields to change; null clears a field."""
+    phone: str | None = Field(default=None, pattern=PHONE_PATTERN)
 
 
 class IdentitySubmission(BaseModel):

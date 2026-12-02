@@ -3,6 +3,7 @@ const express = require('express');
 const notificationsRouter = require('./routes/notifications');
 const internalRouter = require('./routes/internal');
 const preferencesRouter = require('./routes/preferences');
+const pushTokensRouter = require('./routes/pushTokens');
 
 const app = express();
 app.use(cors());
@@ -13,6 +14,7 @@ app.get('/health', (_req, res) => {
 });
 app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/notification-preferences', preferencesRouter);
+app.use('/api/v1/push-tokens', pushTokensRouter);
 app.use('/api/v1/internal', internalRouter);
 
 app.use((error, _req, res, _next) => {

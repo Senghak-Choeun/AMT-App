@@ -61,6 +61,23 @@ async def test_invalid_profile_fields_rejected(client, member_headers, body):
     assert (await client.patch(f"{API}/me", json=body, headers=member_headers)).status_code == 422
 
 
+def test_legacy_phone_is_readable_but_updates_stay_validated():
+    now = datetime.now(timezone.utc)
+    profile = MemberResponse.model_validate(
+        {
+            "id": "a" * 24,
+            "user_id": "user-1",
+            "email": "user-1@example.com",
+            "role": "member",
+            "phone": "852369914",
+            "created_at": now,
+            "updated_at": now,
+        }
+    )
+    assert profile.phone == "852369914"
+    assert MemberBase.model_validate({"phone": profile.phone}).phone == profile.phone
+
+
 # ---------- upload validation ----------
 
 async def _upload(client, headers, content=PDF, filename="a.pdf", **form):
