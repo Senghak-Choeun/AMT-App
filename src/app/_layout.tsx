@@ -21,11 +21,22 @@ import {
 } from '@expo-google-fonts/inter';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { useEffect } from 'react';
+import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import { AppStack } from '@/components/navigation/AppStack';
 
 import '@/global.css';
 
 preventAutoHideAsync().catch(() => undefined);
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -50,6 +61,23 @@ export default function RootLayout() {
       hideAsync().catch(() => undefined);
     }
   }, [fontError, fontsLoaded]);
+
+  useEffect(() => {
+    const openNotification = (notification: Notifications.Notification) => {
+      const notificationId = notification.request.content.data?.notificationId;
+      if (typeof notificationId === 'string') {
+        router.push({ pathname: '/notification/[id]', params: { id: notificationId } });
+        Notifications.clearLastNotificationResponse();
+      }
+    };
+
+    const lastResponse = Notifications.getLastNotificationResponse();
+    if (lastResponse) openNotification(lastResponse.notification);
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      openNotification(response.notification);
+    });
+    return () => subscription.remove();
+  }, []);
 
   if (!fontsLoaded && !fontError) {
     return null;

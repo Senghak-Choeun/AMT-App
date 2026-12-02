@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import type { TranslationKey } from '@/i18n';
 import type { Locale } from '@/store/useAppStore';
-import type { HomeEvent, MemberProfile } from '@/services/api';
+import type { HomeEvent } from '@/services/api';
 
 export type { HomeEvent, MemberProfile } from '@/services/api';
 
@@ -49,7 +49,6 @@ export type HomeBannerProps = {
 };
 
 export type HomeHeaderProps = {
-  profile: MemberProfile | null;
   unreadCount: number;
   greeting: string;
   languageLabel: string;

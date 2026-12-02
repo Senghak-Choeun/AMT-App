@@ -158,3 +158,17 @@ export function updateNotificationPreference(
     data: { inAppEnabled },
   });
 }
+
+export function registerPushToken(authToken: string, pushToken: string): Promise<{ status: string }> {
+  return authRequest<{ status: string }>('/notification/api/v1/push-tokens', authToken, {
+    method: 'POST',
+    data: { token: pushToken },
+  });
+}
+
+export function unregisterPushToken(authToken: string, pushToken: string): Promise<void> {
+  return authRequest<void>('/notification/api/v1/push-tokens', authToken, {
+    method: 'DELETE',
+    data: { token: pushToken },
+  });
+}

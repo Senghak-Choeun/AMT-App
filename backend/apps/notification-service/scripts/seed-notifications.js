@@ -3,6 +3,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../../.env') });
 
 const mongoose = require('mongoose');
 const Notification = require('../models/notification.model');
+const pushDelivery = require('../services/pushDelivery');
 const { mongoUri } = require('../config');
 
 const now = Date.now();
@@ -99,8 +100,16 @@ async function seedNotifications() {
       { upsert: true },
     );
 
-    if (result.upsertedCount) inserted += result.upsertedCount;
-    else updated += result.modifiedCount;
+    if (result.upsertedCount) {
+      const createdNotification = await Notification.findById(result.upsertedId);
+      if (!createdNotification) {
+        throw new Error(`Seeded notification was not found: ${fields.eventId}`);
+      }
+      await pushDelivery.sendPushNotifications(createdNotification);
+      inserted += result.upsertedCount;
+    } else {
+      updated += result.modifiedCount;
+    }
   }
 
   console.log(`[Notification] Seed complete: ${inserted} inserted, ${updated} updated`);

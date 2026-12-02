@@ -33,16 +33,33 @@ export function getFallbackHomeNews(copy: Record<TranslationKey, string>): HomeN
 }
 
 export async function getHomeScreenData(token: string) {
-  const [profile, events, notifications] = await Promise.all([
+  const [profileResult, eventsResult, notificationsResult] = await Promise.allSettled([
     getMyProfile(token),
     getHomeEvents(token),
     getUnreadNotificationCount(token),
   ]);
 
+  if (profileResult.status === 'rejected') throw profileResult.reason;
+
+  const errors: string[] = [];
+  if (eventsResult.status === 'rejected') {
+    errors.push(eventsResult.reason instanceof Error ? eventsResult.reason.message : 'Unable to load events');
+  }
+  if (notificationsResult.status === 'rejected') {
+    errors.push(
+      notificationsResult.reason instanceof Error
+        ? notificationsResult.reason.message
+        : 'Unable to load notifications',
+    );
+  }
+
   return {
-    profile,
-    events,
-    unreadCount: notifications.unreadCount,
+    profile: profileResult.value,
+    events: eventsResult.status === 'fulfilled' ? eventsResult.value : [],
+    unreadCount: notificationsResult.status === 'fulfilled'
+      ? notificationsResult.value.unreadCount
+      : null,
+    errors,
   };
 }
 

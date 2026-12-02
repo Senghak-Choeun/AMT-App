@@ -3,7 +3,6 @@ import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, Switc
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Notifications from 'expo-notifications';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { PersonalInformationSection } from '@/components/settings/PersonalInformationSection';
@@ -20,6 +19,11 @@ import {
 } from '@/services/biometricAuth';
 import type { MemberProfile } from '@/services/service.dto';
 import { useAppStore } from '@/store/useAppStore';
+import {
+  registerDevicePushToken,
+  requestDevicePushPermission,
+  unregisterDevicePushToken,
+} from '@/services/pushNotifications';
 
 export default function SettingsScreen() {
   const locale = useAppStore((state) => state.locale);
@@ -29,6 +33,9 @@ export default function SettingsScreen() {
   const toggleDarkMode = useAppStore((state) => state.toggleDarkMode);
   const setToken = useAppStore((state) => state.setToken);
   const storedProfile = useAppStore((state) => state.profile);
+  const registrationName = useAppStore((state) => state.registrationName);
+  const registrationEmail = useAppStore((state) => state.registrationEmail);
+  const registrationPhone = useAppStore((state) => state.registrationPhone);
   const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
   const setRegistrationProfileInStore = useAppStore((state) => state.setRegistrationProfile);
@@ -38,7 +45,7 @@ export default function SettingsScreen() {
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricTypes, setBiometricTypes] = useState<BiometricType[]>([]);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
-  const [registrationProfile, setRegistrationProfile] = useState<{ token: string; name: string; phone: string } | null>(null);
+  const [registrationResultToken, setRegistrationResultToken] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -57,16 +64,22 @@ export default function SettingsScreen() {
     let active = true;
     if (!token) return () => { active = false; };
     void getRegistrationProfile(token).then((result) => {
-      if (active) setRegistrationProfile({ token, name: result.name, phone: result.mobile });
-      if (active) useAppStore.getState().setRegistrationProfile(result.name, result.mobile);
-    }).catch(() => undefined);
+      if (active) useAppStore.getState().setRegistrationProfile(result.name, result.emailid, result.mobile);
+      if (active) setRegistrationResultToken(token);
+    }).catch(() => {
+      if (active) setRegistrationResultToken(token);
+    });
     void getMyProfile(token)
       .then((result) => {
         if (!active) return;
         setProfileResult({ token, profile: result });
         useAppStore.getState().setProfile(result);
       })
-      .catch(() => { if (active) setProfileResult({ token, profile: null }); });
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.warn('[Settings] Failed to load member profile:', error);
+        setProfileResult({ token, profile: null });
+      });
     return () => { active = false; };
   }, [setRegistrationProfileInStore, token]);
 
@@ -84,15 +97,11 @@ export default function SettingsScreen() {
     setSavingNotifications(true);
     try {
       let allowed = enable;
-      if (enable && Platform.OS !== 'web') {
-        const current = await Notifications.getPermissionsAsync();
-        const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
-        allowed = permission.granted;
-      } else if (enable) {
-        allowed = false;
-      }
+      if (enable) allowed = await requestDevicePushPermission();
+      if (allowed) await registerDevicePushToken(token);
       const result = await updateNotificationPreference(token, allowed);
       setNotificationsEnabled(result.inAppEnabled);
+      if (!allowed) await unregisterDevicePushToken(token);
       if (enable && !allowed) Alert.alert(t.notificationPermissionTitle, t.notificationPermissionDenied);
     } catch {
       Alert.alert(t.notificationPermissionTitle, t.notificationPermissionSyncError);
@@ -159,14 +168,14 @@ export default function SettingsScreen() {
     );
   }
 
-  const hasLoadedProfile = Boolean(token && profileResult?.token === token);
+  const hasLoadedProfile = Boolean(token && (storedProfile || profileResult?.token === token));
   const profile = storedProfile ?? (hasLoadedProfile ? profileResult?.profile ?? null : null);
-  const registrationName = registrationProfile?.token === token ? registrationProfile.name : '';
   const isVerified = Boolean(profile?.is_verified || profile?.identity_status === 'verified');
+  const hasRegistrationData = Boolean(registrationName || registrationEmail || registrationPhone);
   const displayName = isVerified
     ? (profile?.full_name || t.settingsNameUnavailable)
     : (registrationName || profile?.full_name || t.settingsNameUnavailable);
-  const loading = Boolean(token && !hasLoadedProfile);
+  const loading = Boolean(token && !hasLoadedProfile && !hasRegistrationData && registrationResultToken !== token);
   const background = darkMode ? '#111827' : '#F8FAFC';
   const primaryText = darkMode ? '#F9FAFB' : '#101828';
   const detailHref = (section: string) => router.push({ pathname: '/(tabs)/settings/[section]', params: { section } });
@@ -192,14 +201,16 @@ export default function SettingsScreen() {
             </View>
             {loading ? (
               <ActivityIndicator className="mt-3" color="#1769AA" />
-            ) : profile ? (
+            ) : profile || hasRegistrationData ? (
               <>
                 <Text className="mt-3 font-khmer text-[17px] text-slate-900">{displayName}</Text>
-                <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{profile.email}</Text>
+                <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{profile?.email || registrationEmail}</Text>
               </>
-            ) : (
-              <Text className="mt-3 font-khmer text-[13px] text-slate-500">{t.settingsNoProfile}</Text>
-            )}
+            ) : !token ? (
+              <Text className="mt-3 font-khmer text-[13px] text-slate-500">
+                {t.settingsNoProfile}
+              </Text>
+            ) : null}
           </View>
 
           <View className="mt-2 items-end">
@@ -285,7 +296,15 @@ export default function SettingsScreen() {
           <View className="mx-3 border-t border-slate-100" />
           <SettingsRow label={t.settingsTerms} icon="file-document-outline" onPress={() => detailHref('terms')} />
           <View className="mx-3 border-t border-slate-100" />
-          <SettingsRow label={t.settingsLogout} icon="logout" destructive onPress={() => { setToken(null); router.replace('/(auth)/sign-in'); }} />
+          <SettingsRow label={t.settingsLogout} icon="logout" destructive onPress={() => {
+            if (token) {
+              void unregisterDevicePushToken(token).catch((error: unknown) => {
+                console.warn('[Push] Device unregistration failed:', error);
+              });
+            }
+            setToken(null);
+            router.replace('/(auth)/sign-in');
+          }} />
         </SettingsSection>
       </ScrollView>
     </SafeAreaView>
