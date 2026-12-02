@@ -22,7 +22,8 @@ app.post('/register', async (req, res) => {
     await newPerson.save();
     res.status(201).json({ message: 'Account registered successfully', user: { _id: newPerson._id, name: newPerson.name, emailid: newPerson.emailid, mobile: newPerson.mobile, role: newPerson.role } });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('[Registration] Failed to create account:', error);
+    res.status(500).json({ message: 'Unable to register account. Please try again later.' });
   }
 });
 

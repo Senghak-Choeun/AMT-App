@@ -28,6 +28,8 @@ List endpoints return the total in an `X-Total-Count` header.
   token the first time a user calls `/members/me`, and its email/role are refreshed from the
   token on later calls. So **admin "view all users" lists users who have used this service**,
   not every account in the auth service.
+- **Legacy phone values remain readable.** Profile reads preserve phone values already stored,
+  while profile updates and identity submissions continue to require a `0` followed by 9 or 10 digits.
 - **Documents are private.** Unlike event images, files are *not* mounted as static files.
   They are downloaded through authenticated endpoints that check ownership. Type is detected
   from the file's bytes (PDF, JPEG, PNG, WEBP), not the filename or `Content-Type` header.

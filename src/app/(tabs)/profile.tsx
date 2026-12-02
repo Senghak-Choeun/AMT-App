@@ -10,17 +10,17 @@ export default function ProfileScreen() {
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
   const storedProfile = useAppStore((state) => state.profile);
+  const registrationName = useAppStore((state) => state.registrationName);
+  const registrationEmail = useAppStore((state) => state.registrationEmail);
   const setRegistrationProfile = useAppStore((state) => state.setRegistrationProfile);
   const copy = getTranslations(locale);
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
-  const [registrationName, setRegistrationName] = useState('');
 
   useEffect(() => {
     let active = true;
     if (!token) return () => { active = false; };
     void getRegistrationProfile(token).then((registration) => {
-      if (active) setRegistrationName(registration.name);
-      if (active) setRegistrationProfile(registration.name, registration.mobile);
+      if (active) setRegistrationProfile(registration.name, registration.emailid, registration.mobile);
     }).catch(() => undefined);
     void getMyProfile(token)
       .then((profile) => {
@@ -28,7 +28,11 @@ export default function ProfileScreen() {
         setProfileResult({ token, profile });
         useAppStore.getState().setProfile(profile);
       })
-      .catch(() => { if (active) setProfileResult({ token, profile: null }); });
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.warn('[Profile] Failed to load member profile:', error);
+        setProfileResult({ token, profile: null });
+      });
     return () => { active = false; };
   }, [setRegistrationProfile, token]);
 
@@ -60,14 +64,19 @@ export default function ProfileScreen() {
               )}
             </View>
             <Text className="font-khmer text-lg text-slate-900">{displayName}</Text>
-            <ProfileField label={copy.email} value={profile.email} />
+            <ProfileField label={copy.email} value={profile.email || registrationEmail} />
+          </View>
+        ) : token && (registrationName || registrationEmail) ? (
+          <View className="mt-5 rounded-2xl bg-white p-5">
+            <Text className="font-khmer text-lg text-slate-900">{registrationName}</Text>
+            <ProfileField label={copy.email} value={registrationEmail} />
           </View>
         ) : token ? (
-          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-base text-slate-600">
+          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
             {copy.homeErrorTitle}
           </Text>
         ) : (
-          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-base text-slate-600">
+          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
             {copy.signInRequired}
           </Text>
         )}

@@ -32,7 +32,7 @@ preventAutoHideAsync().catch(() => undefined);
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldPlaySound: true,
-    shouldSetBadge: false,
+    shouldSetBadge: true,
     shouldShowBanner: true,
     shouldShowList: true,
   }),
@@ -64,13 +64,21 @@ export default function RootLayout() {
 
   useEffect(() => {
     const openNotification = (notification: Notifications.Notification) => {
-      const url = notification.request.content.data?.url;
-      if (typeof url === 'string') router.push(url as never);
+      const notificationId = notification.request.content.data?.notificationId;
+      if (typeof notificationId === 'string') {
+        router.push({ pathname: '/notification/[id]', params: { id: notificationId } });
+      } else {
+        const url = notification.request.content.data?.url;
+        if (typeof url === 'string') router.push(url as never);
+      }
       Notifications.clearLastNotificationResponse();
     };
-    const initial = Notifications.getLastNotificationResponse()?.notification;
-    if (initial) openNotification(initial);
-    const subscription = Notifications.addNotificationResponseReceivedListener(response => openNotification(response.notification));
+
+    const lastResponse = Notifications.getLastNotificationResponse();
+    if (lastResponse) openNotification(lastResponse.notification);
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      openNotification(response.notification);
+    });
     return () => subscription.remove();
   }, []);
 

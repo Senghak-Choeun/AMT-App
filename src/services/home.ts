@@ -33,25 +33,33 @@ export function getFallbackHomeNews(copy: Record<TranslationKey, string>): HomeN
 }
 
 export async function getHomeScreenData(token: string) {
-  const [profile, events, notifications] = await Promise.allSettled([
+  const [profileResult, eventsResult, notificationsResult] = await Promise.allSettled([
     getMyProfile(token),
     getHomeEvents(token),
     getUnreadNotificationCount(token),
   ]);
 
-  const failedRequests = [
-    profile.status === 'rejected' ? 'profile' : null,
-    events.status === 'rejected' ? 'events' : null,
-    notifications.status === 'rejected' ? 'notifications' : null,
-  ].filter((request): request is string => request !== null);
+  if (profileResult.status === 'rejected') throw profileResult.reason;
 
-  if (__DEV__ && failedRequests.length) console.warn('Home data requests failed:', failedRequests);
+  const errors: string[] = [];
+  if (eventsResult.status === 'rejected') {
+    errors.push(eventsResult.reason instanceof Error ? eventsResult.reason.message : 'Unable to load events');
+  }
+  if (notificationsResult.status === 'rejected') {
+    errors.push(
+      notificationsResult.reason instanceof Error
+        ? notificationsResult.reason.message
+        : 'Unable to load notifications',
+    );
+  }
 
   return {
-    profile: profile.status === 'fulfilled' ? profile.value : null,
-    events: events.status === 'fulfilled' ? events.value : [],
-    unreadCount: notifications.status === 'fulfilled' ? notifications.value.unreadCount : 0,
-    failedRequests,
+    profile: profileResult.value,
+    events: eventsResult.status === 'fulfilled' ? eventsResult.value : [],
+    unreadCount: notificationsResult.status === 'fulfilled'
+      ? notificationsResult.value.unreadCount
+      : null,
+    errors,
   };
 }
 

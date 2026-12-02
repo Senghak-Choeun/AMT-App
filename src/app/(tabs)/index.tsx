@@ -209,24 +209,11 @@ export default function HomeScreen() {
   const token = useAppStore((state) => state.token);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
-  const storedProfile = useAppStore((state) => state.profile);
   const copy = getTranslations(locale);
   const { data, error, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
   const isKhmer = locale === 'kh';
   const hadToken = useRef(Boolean(token));
   const [errorDismissed, setErrorDismissed] = useState(false);
-
-  // Debug: watch the Metro terminal while the app opens in Expo Go.
-  // Remove once the problem is found.
-  if (__DEV__) {
-    console.log('HOME', {
-      isLoading,
-      error,
-      hasToken: Boolean(token),
-      events: data?.events?.length,
-      api: process.env.EXPO_PUBLIC_API_URL,
-    });
-  }
 
   useEffect(() => {
     if (token && !hadToken.current) router.replace('/(tabs)');
@@ -270,7 +257,6 @@ export default function HomeScreen() {
     // Explicit style so layout does not depend on NativeWind being applied on native.
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <HomeHeader
-        profile={storedProfile ?? data?.profile ?? null}
         unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}
@@ -371,7 +357,7 @@ export default function HomeScreen() {
                 hasAttachments={item.hasAttachments}
               />
             ))
-          ) : error || !token ? null : (
+          ) : !token ? null : (
             <View className="rounded-2xl bg-white p-4">
               <Text className="font-khmer text-base text-slate-500">{copy.emptyNews}</Text>
             </View>

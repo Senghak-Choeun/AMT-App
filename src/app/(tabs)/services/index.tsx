@@ -17,7 +17,6 @@ export default function ServicesScreen() {
   const params = useLocalSearchParams<{ hub?: string | string[] }>();
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
-  const storedProfile = useAppStore((state) => state.profile);
   const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const copy = getTranslations(locale);
@@ -47,7 +46,6 @@ export default function ServicesScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <HomeHeader
-        profile={storedProfile ?? data?.profile ?? null}
         unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}

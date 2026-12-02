@@ -36,7 +36,16 @@ test('registration validates fields, duplicates, and database failures', async (
   Person.findOne = async () => ({ _id: 'existing' });
   assert.deepEqual(await request(valid), { status: 400, body: { message: 'Email already registered. Duplicate accounts are not allowed.' } });
   Person.findOne = async () => { throw new Error('database unavailable'); };
-  assert.deepEqual(await request(valid), { status: 500, body: { message: 'Server error', error: 'database unavailable' } });
+  const originalConsoleError = console.error;
+  console.error = () => {};
+  try {
+    assert.deepEqual(await request(valid), {
+      status: 500,
+      body: { message: 'Unable to register account. Please try again later.' },
+    });
+  } finally {
+    console.error = originalConsoleError;
+  }
 });
 
 test('registration hashes password, defaults role, and excludes password response', async () => {

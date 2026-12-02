@@ -4,13 +4,16 @@ import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { register } from '@/services/api';
+import { getNotificationPreference, login, register } from '@/services/api';
+import { registerDevicePushToken, requestDevicePushPermission } from '@/services/pushNotifications';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function SignUp() {
   const locale = useAppStore((state) => state.locale);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
+  const setToken = useAppStore((state) => state.setToken);
+  const setRegistrationProfile = useAppStore((state) => state.setRegistrationProfile);
   const t = getTranslations(locale);
   const [name, setName] = useState('');
   const [emailid, setEmailid] = useState('');
@@ -46,8 +49,26 @@ export default function SignUp() {
     setErrorMessage('');
     setIsSubmitting(true);
     try {
-      await register({ name: name.trim(), emailid: emailid.trim(), pass, mobile: mobile.trim() });
-      router.replace('/(auth)/sign-in');
+      const registration = await register({
+        name: name.trim(),
+        emailid: emailid.trim(),
+        pass,
+        mobile: mobile.trim(),
+      });
+      const session = await login({ emailid: registration.user.emailid, pass, role: 'user' });
+      setToken(session.token);
+      setRegistrationProfile(registration.user.name, registration.user.emailid, registration.user.mobile);
+      const preference = await getNotificationPreference(session.token).catch(() => null);
+      if (preference?.inAppEnabled) {
+        try {
+          if (await requestDevicePushPermission()) {
+            await registerDevicePushToken(session.token);
+          }
+        } catch (error) {
+          console.warn('[Push] Device registration failed:', error);
+        }
+      }
+      router.replace('/(tabs)');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t.authSignUpFailed);
     } finally {

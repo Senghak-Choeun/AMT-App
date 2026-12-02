@@ -36,6 +36,10 @@ export default function SettingsDetailScreen() {
   const { section } = useLocalSearchParams<{ section: string }>();
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
+  const storedProfile = useAppStore((state) => state.profile);
+  const registrationName = useAppStore((state) => state.registrationName);
+  const registrationEmail = useAppStore((state) => state.registrationEmail);
+  const registrationPhone = useAppStore((state) => state.registrationPhone);
   const setProfile = useAppStore((state) => state.setProfile);
   const setRegistrationProfileInStore = useAppStore((state) => state.setRegistrationProfile);
   const setCameraPermissionStatus = useAppStore((state) => state.setCameraPermissionStatus);
@@ -43,7 +47,6 @@ export default function SettingsDetailScreen() {
   const activeSection = typeof section === 'string' ? section : '';
   const content = sectionCopy[activeSection] ?? sectionCopy.personal;
   const [profileResult, setProfileResult] = useState<{ token: string; profile: MemberProfile | null } | null>(null);
-  const [registrationProfile, setRegistrationProfile] = useState<{ token: string; name: string; phone: string } | null>(null);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -77,8 +80,7 @@ export default function SettingsDetailScreen() {
     if (!token) return () => { active = false; };
     if (['personal', 'edit-profile', 'identity'].includes(activeSection)) {
       void getRegistrationProfile(token).then((result) => {
-        if (active) setRegistrationProfile({ token, name: result.name, phone: result.mobile });
-        if (active) setRegistrationProfileInStore(result.name, result.mobile);
+        if (active) setRegistrationProfileInStore(result.name, result.emailid, result.mobile);
         if (active) {
           setIdentityName((current) => current || result.name);
           setIdentityPhone((current) => current || result.mobile);
@@ -102,7 +104,11 @@ export default function SettingsDetailScreen() {
           setIdentityDateOfBirthAddress(result.date_of_birth_address ?? '');
           setIdentityCurrentAddress(result.current_address ?? result.address ?? '');
         })
-        .catch(() => { if (active) setProfileResult({ token, profile: null }); });
+        .catch((error: unknown) => {
+          if (!active) return;
+          console.warn('[Settings] Failed to load member profile:', error);
+          setProfileResult({ token, profile: null });
+        });
     }
     if (activeSection === 'documents') {
       void getMyDocuments(token)
@@ -494,11 +500,16 @@ export default function SettingsDetailScreen() {
     }
   }
 
-  const hasLoadedProfile = Boolean(token && profileResult?.token === token);
-  const profile = hasLoadedProfile ? profileResult?.profile ?? null : null;
-  const registrationName = registrationProfile?.token === token ? registrationProfile.name : '';
-  const registrationPhone = registrationProfile?.token === token ? registrationProfile.phone : '';
-  const loading = Boolean(token && ['personal', 'edit-profile', 'identity'].includes(activeSection) && !hasLoadedProfile);
+  const hasLoadedProfile = Boolean(token && (storedProfile || profileResult?.token === token));
+  const profile = storedProfile ?? (hasLoadedProfile ? profileResult?.profile ?? null : null);
+  const hasRegistrationData = Boolean(registrationName || registrationEmail || registrationPhone);
+  const isVerified = Boolean(profile?.is_verified || profile?.identity_status === 'verified');
+  const loading = Boolean(
+    token
+    && ['personal', 'edit-profile', 'identity'].includes(activeSection)
+    && !hasLoadedProfile
+    && !hasRegistrationData,
+  );
   const documentsLoading = Boolean(token && activeSection === 'documents' && documentsResultToken !== token);
   const pageBackground = '#F8FAFC';
 
@@ -513,17 +524,17 @@ export default function SettingsDetailScreen() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
         <Text className="mb-4 mt-2 font-khmer text-[16px] leading-5 text-slate-500">{t[content.description]}</Text>
         {loading ? <ActivityIndicator className="mt-8" color="#1769AA" /> : null}
-        {activeSection === 'personal' && profile ? (
+        {activeSection === 'personal' && (profile || hasRegistrationData) ? (
           <View className="rounded-2xl bg-white px-3">
             <SettingsRow
               label={t.settingsName}
               icon="account-outline"
-              trailing={<Text className="font-khmer text-[16px] text-slate-500">{profile.is_verified || profile.identity_status === 'verified' ? (profile.full_name || '—') : (registrationName || '—')}</Text>}
+              trailing={<Text className="font-khmer text-[13px] text-slate-500">{isVerified ? (profile?.full_name || '—') : (registrationName || profile?.full_name || '—')}</Text>}
             />
             <View className="mx-3 border-t border-slate-100" />
-            <SettingsRow label={t.settingsEmail} icon="email-outline" trailing={<Text className="font-jakarta text-[16px] text-slate-500">{profile.email}</Text>} />
+            <SettingsRow label={t.settingsEmail} icon="email-outline" trailing={<Text className="font-jakarta text-[13px] text-slate-500">{profile?.email || registrationEmail || '—'}</Text>} />
             <View className="mx-3 border-t border-slate-100" />
-            {profile.is_verified || profile.identity_status === 'verified' ? (
+            {isVerified && profile ? (
               <>
                 <SettingsRow label={t.phone} icon="phone-outline" trailing={<Text className="font-jakarta text-[16px] text-slate-500">{profile.phone || '—'}</Text>} />
                 <View className="mx-3 border-t border-slate-100" />
@@ -535,7 +546,7 @@ export default function SettingsDetailScreen() {
               </>
             ) : (
               <>
-                <SettingsRow label={t.phone} icon="phone-outline" trailing={<Text className="font-jakarta text-[16px] text-slate-500">{registrationPhone || '—'}</Text>} />
+                <SettingsRow label={t.phone} icon="phone-outline" trailing={<Text className="font-jakarta text-[13px] text-slate-500">{registrationPhone || profile?.phone || '—'}</Text>} />
                 <View className="mx-3 border-t border-slate-100" />
                 <Text className="px-3 py-4 font-khmer text-[16px] text-slate-500">{t.settingsIdentityNotVerified}</Text>
               </>
@@ -759,7 +770,6 @@ export default function SettingsDetailScreen() {
             <Text className="font-khmer text-[16px] leading-6 text-slate-600">{t.settingsTermsBody}</Text>
           </View>
         ) : null}
-        {!token && ['personal', 'edit-profile'].includes(activeSection) ? <EmptyState text={t.settingsNoProfile} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
