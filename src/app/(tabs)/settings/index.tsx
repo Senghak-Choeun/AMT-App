@@ -195,10 +195,10 @@ export default function SettingsScreen() {
             ) : profile ? (
               <>
                 <Text className="mt-3 font-khmer text-[17px] text-slate-900">{displayName}</Text>
-                <Text className="mt-1 font-jakarta text-[12px] text-slate-500">{profile.email}</Text>
+                <Text className="mt-1 font-jakarta text-[16px] text-slate-500">{profile.email}</Text>
               </>
             ) : (
-              <Text className="mt-3 font-khmer text-[13px] text-slate-500">{t.settingsNoProfile}</Text>
+              <Text className="mt-3 font-khmer text-[16px] text-slate-500">{t.settingsNoProfile}</Text>
             )}
           </View>
 
@@ -269,7 +269,7 @@ export default function SettingsScreen() {
             }
           />
           {Platform.OS === 'web' || biometricTypes.length === 0 ? (
-            <Text className="px-3 pb-3 font-khmer text-[11px] text-slate-500">
+            <Text className="px-3 pb-3 font-khmer text-[16px] text-slate-500">
               {t.settingsBiometricNotCompatible}
             </Text>
           ) : null}
@@ -278,7 +278,7 @@ export default function SettingsScreen() {
             label={t.settingsLanguage}
             icon="web"
             onPress={toggleLocale}
-            trailing={<View className="flex-row items-center gap-1"><Text className="font-khmer text-[11px] text-slate-500">{locale === 'kh' ? t.switchToKhmer : t.switchToEnglish}</Text><MaterialCommunityIcons name="chevron-right" size={18} color="#98A2B3" /></View>}
+            trailing={<View className="flex-row items-center gap-1"><Text className="font-khmer text-[16px] text-slate-500">{locale === 'kh' ? t.switchToKhmer : t.switchToEnglish}</Text><MaterialCommunityIcons name="chevron-right" size={18} color="#98A2B3" /></View>}
           />
           <View className="mx-3 border-t border-slate-100" />
           <SettingsRow label={t.settingsChangePassword} icon="lock-outline" onPress={() => detailHref('change-password')} />
@@ -319,12 +319,12 @@ function PressableStyleCard({
           />
           </View>
           <View className="flex-1">
-            <Text className="font-khmer text-[13px] font-semibold leading-5 text-slate-900">{label}</Text>
+            <Text className="font-khmer text-[16px] font-semibold leading-5 text-slate-900">{label}</Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={20} color="#98A2B3" />
         </View>
         <View className="mt-3 h-10 flex-row items-center justify-center rounded-xl bg-[#1769AA]">
-          <Text className="font-khmer text-[12px] text-white">{status === 'pending' ? 'View status' : 'Verify identity'}</Text>
+          <Text className="font-khmer text-[16px] text-white">{status === 'pending' ? 'View status' : 'Verify identity'}</Text>
         </View>
       </LinearGradient>
     </Pressable>

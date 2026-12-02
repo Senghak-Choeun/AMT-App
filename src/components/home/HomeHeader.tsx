@@ -33,8 +33,8 @@ export function HomeHeader({
           )}
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="font-khmer text-[11px] text-slate-500">{greeting}</Text>
-          <Text numberOfLines={1} className="font-khmer text-sm text-slate-900">
+          <Text className="font-khmer text-[16px] text-slate-500">{greeting}</Text>
+          <Text numberOfLines={1} className="font-khmer text-base text-slate-900">
             {displayName || 'AMT'}
           </Text>
         </View>
@@ -45,7 +45,7 @@ export function HomeHeader({
         className="mr-2 rounded-full border border-[#A9C5DF] bg-[#DCEBFA] px-2.5 py-2"
         onPress={onToggleLanguage}
       >
-        <Text className="font-khmer text-xs text-[#174C7A]">{languageValue}</Text>
+        <Text className="font-khmer text-base text-[#174C7A]">{languageValue}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -56,7 +56,7 @@ export function HomeHeader({
         <MaterialCommunityIcons name="bell-outline" size={20} color="#475569" />
         {unreadCount > 0 ? (
           <View className="absolute right-0 top-0 min-h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-500 px-1">
-            <Text className="text-[9px] font-bold text-white">
+            <Text className="text-[16px] font-bold text-white">
               {unreadCount}
             </Text>
           </View>

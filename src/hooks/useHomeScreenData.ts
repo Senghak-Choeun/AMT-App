@@ -35,8 +35,8 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
       .then((data) => {
         if (active) {
           setStoredData({ token, data });
-          setStoredError(null);
-          useAppStore.getState().setProfile(data.profile);
+          setStoredError(data.failedRequests.length ? { token, message: data.failedRequests.join(', ') } : null);
+          if (data.profile) useAppStore.getState().setProfile(data.profile);
           useAppStore.getState().setUnreadNotificationCount(data.unreadCount);
         }
       })
@@ -58,8 +58,8 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
     try {
       const data = await getHomeScreenData(token);
       setStoredData({ token, data });
-      setStoredError(null);
-      useAppStore.getState().setProfile(data.profile);
+      setStoredError(data.failedRequests.length ? { token, message: data.failedRequests.join(', ') } : null);
+      if (data.profile) useAppStore.getState().setProfile(data.profile);
       useAppStore.getState().setUnreadNotificationCount(data.unreadCount);
     } catch (error) {
       setStoredError({

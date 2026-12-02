@@ -20,7 +20,7 @@ export function BackendStatusCard() {
       <Text className="text-lg font-bold text-slate-900">Backend connection</Text>
       <Text className="mt-2 text-slate-600">{statusLabels[backendStatus]}</Text>
       {backendMessage ? (
-        <Text className="mt-1 text-sm text-slate-500">{backendMessage}</Text>
+        <Text className="mt-1 text-base text-slate-500">{backendMessage}</Text>
       ) : null}
       <Pressable
         accessibilityRole="button"

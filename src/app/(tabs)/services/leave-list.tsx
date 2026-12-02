@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 
@@ -100,41 +100,41 @@ export default function LeaveRequestList() {
           ListHeaderComponent={(
             <>
               {error ? <ErrorBanner message={error} retryLabel={t.retry} onRetry={() => void load(true)} /> : null}
-              <View style={{ flexDirection: 'row', marginBottom: 12, columnGap: 5 }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', marginBottom: 12, columnGap: 5, paddingRight: 8 }}>
                 {chips.map((status) => (
-                  <Pressable key={status} accessibilityRole="button" accessibilityState={{ selected: filter === status }} onPress={() => { skipRef.current = 0; setFilter(status); }} style={{ minHeight: 44, paddingHorizontal: 10, borderRadius: 20, justifyContent: 'center', backgroundColor: filter === status ? requestColors.blue : '#E8EDF5' }}>
-                    <Text style={{ color: filter === status ? '#FFFFFF' : '#546174', fontFamily: 'JakartaSans-SemiBold', fontSize: 9 }}>{t[statusKeys[status]]}</Text>
+                  <Pressable key={status} accessibilityRole="button" accessibilityState={{ selected: filter === status }} onPress={() => { skipRef.current = 0; setFilter(status); }} style={{ minHeight: 42, flexShrink: 0, paddingHorizontal: 12, borderRadius: 20, justifyContent: 'center', backgroundColor: filter === status ? requestColors.blue : '#E8EDF5' }}>
+                    <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: filter === status ? '#FFFFFF' : '#546174', fontFamily: 'Inter-Medium', fontSize: 14 }}>{t[statusKeys[status]]}</Text>
                   </Pressable>
                 ))}
-              </View>
+              </ScrollView>
             </>
           )}
           ListEmptyComponent={loading ? <ActivityIndicator style={{ marginTop: 42 }} color={requestColors.blue} /> : (
             <View style={{ alignItems: 'center', paddingVertical: 42 }}>
               <MaterialCommunityIcons name="file-document-outline" size={36} color="#A9B5C8" />
-              <Text style={{ marginTop: 10, color: '#65748A', fontFamily: 'JakartaSans', fontSize: 12 }}>{t.noLeaveRequests}</Text>
+              <Text style={{ marginTop: 10, color: '#65748A', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.noLeaveRequests}</Text>
             </View>
           )}
           renderItem={({ item }) => (
             <RequestCard style={{ padding: 12 }}>
               <Pressable accessibilityRole="button" accessibilityLabel={t.leaveRequestDetails} onPress={() => openDetail(item)}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 12 }}>{t[leaveKeys[item.leave_type]]}</Text>
+                  <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t[leaveKeys[item.leave_type]]}</Text>
                   <StatusBadge status={item.status} label={t[statusKeys[item.status]]} />
                 </View>
-                <Text style={{ color: '#65748A', fontFamily: 'JakartaSans', fontSize: 9, marginTop: 4 }}>{dateLabel(item.start_date, locale)} – {dateLabel(item.end_date, locale)}</Text>
-                <Text numberOfLines={2} style={{ color: '#39485E', fontFamily: 'JakartaSans', fontSize: 10, lineHeight: 15, marginTop: 6 }}>{item.reason}</Text>
-                {item.review_comment ? <Text style={{ marginTop: 7, padding: 8, backgroundColor: '#F4F6FA', borderRadius: 8, color: '#536176', fontFamily: 'JakartaSans', fontSize: 9 }}>{t.reviewNote}: {item.review_comment}</Text> : null}
+                <Text style={{ color: '#65748A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 4 }}>{dateLabel(item.start_date, locale)} – {dateLabel(item.end_date, locale)}</Text>
+                <Text numberOfLines={2} style={{ color: '#39485E', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 15, marginTop: 6 }}>{item.reason}</Text>
+                {item.review_comment ? <Text style={{ marginTop: 7, padding: 8, backgroundColor: '#F4F6FA', borderRadius: 8, color: '#536176', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.reviewNote}: {item.review_comment}</Text> : null}
               </Pressable>
               {EDITABLE_STATUSES.includes(item.status) ? (
                 <View style={{ flexDirection: 'row', marginTop: 10, columnGap: 8 }}>
-                  <Pressable accessibilityRole="button" onPress={() => openEdit(item)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: '#DDE5F0' }}><Text style={{ color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{t.edit}</Text></Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => setCancelTarget(item)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: '#F0D7D5' }}><Text style={{ color: '#D63731', fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{t.cancelRequest}</Text></Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => openEdit(item)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: '#DDE5F0' }}><Text style={{ color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.edit}</Text></Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => setCancelTarget(item)} style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: '#F0D7D5' }}><Text style={{ color: '#D63731', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.cancelRequest}</Text></Pressable>
                 </View>
               ) : null}
             </RequestCard>
           )}
-          ListFooterComponent={loading && items.length > 0 ? <ActivityIndicator style={{ marginVertical: 12 }} color={requestColors.blue} /> : hasMore && items.length > 0 ? <Text style={{ textAlign: 'center', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 9, paddingVertical: 8 }}>{t.scrollForMore}</Text> : undefined}
+          ListFooterComponent={loading && items.length > 0 ? <ActivityIndicator style={{ marginVertical: 12 }} color={requestColors.blue} /> : hasMore && items.length > 0 ? <Text style={{ textAlign: 'center', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 16, paddingVertical: 8 }}>{t.scrollForMore}</Text> : undefined}
         />
         <View style={{ paddingHorizontal: 14, paddingTop: 8, paddingBottom: 8 }}>
           <PrimaryButton label={`＋  ${t.newLeaveRequest}`} onPress={() => router.push('/(tabs)/services/leave-form')} />
@@ -144,10 +144,10 @@ export default function LeaveRequestList() {
         <Pressable onPress={() => setCancelTarget(null)} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#10182866' }}>
           <Pressable style={{ backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 24, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
             <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 3, backgroundColor: '#D5DAE2', marginBottom: 16 }} />
-            <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 15 }}>{t.cancelRequestQuestion}</Text>
-            <Text style={{ color: '#69778A', fontFamily: 'JakartaSans', fontSize: 11, marginTop: 7, marginBottom: 16 }}>{t.cancelRequestExplanation}</Text>
+            <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.cancelRequestQuestion}</Text>
+            <Text style={{ color: '#69778A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 7, marginBottom: 16 }}>{t.cancelRequestExplanation}</Text>
             <PrimaryButton label={cancelling ? t.cancelling : t.yesCancel} onPress={() => void confirmCancel()} loading={cancelling} />
-            <Pressable accessibilityRole="button" onPress={() => setCancelTarget(null)} style={{ minHeight: 44, marginTop: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EDF0F5' }}><Text style={{ color: '#516076', fontFamily: 'JakartaSans-Bold', fontSize: 11 }}>{t.keepIt}</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setCancelTarget(null)} style={{ minHeight: 44, marginTop: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EDF0F5' }}><Text style={{ color: '#516076', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.keepIt}</Text></Pressable>
           </Pressable>
         </Pressable>
       </Modal>

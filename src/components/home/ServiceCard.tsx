@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { AppText } from '@/components/AppText';
 
 import { ServiceIcon } from '@/components/home/ServiceIcon';
 import type { ServiceCardProps } from '@/components/home/home.dto';
@@ -18,9 +19,9 @@ export function ServiceCard({ service, onPress }: ServiceCardProps) {
       >
         <ServiceIcon name={service.icon} color="#FFFFFF" />
       </View>
-      <Text numberOfLines={2} className="text-center font-khmer text-[10px] leading-4 text-slate-700">
+      <AppText role="serviceLabel" numberOfLines={2} ellipsizeMode="tail" style={{ textAlign: 'center', minHeight: 36, color: '#344054' }}>
         {service.label}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }

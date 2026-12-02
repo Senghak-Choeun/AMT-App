@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HomeHeader } from '@/components/home/HomeHeader';
@@ -10,6 +10,7 @@ import { useHomeScreenData } from '@/hooks/useHomeScreenData';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { RequestsHubContent } from '@/components/requests/RequestsHubContent';
+import { AppText } from '@/components/AppText';
 
 export default function ServicesScreen() {
   const router = useRouter();
@@ -22,15 +23,16 @@ export default function ServicesScreen() {
   const copy = getTranslations(locale);
   const { data } = useHomeScreenData(token);
   const horizontalPadding = 16;
-  const columnGap = 10;
+  const columnGap = 8;
   const [gridWidth, setGridWidth] = useState(0);
   const [showHubFromServices, setShowHubFromServices] = useState(false);
   const cardWidth = gridWidth > 0
-    ? Math.max(0, (gridWidth - columnGap * 2 - 6) / 3)
-    : '30%';
+    ? Math.max(0, (gridWidth - columnGap * 3) / 4)
+    : '23%';
 
   function openService(key: string) {
     if (key === 'requests') setShowHubFromServices(true);
+    if (key === 'book-room') router.push('/my-bookings' as never);
   }
 
   const openedFromHome = params.hub === 'requests';
@@ -57,12 +59,12 @@ export default function ServicesScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: horizontalPadding, paddingTop: 16, paddingBottom: 24 }}
       >
-        <Text className="font-khmer" style={{ color: '#17212B', fontSize: 21, lineHeight: 29, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>
+        <AppText role="screenTitle" style={{ color: '#111827' }}>
           {copy.allServices}
-        </Text>
-        <Text className="mt-1 font-khmer" style={{ color: '#697586', fontSize: 13, lineHeight: 19, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>
+        </AppText>
+        <AppText role="body" style={{ marginTop: 4, color: '#667085' }}>
           {copy.servicesDescription}
-        </Text>
+        </AppText>
         <View
           onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}
           style={{
@@ -73,7 +75,7 @@ export default function ServicesScreen() {
             flexWrap: 'wrap',
             justifyContent: 'flex-start',
             columnGap,
-            rowGap: 12,
+            rowGap: 16,
           }}
         >
           {homeServiceCatalog.map((service) => (
@@ -82,10 +84,10 @@ export default function ServicesScreen() {
               accessibilityRole="button"
               accessibilityLabel={copy[service.labelKey]}
               onPress={() => openService(service.key)}
-              disabled={service.key !== 'requests'}
+              disabled={service.key !== 'requests' && service.key !== 'book-room'}
               style={{
                 width: cardWidth,
-                aspectRatio: 1.45,
+                minHeight: 116,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: 14,
@@ -103,8 +105,8 @@ export default function ServicesScreen() {
             >
               <View
                 style={{
-                  width: 34,
-                  height: 34,
+                  width: 54,
+                  height: 54,
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 10,
@@ -113,13 +115,14 @@ export default function ServicesScreen() {
               >
                 <ServiceIcon name={service.icon} color="#FFFFFF" size={19} />
               </View>
-              <Text
+              <AppText
+                role="serviceLabel"
                 numberOfLines={2}
-                className="font-khmer"
-                style={{ marginTop: 5, color: '#344054', fontSize: 10, lineHeight: 15, textAlign: 'center' }}
+                ellipsizeMode="tail"
+                style={{ marginTop: 8, minHeight: 36, color: '#344054', textAlign: 'center' }}
               >
                 {copy[service.labelKey]}
-              </Text>
+              </AppText>
             </Pressable>
           ))}
         </View>

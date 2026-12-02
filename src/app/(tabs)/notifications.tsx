@@ -8,6 +8,7 @@ import { getNotifications, getUnreadNotificationCount, markNotificationRead } fr
 import type { AppNotification } from '@/services/service.dto';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
+import { AppText } from '@/components/AppText';
 
 type Filter = 'all' | 'unread' | 'events';
 type DateFilter = 'all' | 'day' | 'week' | 'month' | 'year';
@@ -59,11 +60,10 @@ function NotificationRow({ item, locale, onPress }: { item: AppNotification; loc
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {unread ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#287AE7' }} /> : null}
-          <Text numberOfLines={1} style={{ flex: 1, color: '#17212B', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{item.title}</Text>
-          <Text style={{ color: '#63708A', fontSize: 10, fontFamily: 'Inter' }}>{formatTime(item.createdAt, locale)}</Text>
+          <AppText role="cardTitle" numberOfLines={1} style={{ flex: 1, color: '#111827' }}>{item.title}</AppText>
+          <AppText role="caption" style={{ color: '#667085' }}>{formatTime(item.createdAt, locale)}</AppText>
         </View>
-        <Text numberOfLines={1} style={{ marginTop: 3, color: '#344054', fontSize: 12, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{item.title}</Text>
-        <Text numberOfLines={2} style={{ marginTop: 4, color: '#667085', fontSize: 11, lineHeight: 17, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{item.message}</Text>
+        {item.message.trim() !== item.title.trim() ? <AppText numberOfLines={2} style={{ marginTop: 4, color: '#475467' }}>{item.message}</AppText> : null}
       </View>
     </Pressable>
   );
@@ -172,7 +172,7 @@ export default function NotificationsScreen() {
       <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#EAECF0', backgroundColor: '#FFFFFF' }}>
         <MaterialCommunityIcons name="arrow-left" size={22} color="#101828" onPress={() => router.back()} />
         <Text style={{ flex: 1, marginLeft: 20, color: '#101828', fontSize: 17, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.tabNotifications}</Text>
-        {unreadCount ? <View style={{ marginRight: 12, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: '#EAF3FC' }}><Text style={{ color: '#1769AA', fontSize: 11, fontFamily: 'Inter-SemiBold' }}>{unreadCount}</Text></View> : null}
+        {unreadCount ? <View style={{ marginRight: 12, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: '#EAF3FC' }}><Text style={{ color: '#1769AA', fontSize: 16, fontFamily: 'Inter-SemiBold' }}>{unreadCount}</Text></View> : null}
         <Pressable accessibilityRole="button" accessibilityLabel={copy.dateFilterTitle} onPress={() => setDateMenuOpen(true)} hitSlop={8}>
           <MaterialCommunityIcons name="filter-variant" size={22} color={dateFilter === 'all' ? '#344054' : '#1769AA'} />
         </Pressable>
@@ -180,12 +180,12 @@ export default function NotificationsScreen() {
       <View style={{ flexDirection: 'row', alignSelf: 'center', marginTop: 14, borderRadius: 24, backgroundColor: '#FFFFFF', padding: 4, shadowColor: '#101828', shadowOpacity: 0.1, shadowRadius: 8, elevation: 2 }}>
         {filters.map((item) => (
           <Pressable key={item.id} onPress={() => setFilter(item.id)} style={{ paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20, backgroundColor: filter === item.id ? '#1976D2' : 'transparent' }}>
-            <Text style={{ color: filter === item.id ? '#FFFFFF' : '#667085', fontSize: 12, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{item.label}</Text>
+            <AppText role="button" style={{ color: filter === item.id ? '#FFFFFF' : '#667085' }}>{item.label}</AppText>
           </Pressable>
         ))}
       </View>
       <View style={{ marginTop: 18, marginHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', paddingBottom: 7 }}>
-        <Text style={{ color: '#63708A', fontSize: 12, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{items[0] && isToday(items[0].createdAt) ? copy.notificationToday : copy.notificationEarlier}</Text>
+        <Text style={{ color: '#63708A', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{items[0] && isToday(items[0].createdAt) ? copy.notificationToday : copy.notificationEarlier}</Text>
       </View>
       {!token ? (
         <Text style={{ margin: 20, borderRadius: 16, backgroundColor: '#FFFFFF', padding: 16, color: '#667085', fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{copy.signInRequired}</Text>
@@ -210,7 +210,7 @@ export default function NotificationsScreen() {
           viewabilityConfig={NOTIFICATION_VIEWABILITY_CONFIG}
           onViewableItemsChanged={onViewableItemsChanged}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); setHasMore(true); void loadPage(true); }} tintColor="#1769AA" />}
-          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ padding: 18 }} color="#1769AA" /> : !hasMore ? <Text style={{ paddingVertical: 18, textAlign: 'center', color: '#667085', fontSize: 12, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{copy.notificationEnd}</Text> : undefined}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ padding: 18 }} color="#1769AA" /> : !hasMore ? <Text style={{ paddingVertical: 18, textAlign: 'center', color: '#667085', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{copy.notificationEnd}</Text> : undefined}
         />
       )}
       <Modal transparent visible={dateMenuOpen} animationType="fade" onRequestClose={() => setDateMenuOpen(false)}>
@@ -218,7 +218,7 @@ export default function NotificationsScreen() {
           <Pressable onPress={() => undefined} style={{ position: 'absolute', top: 56, right: 12, width: 212, paddingVertical: 6, borderRadius: 14, backgroundColor: '#FFFFFF', shadowColor: '#101828', shadowOpacity: 0.16, shadowRadius: 12, elevation: 8 }}>
             {dateFilters.map((item) => (
               <Pressable key={item.id} onPress={() => { setDateFilter(item.id); setDateMenuOpen(false); }} style={{ minHeight: 42, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={{ flex: 1, color: dateFilter === item.id ? '#1769AA' : '#344054', fontSize: 13, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{item.label}</Text>
+                <Text style={{ flex: 1, color: dateFilter === item.id ? '#1769AA' : '#344054', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{item.label}</Text>
                 {dateFilter === item.id ? <MaterialCommunityIcons name="check" size={18} color="#1769AA" /> : null}
               </Pressable>
             ))}

@@ -85,7 +85,7 @@
 //       >
 //         {!token ? (
 //           <View className="mx-5 mb-3 flex-row items-center justify-between rounded-2xl bg-[#EAF3FC] p-3">
-//             <Text className="mr-2 flex-1 font-khmer text-xs leading-5 text-slate-700">
+//             <Text className="mr-2 flex-1 font-khmer text-base leading-5 text-slate-700">
 //               {copy.signInRequired}
 //             </Text>
 //             <Pressable
@@ -93,17 +93,17 @@
 //               className="rounded-xl bg-primary px-3 py-2"
 //               onPress={() => router.push('/(auth)/sign-in')}
 //             >
-//               <Text className="font-khmer text-xs text-white">{copy.signIn}</Text>
+//               <Text className="font-khmer text-base text-white">{copy.signIn}</Text>
 //             </Pressable>
 //           </View>
 //         ) : null}
 
 //         {error ? (
 //           <View className="mx-5 mb-3 rounded-2xl border border-red-100 bg-red-50 p-3">
-//             <Text className="font-khmer text-xs text-red-700">{copy.homeErrorTitle}</Text>
-//             <Text numberOfLines={2} className="mt-1 text-[11px] text-red-600">{error}</Text>
+//             <Text className="font-khmer text-base text-red-700">{copy.homeErrorTitle}</Text>
+//             <Text numberOfLines={2} className="mt-1 text-[16px] text-red-600">{error}</Text>
 //             <Pressable className="mt-2 self-start" onPress={() => void refresh()}>
-//               <Text className="font-khmer text-xs text-primary">{copy.tryAgain}</Text>
+//               <Text className="font-khmer text-base text-primary">{copy.tryAgain}</Text>
 //             </Pressable>
 //           </View>
 //         ) : null}
@@ -124,9 +124,9 @@
 
 //         <View className="mx-5 mt-4 rounded-2xl bg-white px-3 pb-3 pt-3">
 //           <View className="mb-3 flex-row items-center justify-between">
-//             <Text className="font-khmer text-sm text-slate-900">{copy.homeServicesTitle}</Text>
+//             <Text className="font-khmer text-base text-slate-900">{copy.homeServicesTitle}</Text>
 //             <Pressable onPress={() => router.push('/(tabs)/services')}>
-//               <Text className="font-khmer text-[11px] text-primary">{copy.seeAll}</Text>
+//               <Text className="font-khmer text-[16px] text-primary">{copy.seeAll}</Text>
 //             </Pressable>
 //           </View>
 //           <View className="flex-row flex-wrap justify-between gap-y-3">
@@ -138,13 +138,13 @@
 
 //         <View className="mx-5 mt-4">
 //           <View className="mb-2 flex-row items-center justify-between">
-//             <Text className="font-khmer text-sm text-slate-900">{copy.homeNewsTitle}</Text>
+//             <Text className="font-khmer text-base text-slate-900">{copy.homeNewsTitle}</Text>
 //           </View>
 
 //           {isLoading ? (
 //             <View className="items-center py-6">
 //               <ActivityIndicator color="#1769AA" />
-//               <Text className="mt-2 font-khmer text-xs text-slate-500">{copy.loading}</Text>
+//               <Text className="mt-2 font-khmer text-base text-slate-500">{copy.loading}</Text>
 //             </View>
 //           ) : latestNews.length > 0 ? (
 //             latestNews.map((item) => (
@@ -160,7 +160,7 @@
 //             ))
 //           ) : error || !token ? null : (
 //             <View className="rounded-2xl bg-white p-4">
-//               <Text className="font-khmer text-xs text-slate-500">{copy.emptyNews}</Text>
+//               <Text className="font-khmer text-base text-slate-500">{copy.emptyNews}</Text>
 //             </View>
 //           )}
 //           {!isLoading && latestNews.length > 0 ? (
@@ -169,7 +169,7 @@
 //               accessibilityRole="button"
 //               onPress={() => router.push('/(tabs)/notifications')}
 //             >
-//               <Text className="font-khmer text-[11px] text-primary">{copy.seeAll}</Text>
+//               <Text className="font-khmer text-[16px] text-primary">{copy.seeAll}</Text>
 //             </Pressable>
 //           ) : null}
 //         </View>
@@ -180,7 +180,7 @@
 
 
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -201,6 +201,7 @@ import { useHomeScreenData } from '@/hooks/useHomeScreenData';
 import { getTranslations } from '@/i18n';
 import { getFallbackHomeNews } from '@/services/home';
 import { useAppStore } from '@/store/useAppStore';
+import { AppText } from '@/components/AppText';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -213,6 +214,7 @@ export default function HomeScreen() {
   const { data, error, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
   const isKhmer = locale === 'kh';
   const hadToken = useRef(Boolean(token));
+  const [errorDismissed, setErrorDismissed] = useState(false);
 
   // Debug: watch the Metro terminal while the app opens in Expo Go.
   // Remove once the problem is found.
@@ -234,6 +236,7 @@ export default function HomeScreen() {
   const services = getHomeServices(copy);
   const openService = (key: string) => {
     if (key === 'requests') router.push({ pathname: '/(tabs)/services', params: { hub: 'requests' } });
+    else if (key === 'book-room') router.push('/my-bookings' as never);
     else router.push('/(tabs)/services');
   };
 
@@ -277,7 +280,7 @@ export default function HomeScreen() {
       />
       <ScrollView
         style={{ flex: 1, backgroundColor: '#F8FAFC' }}
-        contentContainerStyle={{ paddingBottom: 24, flexGrow: 1 }}
+        contentContainerStyle={{ paddingBottom: 116, flexGrow: 1 }}
         removeClippedSubviews={false}
         refreshControl={
           <RefreshControl
@@ -290,7 +293,7 @@ export default function HomeScreen() {
       >
         {!token ? (
           <View className="mx-5 mb-3 flex-row items-center justify-between rounded-2xl bg-[#EAF3FC] p-3">
-            <Text className="mr-2 flex-1 font-khmer text-xs leading-5 text-slate-700">
+            <Text className="mr-2 flex-1 font-khmer text-base leading-5 text-slate-700">
               {copy.signInRequired}
             </Text>
             <Pressable
@@ -298,19 +301,22 @@ export default function HomeScreen() {
               className="rounded-xl bg-primary px-3 py-2"
               onPress={() => router.push('/(auth)/sign-in')}
             >
-              <Text className="font-khmer text-xs text-white">{copy.signIn}</Text>
+              <Text className="font-khmer text-base text-white">{copy.signIn}</Text>
             </Pressable>
           </View>
         ) : null}
 
-        {error ? (
-          <View className="mx-5 mb-3 rounded-2xl border border-red-100 bg-red-50 p-3">
-            <Text className="font-khmer text-xs text-red-700">{copy.homeErrorTitle}</Text>
-            <Text numberOfLines={2} className="mt-1 text-[11px] text-red-600">
-              {String(error)}
-            </Text>
+        {error && !errorDismissed ? (
+          <View style={{ marginHorizontal: 20, marginTop: 8, marginBottom: 12, borderRadius: 16, borderWidth: 1, borderColor: '#FEE2E2', backgroundColor: '#FEF2F2', padding: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <AppText role="cardTitle" style={{ color: '#B42318' }}>{copy.homeErrorTitle}</AppText>
+            <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" hitSlop={10} onPress={() => setErrorDismissed(true)}><AppText role="caption" style={{ color: '#B42318' }}>×</AppText></Pressable>
+            </View>
+            <AppText style={{ marginTop: 4, color: '#B42318' }}>
+              {copy.homeErrorHelp}
+            </AppText>
             <Pressable className="mt-2 self-start" onPress={() => void refresh()}>
-              <Text className="font-khmer text-xs text-primary">{copy.tryAgain}</Text>
+              <AppText role="button" style={{ color: '#0866FF' }}>{copy.tryAgain}</AppText>
             </Pressable>
           </View>
         ) : null}
@@ -331,9 +337,9 @@ export default function HomeScreen() {
 
         <View className="mx-5 mt-4 rounded-2xl bg-white px-3 pb-3 pt-3">
           <View className="mb-3 flex-row items-center justify-between">
-            <Text className="font-khmer text-sm text-slate-900">{copy.homeServicesTitle}</Text>
+            <AppText role="sectionTitle" style={{ color: '#111827' }}>{copy.homeServicesTitle}</AppText>
             <Pressable onPress={() => router.push('/(tabs)/services')}>
-              <Text className="font-khmer text-[11px] text-primary">{copy.seeAll}</Text>
+              <AppText role="button" style={{ color: '#0866FF' }}>{copy.seeAll}</AppText>
             </Pressable>
           </View>
           <View className="flex-row flex-wrap justify-between gap-y-3">
@@ -345,13 +351,13 @@ export default function HomeScreen() {
 
         <View className="mx-5 mt-4">
           <View className="mb-2 flex-row items-center justify-between">
-            <Text className="font-khmer text-sm text-slate-900">{copy.homeNewsTitle}</Text>
+            <AppText role="sectionTitle" style={{ color: '#111827' }}>{copy.homeNewsTitle}</AppText>
           </View>
 
           {isLoading ? (
             <View style={{ alignItems: 'center', paddingVertical: 24 }}>
               <ActivityIndicator color="#1769AA" />
-              <Text className="mt-2 font-khmer text-xs text-slate-500">{copy.loading}</Text>
+              <Text className="mt-2 font-khmer text-base text-slate-500">{copy.loading}</Text>
             </View>
           ) : latestNews.length > 0 ? (
             latestNews.map((item) => (
@@ -367,7 +373,7 @@ export default function HomeScreen() {
             ))
           ) : error || !token ? null : (
             <View className="rounded-2xl bg-white p-4">
-              <Text className="font-khmer text-xs text-slate-500">{copy.emptyNews}</Text>
+              <Text className="font-khmer text-base text-slate-500">{copy.emptyNews}</Text>
             </View>
           )}
           {!isLoading && latestNews.length > 0 ? (
@@ -376,7 +382,7 @@ export default function HomeScreen() {
               accessibilityRole="button"
               onPress={() => router.push('/(tabs)/notifications')}
             >
-              <Text className="font-khmer text-[11px] text-primary">{copy.seeAll}</Text>
+              <Text className="font-khmer text-[16px] text-primary">{copy.seeAll}</Text>
             </Pressable>
           ) : null}
         </View>

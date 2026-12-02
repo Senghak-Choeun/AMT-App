@@ -45,7 +45,7 @@ export default function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: 24 }}
       >
         <Text className="font-khmer text-xl text-slate-900">{copy.tabProfile}</Text>
-        <Text className="mt-1 font-khmer text-sm text-slate-500">{copy.profileDescription}</Text>
+        <Text className="mt-1 font-khmer text-base text-slate-500">{copy.profileDescription}</Text>
         {loading ? (
           <View className="mt-8 items-center"><ActivityIndicator color="#1769AA" /></View>
         ) : profile ? (
@@ -63,11 +63,11 @@ export default function ProfileScreen() {
             <ProfileField label={copy.email} value={profile.email} />
           </View>
         ) : token ? (
-          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
+          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-base text-slate-600">
             {copy.homeErrorTitle}
           </Text>
         ) : (
-          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-sm text-slate-600">
+          <Text className="mt-6 rounded-2xl bg-white p-4 font-khmer text-base text-slate-600">
             {copy.signInRequired}
           </Text>
         )}
@@ -79,8 +79,8 @@ export default function ProfileScreen() {
 function ProfileField({ label, value }: { label: string; value: string }) {
   return (
     <View className="mt-4 border-t border-slate-100 pt-3">
-      <Text className="font-khmer text-[11px] text-slate-500">{label}</Text>
-      <Text className="mt-1 font-jakarta text-sm text-slate-800">{value}</Text>
+      <Text className="font-khmer text-[16px] text-slate-500">{label}</Text>
+      <Text className="mt-1 font-jakarta text-base text-slate-800">{value}</Text>
     </View>
   );
 }

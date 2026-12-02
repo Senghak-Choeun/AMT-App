@@ -33,16 +33,25 @@ export function getFallbackHomeNews(copy: Record<TranslationKey, string>): HomeN
 }
 
 export async function getHomeScreenData(token: string) {
-  const [profile, events, notifications] = await Promise.all([
+  const [profile, events, notifications] = await Promise.allSettled([
     getMyProfile(token),
     getHomeEvents(token),
     getUnreadNotificationCount(token),
   ]);
 
+  const failedRequests = [
+    profile.status === 'rejected' ? 'profile' : null,
+    events.status === 'rejected' ? 'events' : null,
+    notifications.status === 'rejected' ? 'notifications' : null,
+  ].filter((request): request is string => request !== null);
+
+  if (__DEV__ && failedRequests.length) console.warn('Home data requests failed:', failedRequests);
+
   return {
-    profile,
-    events,
-    unreadCount: notifications.unreadCount,
+    profile: profile.status === 'fulfilled' ? profile.value : null,
+    events: events.status === 'fulfilled' ? events.value : [],
+    unreadCount: notifications.status === 'fulfilled' ? notifications.value.unreadCount : 0,
+    failedRequests,
   };
 }
 

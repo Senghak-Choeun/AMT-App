@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { AppText } from '@/components/AppText';
 
 import type { NewsCardProps } from '@/components/home/home.dto';
 
@@ -8,7 +9,6 @@ export function NewsCard({
   description,
   dateLabel,
   logoLabel,
-  organizationLabel,
   hasAttachments,
 }: NewsCardProps) {
   return (
@@ -20,23 +20,18 @@ export function NewsCard({
         resizeMode="contain"
       />
       <View className="min-w-0 flex-1">
-        <View className="mb-0.5 flex-row items-center justify-between gap-2">
-          <Text className="font-khmer text-[11px] font-semibold text-slate-900">
-            {organizationLabel}
-          </Text>
-          <View className="flex-row items-center gap-2">
-            <Text className="font-khmer text-[9px] text-slate-400">{dateLabel}</Text>
-            {hasAttachments ? (
-              <MaterialCommunityIcons name="paperclip" size={14} color="#94A3B8" />
-            ) : null}
-          </View>
-        </View>
-        <Text numberOfLines={2} className="font-khmer text-[12px] font-semibold leading-5 text-slate-900">
+        <View className="mb-1 flex-row items-start justify-between gap-2">
+        <AppText role="cardTitle" numberOfLines={2} style={{ flex: 1, color: '#111827' }}>
           {title}
-        </Text>
-        <Text numberOfLines={3} className="mt-0.5 font-khmer text-[10px] leading-4 text-slate-500">
+        </AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <AppText role="caption" numberOfLines={1} style={{ color: '#667085' }}>{dateLabel}</AppText>
+          {hasAttachments ? <MaterialCommunityIcons name="paperclip" size={14} color="#667085" /> : null}
+        </View>
+        </View>
+        <AppText numberOfLines={2} style={{ color: '#475467' }}>
           {description}
-        </Text>
+        </AppText>
       </View>
     </View>
   );

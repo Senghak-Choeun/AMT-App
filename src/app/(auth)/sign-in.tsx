@@ -241,14 +241,14 @@ export default function SignIn() {
               <MaterialCommunityIcons name="bell-ring-outline" size={25} color="#1769AA" />
             </View>
             <Text style={{ marginTop: 16, color: '#101828', fontSize: 19, fontFamily: 'JakartaSans-Bold' }}>{t.notificationPermissionTitle}</Text>
-            <Text style={{ marginTop: 9, color: '#667085', fontSize: 14, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{t.notificationPermissionMessage}</Text>
+            <Text style={{ marginTop: 9, color: '#667085', fontSize: 16, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{t.notificationPermissionMessage}</Text>
             <Pressable
               accessibilityRole="button"
               disabled={isSavingNotificationChoice}
               onPress={() => void chooseNotifications(true)}
               style={{ marginTop: 20, height: 48, borderRadius: 14, backgroundColor: '#1769AA', alignItems: 'center', justifyContent: 'center', opacity: isSavingNotificationChoice ? 0.6 : 1 }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{t.notificationAllow}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{t.notificationAllow}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -256,7 +256,7 @@ export default function SignIn() {
               onPress={() => void chooseNotifications(false)}
               style={{ marginTop: 8, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: '#475467', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{t.notificationNotNow}</Text>
+              <Text style={{ color: '#475467', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{t.notificationNotNow}</Text>
             </Pressable>
           </View>
         </View>

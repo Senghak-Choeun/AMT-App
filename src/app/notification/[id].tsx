@@ -84,20 +84,20 @@ export default function NotificationDetailScreen() {
                 <MaterialCommunityIcons name="seal" size={24} color="#1769AA" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: '#17212B', fontSize: 13, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.amtShortName}</Text>
-                <Text style={{ marginTop: 3, color: '#667085', fontSize: 11, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{dateText}</Text>
+                <Text style={{ color: '#17212B', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.amtShortName}</Text>
+                <Text style={{ marginTop: 3, color: '#667085', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{dateText}</Text>
               </View>
             </View>
             {item.message.split(/\n+/).filter(Boolean).map((paragraph, index) => (
-              <Text key={`${index}-${paragraph.slice(0, 12)}`} style={{ marginTop: 10, color: '#475467', fontSize: 13, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{paragraph}</Text>
+              <Text key={`${index}-${paragraph.slice(0, 12)}`} style={{ marginTop: 10, color: '#475467', fontSize: 16, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{paragraph}</Text>
             ))}
             {attachments.length ? (
               <View style={{ marginTop: 20 }}>
-                <Text style={{ marginBottom: 9, color: '#344054', fontSize: 13, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.notificationAttachment}</Text>
+                <Text style={{ marginBottom: 9, color: '#344054', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.notificationAttachment}</Text>
                 {attachments.map((attachment) => (
                   <Pressable key={attachment.url} onPress={() => void Linking.openURL(attachment.url)} style={{ minHeight: 54, borderWidth: 1, borderColor: '#EAECF0', borderRadius: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <MaterialCommunityIcons name="file-document-outline" size={21} color="#1686D9" />
-                    <Text numberOfLines={2} style={{ flex: 1, color: '#475467', fontSize: 11, fontFamily: 'Inter' }}>{attachment.name}</Text>
+                    <Text numberOfLines={2} style={{ flex: 1, color: '#475467', fontSize: 16, fontFamily: 'Inter' }}>{attachment.name}</Text>
                     <MaterialCommunityIcons name="download-outline" size={21} color="#344054" />
                   </Pressable>
                 ))}
@@ -106,7 +106,7 @@ export default function NotificationDetailScreen() {
           </ScrollView>
           <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, backgroundColor: '#FFFFFF' }}>
             <Pressable onPress={() => router.back()} style={{ height: 44, borderRadius: 12, backgroundColor: '#2D7FE8', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#FFFFFF', fontSize: 13, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.close}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{copy.close}</Text>
             </Pressable>
           </View>
         </>

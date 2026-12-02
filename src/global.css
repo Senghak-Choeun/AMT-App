@@ -5,6 +5,12 @@
 @import "nativewind/theme";
 
 @theme {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1.5;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.5;
+    --text-base: 0.875rem;
+    --text-base--line-height: 1.5;
     --color-background: #fff9e3;
     --color-foreground: #081126;
     --color-card: #fff8e7;
@@ -37,12 +43,12 @@
     --spacing-24: 96px;
     --spacing-30: 120px;
 
-    --font-sans: JakartaSans;
-    --font-sans-light: JakartaSans;
-    --font-sans-medium: JakartaSans-Medium;
-    --font-sans-semibold: JakartaSans-SemiBold;
-    --font-sans-bold: JakartaSans-Bold;
-    --font-sans-extrabold: JakartaSans-ExtraBold;
+    --font-sans: Inter;
+    --font-sans-light: Inter;
+    --font-sans-medium: Inter-Medium;
+    --font-sans-semibold: Inter-SemiBold;
+    --font-sans-bold: Inter-Bold;
+    --font-sans-extrabold: Inter-ExtraBold;
     --font-inter: Inter;
     --font-inter-bold: Inter-Bold;
     --font-inter-extrabold: Inter-ExtraBold;

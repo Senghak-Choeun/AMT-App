@@ -21,11 +21,22 @@ import {
 } from '@expo-google-fonts/inter';
 import { hideAsync, preventAutoHideAsync } from 'expo-splash-screen';
 import { useEffect } from 'react';
+import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import { AppStack } from '@/components/navigation/AppStack';
 
 import '@/global.css';
 
 preventAutoHideAsync().catch(() => undefined);
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -50,6 +61,18 @@ export default function RootLayout() {
       hideAsync().catch(() => undefined);
     }
   }, [fontError, fontsLoaded]);
+
+  useEffect(() => {
+    const openNotification = (notification: Notifications.Notification) => {
+      const url = notification.request.content.data?.url;
+      if (typeof url === 'string') router.push(url as never);
+      Notifications.clearLastNotificationResponse();
+    };
+    const initial = Notifications.getLastNotificationResponse()?.notification;
+    if (initial) openNotification(initial);
+    const subscription = Notifications.addNotificationResponseReceivedListener(response => openNotification(response.notification));
+    return () => subscription.remove();
+  }, []);
 
   if (!fontsLoaded && !fontError) {
     return null;

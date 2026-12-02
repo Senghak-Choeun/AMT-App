@@ -63,6 +63,18 @@ uv run python -m uvicorn app.main:app --reload --port 8003
 
 Swagger UI: http://localhost:8003/docs
 
+### Seed meeting rooms
+
+To create the ten active meeting rooms used by the mobile booking flow, configure
+`backend/.env` and run this idempotent seed script from the library service directory:
+
+```bash
+uv run python scripts/seed_meeting_rooms.py
+```
+
+Existing room names are left unchanged. Rooms 1–6 have capacity 6; rooms 7–10 have
+capacity 12.
+
 ## Tests
 
 ```bash

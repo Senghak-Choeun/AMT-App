@@ -12,6 +12,7 @@ import { getTranslations } from '@/i18n';
 import { ApiRequestError } from '@/services/apiClient';
 import { createLeaveRequest, updateLeaveRequest } from '@/services/leaveService';
 import { useAppStore } from '@/store/useAppStore';
+import { DatePickerField } from '@/components/DatePickerField';
 
 const leaveKeys = { sick: 'leaveTypeSick', personal: 'leaveTypePersonal', family_emergency: 'leaveTypeFamilyEmergency', other: 'leaveTypeOther' } as const;
 
@@ -155,32 +156,32 @@ export default function LeaveRequestForm() {
           <RequestCard>
             <SelectField label={t.leaveType} placeholder={t.selectLeaveType} value={leaveType} options={leaveOptions} onSelect={(value) => update('leave_type', value as LeaveType)} error={errors.leave_type} />
             <View style={{ flexDirection: 'row', columnGap: 9 }}>
-              <Field label={t.startDate} value={startDate} onChangeText={(value) => update('start_date', value)} placeholder="YYYY-MM-DD" error={errors.start_date} />
-              <Field label={t.endDate} value={endDate} onChangeText={(value) => update('end_date', value)} placeholder="YYYY-MM-DD" error={errors.end_date} />
+              <DatePickerField label={t.startDate} value={startDate} onChange={(value) => update('start_date', value)} placeholder={t.datePlaceholder} error={errors.start_date} />
+              <DatePickerField label={t.endDate} value={endDate} onChange={(value) => update('end_date', value)} placeholder={t.datePlaceholder} error={errors.end_date} />
             </View>
-            {days !== null && days > 0 ? <Text style={{ alignSelf: 'flex-start', marginTop: -5, marginBottom: 10, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, color: requestColors.blue, backgroundColor: '#EAF0FF', fontFamily: 'JakartaSans-Bold', fontSize: 9 }}>{t.totalDays}: {days}</Text> : null}
+            {days !== null && days > 0 ? <Text style={{ alignSelf: 'flex-start', marginTop: -5, marginBottom: 10, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, color: requestColors.blue, backgroundColor: '#EAF0FF', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.totalDays}: {days}</Text> : null}
             <Field label={t.reason} value={reason} onChangeText={(value) => update('reason', value)} multiline maxLength={REQUEST_VALIDATION.reasonMax} error={errors.reason} />
-            <Text style={{ alignSelf: 'flex-end', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 9, marginTop: -7, marginBottom: 12 }}>{reason.length}/{REQUEST_VALIDATION.reasonMax}</Text>
+            <Text style={{ alignSelf: 'flex-end', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 16, marginTop: -7, marginBottom: 12 }}>{reason.length}/{REQUEST_VALIDATION.reasonMax}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-              <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-SemiBold', fontSize: 11 }}>{t.attachments}</Text>
-              <Text style={{ color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 9 }}> {t.optional}</Text>
+              <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-SemiBold', fontSize: 16 }}>{t.attachments}</Text>
+              <Text style={{ color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 16 }}> {t.optional}</Text>
             </View>
             {attachments.map((url) => {
               const name = decodeURIComponent(url.split('/').at(-1) ?? url);
               return (
                 <View key={url} style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, borderRadius: 9, backgroundColor: '#F0F3FA', marginBottom: 7 }}>
                   <MaterialCommunityIcons name="paperclip" size={16} color={requestColors.blue} />
-                  <Text numberOfLines={1} style={{ flex: 1, marginLeft: 7, color: '#37465B', fontFamily: 'JakartaSans', fontSize: 10 }}>{name}</Text>
+                  <Text numberOfLines={1} style={{ flex: 1, marginLeft: 7, color: '#37465B', fontFamily: 'JakartaSans', fontSize: 16 }}>{name}</Text>
                   <Pressable accessibilityRole="button" accessibilityLabel={`${t.remove} ${name}`} onPress={() => setAttachments((current) => current.filter((item) => item !== url))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="close" size={17} color="#64748B" /></Pressable>
                 </View>
               );
             })}
             <Pressable accessibilityRole="button" accessibilityLabel={t.addPhotoOrFile} disabled={uploading} onPress={chooseAttachment} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: '#C9D5EA', borderRadius: 10 }}>
               <MaterialCommunityIcons name={uploading ? 'loading' : 'plus'} size={16} color={requestColors.blue} />
-              <Text style={{ marginLeft: 5, color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{uploading ? t.uploading : t.addPhotoOrFile}</Text>
+              <Text style={{ marginLeft: 5, color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{uploading ? t.uploading : t.addPhotoOrFile}</Text>
             </Pressable>
           </RequestCard>
-          <Text style={{ color: '#8894A5', fontFamily: 'JakartaSans', fontSize: 9, lineHeight: 14, marginHorizontal: 2 }}>{t.mockUploadNotice}</Text>
+          <Text style={{ color: '#8894A5', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 14, marginHorizontal: 2 }}>{t.mockUploadNotice}</Text>
           <View style={{ height: 10 }} />
           <PrimaryButton label={existing ? t.saveChanges : t.submitRequest} onPress={() => void submit()} loading={submitting} />
         </RequestScroll>

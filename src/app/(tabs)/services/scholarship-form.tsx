@@ -12,6 +12,7 @@ import { getTranslations } from '@/i18n';
 import { ApiRequestError } from '@/services/apiClient';
 import { createScholarshipRegistration, uploadScholarshipAttachment } from '@/services/scholarshipService';
 import { useAppStore } from '@/store/useAppStore';
+import { DatePickerField } from '@/components/DatePickerField';
 
 type Attachment = { url: string; name: string };
 type RecordDraft = Omit<ScholarshipAcademicRecord, 'score'> & { score: string };
@@ -314,13 +315,13 @@ export default function ScholarshipRegistrationForm() {
           <RequestScroll>
             <View style={{ marginBottom: 14 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
-                <Text style={{ color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{t.stepOf.replace('{step}', String(step)).replace('{total}', '5')}</Text>
-                <Text style={{ color: '#65748A', fontFamily: 'JakartaSans', fontSize: 9 }}>{stepLabels[step - 1]}</Text>
+                <Text style={{ color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.stepOf.replace('{step}', String(step)).replace('{total}', '5')}</Text>
+                <Text style={{ color: '#65748A', fontFamily: 'JakartaSans', fontSize: 16 }}>{stepLabels[step - 1]}</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 {[1, 2, 3, 4, 5].map((index) => <View key={index} style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
                   <View style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: index <= step ? requestColors.blue : '#D1D5DB', backgroundColor: index < step ? requestColors.blue : '#FFFFFF' }}>
-                    {index < step ? <MaterialCommunityIcons name="check" size={13} color="#FFFFFF" /> : <Text style={{ color: index === step ? requestColors.blue : '#9099A7', fontFamily: 'JakartaSans-Bold', fontSize: 9 }}>{index}</Text>}
+                    {index < step ? <MaterialCommunityIcons name="check" size={13} color="#FFFFFF" /> : <Text style={{ color: index === step ? requestColors.blue : '#9099A7', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{index}</Text>}
                   </View>
                   {index < 5 ? <View style={{ flex: 1, height: 1, backgroundColor: index < step ? requestColors.blue : '#D1D5DB' }} /> : null}
                 </View>)}
@@ -337,9 +338,9 @@ export default function ScholarshipRegistrationForm() {
                 <Field label={`${t.nationalId} *`} value={draft.national_id} onChangeText={(value) => setField('national_id', value)} error={errors.national_id} />
                 <View style={{ width: 94 }}><AttachmentButton label={draft.photo_url ? t.photoAdded : t.addStudentPhoto} icon="camera-plus-outline" onPress={() => chooseAttachment(true)} loading={uploading} /></View>
               </View>
-              {draft.photo_url ? <Text style={{ color: '#167A4A', fontFamily: 'JakartaSans', fontSize: 9, marginTop: -6, marginBottom: 8 }}>{t.photoAdded}</Text> : null}
+              {draft.photo_url ? <Text style={{ color: '#167A4A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: -6, marginBottom: 8 }}>{t.photoAdded}</Text> : null}
               <View style={{ flexDirection: 'row', columnGap: 9 }}>
-                <Field label={`${t.dateOfBirth} *`} value={draft.date_of_birth} onChangeText={(value) => setField('date_of_birth', value)} placeholder={t.datePlaceholder} error={errors.date_of_birth} />
+                <DatePickerField label={`${t.dateOfBirth} *`} value={draft.date_of_birth} onChange={(value) => setField('date_of_birth', value)} placeholder={t.datePlaceholder} error={errors.date_of_birth} />
                 <SelectField label={`${t.gender} *`} placeholder={t.selectGender} value={draft.gender} options={genderOptions} onSelect={(value) => setField('gender', value as Gender)} error={errors.gender} />
               </View>
               <SelectField label={`${t.maritalStatus} *`} placeholder={t.selectOption} value={draft.marital_status} options={maritalOptions} onSelect={(value) => setField('marital_status', value)} error={errors.marital_status} />
@@ -385,7 +386,7 @@ export default function ScholarshipRegistrationForm() {
               <SectionTitle title={t.familyMembers} />
               {draft.family_members.map((member, index) => <View key={`family-${index}`} style={{ padding: 9, marginBottom: 8, borderWidth: 1, borderColor: '#E8EDF5', borderRadius: 10 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{t.familyMember} {index + 1}</Text>
+                  <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.familyMember} {index + 1}</Text>
                   {draft.family_members.length > 1 ? <Pressable accessibilityRole="button" onPress={() => setField('family_members', draft.family_members.filter((_, row) => row !== index))}><MaterialCommunityIcons name="close-circle-outline" size={18} color="#9E302A" /></Pressable> : null}
                 </View>
                 <Field label={t.fullName} value={member.name} onChangeText={(value) => setField('family_members', draft.family_members.map((row, i) => i === index ? { ...row, name: value } : row))} />
@@ -421,7 +422,7 @@ export default function ScholarshipRegistrationForm() {
               <SectionTitle title={t.academicRecords} />
               {draft.academic_records.map((record, index) => <View key={`record-${index}`} style={{ padding: 9, marginBottom: 8, borderWidth: 1, borderColor: '#E8EDF5', borderRadius: 10 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{t.academicRecord} {index + 1}</Text>
+                  <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.academicRecord} {index + 1}</Text>
                   {draft.academic_records.length > 1 ? <Pressable accessibilityRole="button" onPress={() => setField('academic_records', draft.academic_records.filter((_, row) => row !== index))}><MaterialCommunityIcons name="close-circle-outline" size={18} color="#9E302A" /></Pressable> : null}
                 </View>
                 <View style={{ flexDirection: 'row', columnGap: 9 }}>
@@ -447,9 +448,9 @@ export default function ScholarshipRegistrationForm() {
                 <Field label={`${t.monthlyIncome} (${INCOME_CURRENCY_SYMBOL})${draft.scholarship_type === 'need_based' ? ' *' : ''}`} value={draft.monthly_family_income} onChangeText={(value) => setField('monthly_family_income', value)} keyboardType="decimal-pad" error={errors.monthly_family_income} />
                 <Field label={`${t.dependents} *`} value={draft.number_of_dependents} onChangeText={(value) => setField('number_of_dependents', value)} keyboardType="number-pad" error={errors.number_of_dependents} />
               </View>
-              {draft.achievements.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 7, gap: 6 }}>{draft.achievements.map((achievement) => <Pressable key={achievement} accessibilityRole="button" accessibilityLabel={`${t.remove} ${achievement}`} onPress={() => setField('achievements', draft.achievements.filter((item) => item !== achievement))} style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center', borderRadius: 16, paddingHorizontal: 9, backgroundColor: '#EAF0FF' }}><Text style={{ color: requestColors.blue, fontFamily: 'JakartaSans-SemiBold', fontSize: 9 }}>{achievement}</Text><MaterialCommunityIcons name="close" size={13} color={requestColors.blue} style={{ marginLeft: 5 }} /></Pressable>)}</View> : null}
+              {draft.achievements.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 7, gap: 6 }}>{draft.achievements.map((achievement) => <Pressable key={achievement} accessibilityRole="button" accessibilityLabel={`${t.remove} ${achievement}`} onPress={() => setField('achievements', draft.achievements.filter((item) => item !== achievement))} style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center', borderRadius: 16, paddingHorizontal: 9, backgroundColor: '#EAF0FF' }}><Text style={{ color: requestColors.blue, fontFamily: 'JakartaSans-SemiBold', fontSize: 16 }}>{achievement}</Text><MaterialCommunityIcons name="close" size={13} color={requestColors.blue} style={{ marginLeft: 5 }} /></Pressable>)}</View> : null}
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', columnGap: 7 }}>
-                <TextInput accessibilityLabel={t.addAchievement} value={achievementInput} onChangeText={setAchievementInput} onSubmitEditing={addAchievement} returnKeyType="done" placeholder={t.addAchievement} placeholderTextColor="#9AA4B2" style={{ flex: 1, minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: '#E0E6EF', backgroundColor: '#FFFFFF', paddingHorizontal: 10, color: '#29364A', fontFamily: 'JakartaSans', fontSize: 10 }} />
+                <TextInput accessibilityLabel={t.addAchievement} value={achievementInput} onChangeText={setAchievementInput} onSubmitEditing={addAchievement} returnKeyType="done" placeholder={t.addAchievement} placeholderTextColor="#9AA4B2" style={{ flex: 1, minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: '#E0E6EF', backgroundColor: '#FFFFFF', paddingHorizontal: 10, color: '#29364A', fontFamily: 'JakartaSans', fontSize: 16 }} />
                 <SecondaryButton label={t.add} onPress={addAchievement} />
               </View>
               <YesNoField label={`${t.previouslyReceivedScholarship} *`} value={draft.previously_received_scholarship} onChange={(value) => setField('previously_received_scholarship', value)} yesLabel={t.yes} noLabel={t.no} error={errors.previously_received_scholarship} />
@@ -460,16 +461,16 @@ export default function ScholarshipRegistrationForm() {
             {step === 5 ? <RequestCard>
               <SectionTitle title={t.statementAndDocuments} />
               <Field label={`${t.personalStatement} *`} value={draft.statement} onChangeText={(value) => setField('statement', value)} multiline maxLength={REQUEST_VALIDATION.statementMax} error={errors.statement} />
-              <Text style={{ alignSelf: 'flex-end', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 9, marginTop: -6, marginBottom: 9 }}>{draft.statement.length} {t.characters} ({t.minimum} {REQUEST_VALIDATION.statementMin})</Text>
+              <Text style={{ alignSelf: 'flex-end', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 16, marginTop: -6, marginBottom: 9 }}>{draft.statement.length} {t.characters} ({t.minimum} {REQUEST_VALIDATION.statementMin})</Text>
               <Field label={t.careerGoal} value={draft.career_goal} onChangeText={(value) => setField('career_goal', value)} multiline maxLength={1500} />
-              <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-SemiBold', fontSize: 11, marginBottom: 5 }}>{t.supportingDocuments} *</Text>
-              <Text style={{ color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 9, marginBottom: 8 }}>{t.pdfOrImageNote}</Text>
+              <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-SemiBold', fontSize: 16, marginBottom: 5 }}>{t.supportingDocuments} *</Text>
+              <Text style={{ color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 16, marginBottom: 8 }}>{t.pdfOrImageNote}</Text>
               {draft.attachments.map((attachment) => <View key={attachment.url} style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, borderRadius: 9, backgroundColor: '#F0F3FA', marginBottom: 7 }}>
                 <MaterialCommunityIcons name="file-outline" size={16} color={requestColors.blue} />
-                <Text numberOfLines={1} style={{ flex: 1, marginLeft: 7, color: '#37465B', fontFamily: 'JakartaSans', fontSize: 10 }}>{attachment.name}</Text>
+                <Text numberOfLines={1} style={{ flex: 1, marginLeft: 7, color: '#37465B', fontFamily: 'JakartaSans', fontSize: 16 }}>{attachment.name}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={`${t.remove} ${attachment.name}`} onPress={() => setDraft((current) => ({ ...current, attachments: current.attachments.filter((item) => item.url !== attachment.url), photo_url: current.photo_url === attachment.url ? null : current.photo_url }))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="close" size={16} color="#64748B" /></Pressable>
               </View>)}
-              {errors.attachments ? <Text accessibilityRole="alert" style={{ marginBottom: 7, color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 9 }}>{errors.attachments}</Text> : null}
+              {errors.attachments ? <Text accessibilityRole="alert" style={{ marginBottom: 7, color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 16 }}>{errors.attachments}</Text> : null}
               <AttachmentButton label={uploading ? t.uploading : t.addPhotoOrFile} icon={uploading ? 'loading' : 'file-upload-outline'} onPress={() => chooseAttachment(false)} loading={uploading} />
             </RequestCard> : null}
           </RequestScroll>
@@ -484,35 +485,35 @@ export default function ScholarshipRegistrationForm() {
 }
 
 function SectionTitle({ title }: { title: string }) {
-  return <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 11, marginTop: 4, marginBottom: 9 }}>{title}</Text>;
+  return <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16, marginTop: 4, marginBottom: 9 }}>{title}</Text>;
 }
 
 function ConsentRow({ checked, label, onChange, error }: { checked: boolean; label: string; onChange: (value: boolean) => void; error?: string }) {
   return <View style={{ marginBottom: 12 }}>
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked }} onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'flex-start', minHeight: 44 }}>
       <MaterialCommunityIcons name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} color={checked ? '#3482E8' : '#7D8795'} />
-      <Text style={{ flex: 1, marginLeft: 7, color: requestColors.ink, fontFamily: 'JakartaSans', fontSize: 10, lineHeight: 16 }}>{label}</Text>
+      <Text style={{ flex: 1, marginLeft: 7, color: requestColors.ink, fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 16 }}>{label}</Text>
     </Pressable>
-    {error ? <Text accessibilityRole="alert" style={{ color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 9 }}>{error}</Text> : null}
+    {error ? <Text accessibilityRole="alert" style={{ color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 16 }}>{error}</Text> : null}
   </View>;
 }
 
 function YesNoField({ label, value, onChange, yesLabel, noLabel, error }: { label: string; value: boolean | null; onChange: (value: boolean) => void; yesLabel: string; noLabel: string; error?: string }) {
   return <View style={{ marginBottom: 11 }}>
-    <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-SemiBold', fontSize: 10, marginBottom: 6 }}>{label}</Text>
+    <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-SemiBold', fontSize: 16, marginBottom: 6 }}>{label}</Text>
     <View style={{ flexDirection: 'row', columnGap: 20 }}>
       {([{ value: true, label: yesLabel }, { value: false, label: noLabel }] as const).map((option) => <Pressable key={String(option.value)} accessibilityRole="radio" accessibilityState={{ checked: value === option.value }} onPress={() => onChange(option.value)} style={{ minHeight: 38, flexDirection: 'row', alignItems: 'center' }}>
         <MaterialCommunityIcons name={value === option.value ? 'radiobox-marked' : 'radiobox-blank'} size={19} color={value === option.value ? '#3482E8' : '#737D8B'} />
-        <Text style={{ marginLeft: 6, color: requestColors.ink, fontFamily: 'JakartaSans', fontSize: 10 }}>{option.label}</Text>
+        <Text style={{ marginLeft: 6, color: requestColors.ink, fontFamily: 'JakartaSans', fontSize: 16 }}>{option.label}</Text>
       </Pressable>)}
     </View>
-    {error ? <Text accessibilityRole="alert" style={{ color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 9 }}>{error}</Text> : null}
+    {error ? <Text accessibilityRole="alert" style={{ color: '#D93B32', fontFamily: 'JakartaSans', fontSize: 16 }}>{error}</Text> : null}
   </View>;
 }
 
 function AttachmentButton({ label, icon, onPress, loading }: { label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; onPress: () => void; loading: boolean }) {
   return <Pressable accessibilityRole="button" disabled={loading} onPress={onPress} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: '#C9D5EA', borderRadius: 10, paddingHorizontal: 8 }}>
     <MaterialCommunityIcons name={icon} size={16} color={requestColors.blue} />
-    <Text style={{ marginLeft: 5, color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 10 }}>{label}</Text>
+    <Text style={{ marginLeft: 5, color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{label}</Text>
   </Pressable>;
 }
