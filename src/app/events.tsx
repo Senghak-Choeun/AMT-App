@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventPhoto } from '@/components/events/EventPhoto';
 import { getEvents } from '@/services/api';
+import { ApiRequestError } from '@/services/apiClient';
 import type { HomeEvent } from '@/services/service.dto';
 import { getTranslations, type TranslationKey } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
@@ -126,6 +127,7 @@ function EventCard({
 export default function EventsScreen() {
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
+  const setToken = useAppStore((state) => state.setToken);
   const copy = getTranslations(locale);
   const [events, setEvents] = useState<HomeEvent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -147,15 +149,22 @@ export default function EventsScreen() {
       if (!Array.isArray(result)) throw new Error('The event service returned an invalid response.');
       if (requestId === requestSequence.current) setEvents(result);
     } catch (error) {
+      if (requestId !== requestSequence.current) return;
+      if (error instanceof ApiRequestError && error.status === 401) {
+        setEvents([]);
+        setToken(null);
+        router.replace('/(auth)/sign-in');
+        return;
+      }
       console.error('Failed to load upcoming events', error);
-      if (requestId === requestSequence.current) setHasError(true);
+      setHasError(true);
     } finally {
       if (requestId === requestSequence.current) {
         setIsLoading(false);
         setIsRefreshing(false);
       }
     }
-  }, [token]);
+  }, [setToken, token]);
 
   useEffect(() => {
     if (!token) return undefined;
