@@ -31,8 +31,9 @@ export default function ServicesScreen() {
     : '23%';
 
   function openService(key: string) {
-    if (key === 'requests') setShowHubFromServices(true);
-    if (key === 'book-room') router.push('/my-bookings' as never);
+    if (key === 'events') router.push('/events');
+    else if (key === 'requests') setShowHubFromServices(true);
+    else if (key === 'book-room') router.push('/my-bookings' as never);
   }
 
   const openedFromHome = params.hub === 'requests';
@@ -82,8 +83,9 @@ export default function ServicesScreen() {
               key={service.key}
               accessibilityRole="button"
               accessibilityLabel={copy[service.labelKey]}
+              accessibilityState={{ disabled: !service.enabled }}
               onPress={() => openService(service.key)}
-              disabled={service.key !== 'requests' && service.key !== 'book-room'}
+              disabled={!service.enabled}
               style={{
                 width: cardWidth,
                 minHeight: 116,
@@ -95,6 +97,7 @@ export default function ServicesScreen() {
                 backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                 paddingHorizontal: 6,
                 paddingVertical: 7,
+                opacity: service.enabled ? 1 : 0.42,
                 shadowColor: '#17212B',
                 shadowOpacity: 0.04,
                 shadowRadius: 4,

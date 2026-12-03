@@ -137,8 +137,8 @@ export default function SettingsDetailScreen() {
 
   function validatePhone(value: string) {
     if (!value) return '';
-    if (!/^0[0-9]*$/.test(value)) return t.settingsPhoneStartZero;
-    if (value.length !== 10 && value.length !== 11) return t.settingsPhoneExactLength;
+    if (!/^[0-9]+$/.test(value)) return t.settingsPhoneDigitsOnly;
+    if (value.length < 9 || value.length > 10) return t.settingsPhoneExactLength;
     return '';
   }
 
@@ -150,10 +150,10 @@ export default function SettingsDetailScreen() {
 
   function validateDob(value: string) {
     if (!value) return '';
-    if (!/^(0[1-9]|[12][0-9]|3[01])-(0[1-9]|1[0-2])-[0-9]{4}$/.test(value)) {
+    if (!/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(value)) {
       return t.settingsDobFormat;
     }
-    const [day, month, year] = value.split('-').map(Number);
+    const [year, month, day] = value.split('-').map(Number);
     const date = new Date(year, month - 1, day);
     if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
       return t.settingsDobFormat;
@@ -185,14 +185,8 @@ export default function SettingsDetailScreen() {
   }
 
   function updateDob(value: string) {
-    const digits = value.replace(/[^0-9]/g, '').slice(0, 8);
-    const formatted = digits.length > 4
-      ? `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
-      : digits.length > 2
-        ? `${digits.slice(0, 2)}-${digits.slice(2)}`
-        : digits;
-    setDateOfBirth(formatted);
-    setDobError(validateDob(formatted));
+    setDateOfBirth(value);
+    setDobError(validateDob(value));
   }
 
   async function confirmPermission(source: 'camera' | 'library'): Promise<boolean> {
@@ -399,7 +393,7 @@ export default function SettingsDetailScreen() {
       const updated = await submitMyIdentity(token, {
         full_name: effectiveName,
         phone: effectivePhone,
-        date_of_birth: identityDateOfBirth,
+        date_of_birth: formatDobForBackend(identityDateOfBirth),
         date_of_birth_address: identityDateOfBirthAddress.trim(),
         current_address: identityCurrentAddress.trim(),
         member_document_id: documents[0].id,
@@ -437,7 +431,7 @@ export default function SettingsDetailScreen() {
         full_name: nextFullName || null,
         phone: nextPhone || null,
         address: address.trim() || null,
-        date_of_birth: dateOfBirth.trim() || null,
+        date_of_birth: dateOfBirth ? formatDobForBackend(dateOfBirth) : null,
         profile_image: profileImage,
       });
       setProfile(updatedProfile);
@@ -580,16 +574,14 @@ export default function SettingsDetailScreen() {
             {profile.identity_status !== 'verified' && profile.identity_status !== 'pending' ? (
               <>
                 <ProfileInput label={t.settingsName} value={identityName || registrationName || profile.full_name || ''} onChangeText={setIdentityName} placeholder={t.settingsNamePlaceholder} />
-                <ProfileInput label={t.phone} value={identityPhone || registrationPhone || profile.phone || ''} onChangeText={(value) => setIdentityPhone(value.replace(/[^0-9]/g, '').slice(0, 11))} keyboardType="phone-pad" placeholder={t.settingsPhonePlaceholder} />
-                <ProfileInput label={t.settingsDateOfBirth} value={identityDateOfBirth} onChangeText={(value) => {
-                  const digits = value.replace(/[^0-9]/g, '').slice(0, 8);
-                  const formatted = digits.length > 4
-                    ? `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
-                    : digits.length > 2
-                      ? `${digits.slice(0, 2)}-${digits.slice(2)}`
-                      : digits;
-                  setIdentityDateOfBirth(formatted);
-                }} keyboardType="number-pad" placeholder={t.settingsDobPlaceholder} />
+                <ProfileInput label={t.phone} value={identityPhone || registrationPhone || profile.phone || ''} onChangeText={(value) => setIdentityPhone(value.replace(/[^0-9]/g, '').slice(0, 10))} keyboardType="phone-pad" placeholder={t.settingsPhonePlaceholder} />
+                <DatePickerField
+                  label={t.settingsDateOfBirth}
+                  value={identityDateOfBirth}
+                  onChange={setIdentityDateOfBirth}
+                  placeholder={t.settingsDobPlaceholder}
+                  error={identityDateOfBirth ? validateDob(identityDateOfBirth) : ''}
+                />
                 <ProfileInput label={t.settingsBirthAddress} value={identityDateOfBirthAddress} onChangeText={setIdentityDateOfBirthAddress} placeholder={t.settingsBirthAddressPlaceholder} />
                 <ProfileInput label={t.settingsCurrentAddress} value={identityCurrentAddress} onChangeText={setIdentityCurrentAddress} placeholder={t.settingsCurrentAddressPlaceholder} />
                 <View className="gap-2">
@@ -830,6 +822,16 @@ function PasswordInput({
 function normalizeDobForInput(value: string | null) {
   if (!value) return '';
   const isoMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})/.exec(value);
+  if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+  const dayFirstMatch = /^([0-9]{2})-([0-9]{2})-([0-9]{4})$/.exec(value);
+  return dayFirstMatch
+    ? `${dayFirstMatch[3]}-${dayFirstMatch[2]}-${dayFirstMatch[1]}`
+    : value;
+}
+
+function formatDobForBackend(value: string) {
+  const isoMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
   return isoMatch ? `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}` : value;
 }
 

@@ -1,4 +1,4 @@
-import { authRequest, publicRequest } from '@/services/apiClient';
+import { API_BASE_URL, authRequest, getGatewayAssetUrl, publicRequest } from '@/services/apiClient';
 import {
   HealthResponse,
   UnreadNotificationCount,
@@ -25,6 +25,8 @@ export type {
   MemberDocument,
 } from '@/services/service.dto';
 export { getGatewayAssetUrl } from '@/services/apiClient';
+
+export const DEMO_EVENT_IMAGE_URL = `${API_BASE_URL}/uploads/events/IMG_3255.jpg`;
 
 export function getBackendHealth(): Promise<HealthResponse> {
   return publicRequest<HealthResponse>('/health');
@@ -111,9 +113,23 @@ export function downloadMyDocument(token: string, documentId: string): Promise<A
   );
 }
 
-export function getHomeEvents(token: string, limit = 20): Promise<HomeEvent[]> {
+export function getEvents(
+  token: string,
+  options: { skip?: number; limit?: number; upcoming?: boolean; category?: string } = {},
+): Promise<HomeEvent[]> {
   return authRequest<HomeEvent[]>('/event/events', token, {
-    params: { limit },
+    params: options,
+  });
+}
+
+export function getHomeEvents(token: string, limit = 20): Promise<HomeEvent[]> {
+  return getEvents(token, { limit });
+}
+
+export function getEventImage(token: string, imageUrl: string): Promise<ArrayBuffer> {
+  return authRequest<ArrayBuffer>(getGatewayAssetUrl(imageUrl), token, {
+    responseType: 'arraybuffer',
+    headers: { Accept: 'image/*' },
   });
 }
 

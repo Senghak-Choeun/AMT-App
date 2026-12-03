@@ -1,11 +1,12 @@
 """Checks that are decided before any database call: auth, roles, validation, uploads."""
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
+from pydantic import ValidationError
 from beanie.odm.utils.encoder import Encoder
 
 from app.main import app
-from app.schemas.member import MemberBase, MemberResponse
+from app.schemas.member import IdentitySubmission, MemberBase, MemberResponse, MemberUpdate
 from app.utils.storage import _sniff_type
 
 API = "/api/v1/members"
@@ -61,6 +62,21 @@ async def test_invalid_profile_fields_rejected(client, member_headers, body):
     assert (await client.patch(f"{API}/me", json=body, headers=member_headers)).status_code == 422
 
 
+def test_profile_and_identity_dob_use_backend_dd_mm_yyyy_format():
+    assert MemberUpdate.model_validate({"date_of_birth": "17-05-1999"}).date_of_birth == "17-05-1999"
+    with pytest.raises(ValidationError):
+        MemberUpdate.model_validate({"date_of_birth": "1999-05-17"})
+
+    identity = {
+        "full_name": "Test User",
+        "phone": "123456789",
+        "date_of_birth": "17-05-1999",
+        "date_of_birth_address": "Phnom Penh",
+        "current_address": "Phnom Penh",
+    }
+    assert IdentitySubmission.model_validate(identity).date_of_birth == "17-05-1999"
+
+
 def test_legacy_phone_is_readable_but_updates_stay_validated():
     now = datetime.now(timezone.utc)
     profile = MemberResponse.model_validate(
@@ -76,6 +92,17 @@ def test_legacy_phone_is_readable_but_updates_stay_validated():
     )
     assert profile.phone == "852369914"
     assert MemberBase.model_validate({"phone": profile.phone}).phone == profile.phone
+
+
+@pytest.mark.parametrize("phone", ["123456789", "0123456789"])
+def test_profile_phone_accepts_9_or_10_digits(phone):
+    assert MemberUpdate.model_validate({"phone": phone}).phone == phone
+
+
+@pytest.mark.parametrize("phone", ["12345678", "12345678901", "+85512345678"])
+def test_profile_phone_rejects_non_9_or_10_digit_values(phone):
+    with pytest.raises(ValueError):
+        MemberUpdate.model_validate({"phone": phone})
 
 
 # ---------- upload validation ----------
@@ -133,16 +160,14 @@ def test_me_routes_registered_before_user_id_routes():
     )
 
 
-# ---------- date round-trip through MongoDB's datetime-only storage ----------
+# ---------- date-of-birth API format ----------
 
-def test_date_of_birth_survives_mongo_round_trip():
+def test_date_of_birth_uses_dd_mm_yyyy_format_when_stored_and_returned():
     encoded = Encoder().encode(MemberBase(date_of_birth=date(1999, 5, 17)))
-    assert isinstance(encoded["date_of_birth"], datetime)  # what Mongo stores: midnight datetime
-    assert encoded["date_of_birth"].time() == time.min
-    stored = {**encoded, "date_of_birth": encoded["date_of_birth"].replace(tzinfo=timezone.utc)}  # tz_aware read
+    assert encoded["date_of_birth"] == "17-05-1999"
     now = datetime.now(timezone.utc)
     resp = MemberResponse.model_validate(
-        {**stored, "id": "a" * 24, "user_id": "u", "email": "u@example.com", "role": "member",
+        {**encoded, "id": "a" * 24, "user_id": "u", "email": "u@example.com", "role": "member",
          "created_at": now, "updated_at": now}
     )
-    assert resp.date_of_birth == date(1999, 5, 17)
+    assert resp.date_of_birth == "17-05-1999"

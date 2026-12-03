@@ -48,6 +48,20 @@ test('registration validates fields, duplicates, and database failures', async (
   }
 });
 
+test('registration accepts phone numbers with 9 or 10 digits only', async () => {
+  Person.findOne = async () => null;
+  bcrypt.genSalt = async () => 'salt';
+  bcrypt.hash = async () => 'hashed';
+  Person.prototype.save = async function save() {};
+
+  for (const mobile of ['123456789', '0123456789']) {
+    assert.equal((await request({ ...valid, mobile })).status, 201);
+  }
+  for (const mobile of ['12345678', '01234567890', '+85512345678']) {
+    assert.equal((await request({ ...valid, mobile })).status, 400);
+  }
+});
+
 test('registration hashes password, defaults role, and excludes password response', async () => {
   let saved = false;
   Person.findOne = async () => null;

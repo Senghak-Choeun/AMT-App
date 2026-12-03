@@ -15,7 +15,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { getGatewayAssetUrl } from '@/services/api';
+import { EventPhoto } from '@/components/events/EventPhoto';
 import type {
   CarouselSlide,
   CarouselSlideRendererProps,
@@ -25,6 +25,7 @@ import type {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
+import { DEMO_EVENT_IMAGE_URL } from '@/services/api';
 import communityPhoto from '../../../assets/images/home/IMG_3255.jpg';
 import studentPhoto from '../../../assets/images/home/IMG_3256.jpg';
 import wellnessPhoto from '../../../assets/images/home/IMG_3257.jpg';
@@ -74,11 +75,6 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
   const cardHeight = Math.round((cardWidth * 1365) / 2048);
   const sideInset = Math.max((contentWidth - cardWidth) / 2, 20);
   const interval = cardWidth + CARD_GAP;
-  const imageHeaders = useMemo(
-    () => token ? { Authorization: `Bearer ${token}` } : undefined,
-    [token],
-  );
-
   const slides = useMemo<CarouselSlide[]>(() => [
     ...localHighlightAssets.map((asset) => ({
       id: asset.id,
@@ -86,17 +82,20 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
       title: copy[asset.titleKey],
       description: copy[asset.descriptionKey],
     })),
-    ...events.flatMap((event) => event.images.map((imageUrl, imageIndex) => ({
-      id: `${event.id}-${imageIndex}`,
-      source: {
-        uri: getGatewayAssetUrl(imageUrl),
-        headers: imageHeaders,
-      },
-      title: event.title,
-      description: event.description,
-      event,
-    }))),
-  ], [copy, events, imageHeaders]);
+    ...events.flatMap((event) => {
+      const imageUrls = event.images?.filter(Boolean);
+      return (imageUrls?.length ? imageUrls : [DEMO_EVENT_IMAGE_URL]).map((imageUrl, imageIndex) => ({
+        id: `${event.id}-${imageIndex}`,
+        source: {
+          uri: imageUrl,
+        },
+        imageUrl,
+        title: event.title,
+        description: event.description,
+        event,
+      }));
+    }),
+  ], [copy, events]);
 
   useEffect(() => {
     if (slides.length < 2 || selectedSlide) return undefined;
@@ -140,11 +139,22 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
       style={{ width: cardWidth, height: cardHeight, marginRight: CARD_GAP }}
       onPress={() => setSelectedSlide(item)}
     >
-      <Image
-        source={item.source}
-        style={[StyleSheet.absoluteFill, { width: cardWidth, height: cardHeight }]}
-        resizeMode="contain"
-      />
+      {item.event ? (
+        <EventPhoto
+          uri={item.imageUrl ?? null}
+          token={token}
+          locale={locale}
+          accessibilityLabel={item.title}
+          height={cardHeight}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <Image
+          source={item.source}
+          style={[StyleSheet.absoluteFill, { width: cardWidth, height: cardHeight }]}
+          resizeMode="contain"
+        />
+      )}
       <View className="absolute inset-0 bg-black/10" />
       <View className="flex-1 justify-between p-4">
         <View className="self-start rounded-full bg-black/35 px-2.5 py-1">
@@ -227,11 +237,21 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                 backgroundColor: darkMode ? '#111827' : '#FFFFFF',
               }}
             >
-              <Image
-                source={selectedSlide.source}
-                style={{ width: '100%', height: sheetImageHeight }}
-                resizeMode="cover"
-              />
+              {selectedSlide.event ? (
+                <EventPhoto
+                  uri={selectedSlide.imageUrl ?? null}
+                  token={token}
+                  locale={locale}
+                  accessibilityLabel={selectedSlide.title}
+                  height={sheetImageHeight}
+                />
+              ) : (
+                <Image
+                  source={selectedSlide.source}
+                  style={{ width: '100%', height: sheetImageHeight }}
+                  resizeMode="cover"
+                />
+              )}
               <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12 }}
@@ -286,7 +306,7 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                   accessibilityRole="button"
                   onPress={() => {
                     setSelectedSlide(null);
-                    router.push('/(tabs)/notifications');
+                    router.push(selectedEvent ? '/events' : '/(tabs)/notifications');
                   }}
                   style={{
                     flex: 1,

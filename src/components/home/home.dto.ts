@@ -13,6 +13,7 @@ export type CarouselSlide = {
   source: ImageSourcePropType;
   title: string;
   description: string;
+  imageUrl?: string;
   event?: HomeEvent;
 };
 
@@ -77,6 +78,7 @@ export type HomeServiceDefinition = {
   labelKey: TranslationKey;
   icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
   color: string;
+  enabled: boolean;
 };
 
 export type HomeService = {
@@ -84,6 +86,7 @@ export type HomeService = {
   label: string;
   icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
   color: string;
+  enabled: boolean;
 };
 
 export type ServiceCardProps = {

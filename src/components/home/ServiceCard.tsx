@@ -10,8 +10,11 @@ export function ServiceCard({ service, onPress }: ServiceCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !service.enabled }}
       className="w-[24%] min-w-0 items-center rounded-xl py-2 active:bg-slate-50"
+      disabled={!service.enabled}
       onPress={onPress}
+      style={{ opacity: service.enabled ? 1 : 0.42 }}
     >
       <View
         className="mb-2 h-11 w-11 shrink-0 items-center justify-center rounded-xl"
