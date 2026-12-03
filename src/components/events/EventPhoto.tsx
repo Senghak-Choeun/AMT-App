@@ -6,6 +6,7 @@ import { DEMO_EVENT_IMAGE_URL, getEventImage } from '@/services/api';
 import { getGatewayAssetUrl } from '@/services/apiClient';
 import { getTranslations } from '@/i18n';
 import type { Locale } from '@/store/useAppStore';
+import demoEventPhoto from '../../../assets/images/home/IMG_3255.jpg';
 
 function getImageMimeType(uri: string): string {
   const path = uri.split('?')[0].toLowerCase();
@@ -33,9 +34,10 @@ export function EventPhoto({
   const [webImage, setWebImage] = useState<{ uri: string; source: string } | null>(null);
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const imageUrl = uri || DEMO_EVENT_IMAGE_URL;
+  const isDemoImage = !uri || /\/(?:IMG_3255|demo-event)\.jpg(?:$|\?)/i.test(uri);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !token) return undefined;
+    if (Platform.OS !== 'web' || !token || isDemoImage) return undefined;
 
     let active = true;
     let objectUrl: string | null = null;
@@ -43,8 +45,7 @@ export function EventPhoto({
       if (!active) return;
       objectUrl = URL.createObjectURL(new Blob([imageData], { type: getImageMimeType(imageUrl) }));
       setWebImage({ uri: imageUrl, source: objectUrl });
-    }).catch((error: unknown) => {
-      console.error('Failed to load event image', error);
+    }).catch(() => {
       if (active) setFailedUri(imageUrl);
     });
 
@@ -52,13 +53,15 @@ export function EventPhoto({
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [imageUrl, token]);
+  }, [imageUrl, isDemoImage, token]);
 
   const imageUri = getGatewayAssetUrl(imageUrl);
-  const source = Platform.OS === 'web'
-    ? webImage?.uri === imageUrl ? webImage.source : null
-    : token ? imageUri : null;
-  const hasFailed = !token || failedUri === imageUrl;
+  const useBundledDemo = isDemoImage || !token || failedUri === imageUrl;
+  const source = useBundledDemo
+    ? demoEventPhoto
+    : Platform.OS === 'web'
+      ? webImage?.uri === imageUrl ? { uri: webImage.source } : null
+      : { uri: imageUri, headers: { Authorization: `Bearer ${token}` } };
 
   return (
     <View
@@ -74,20 +77,17 @@ export function EventPhoto({
         style,
       ]}
     >
-      {source && !hasFailed ? (
+      {source ? (
         <Image
           accessibilityLabel={accessibilityLabel}
-          source={Platform.OS === 'web'
-            ? { uri: source }
-            : { uri: source, headers: { Authorization: `Bearer ${token}` } }}
+          source={source}
           resizeMode="cover"
-          onError={(error) => {
-            console.error('Failed to load event image', error.nativeEvent.error);
-            setFailedUri(imageUrl);
+          onError={() => {
+            if (!useBundledDemo) setFailedUri(imageUrl);
           }}
           style={{ width: '100%', height }}
         />
-      ) : !hasFailed && Platform.OS === 'web' ? (
+      ) : Platform.OS === 'web' ? (
         <ActivityIndicator color="#1769AA" />
       ) : (
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>

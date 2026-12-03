@@ -1,156 +1,65 @@
-# AMT-App
+# AMT Super App
 
-NASA-Martian is an Expo and React Native mobile application. The project uses
-Expo Router for file-based navigation, TypeScript for type safety, NativeWind
-for styling, and Zustand for global application state.
+AMT Super App is an Expo and React Native application for account access,
+member profiles, events, notifications, leave requests, scholarship
+registrations, and library services. It uses Expo Router, TypeScript,
+NativeWind, and Zustand, and supports English and Khmer.
 
-## Project structure
+## App areas
+
+- Sign in and account registration
+- Home, service hub, event listings, and notification inbox/details
+- Leave request and pre-scholarship registration flows
+- Member profile, identity documents, and settings
+- Library room booking flow
+- Locale, appearance, notification, and camera-permission preferences
+
+Routes are in `src/app/`. The authenticated tab layout contains Home, Services,
+Notifications, and Settings; profile and service detail pages are nested routes.
+
+## Project layout
 
 ```text
-.
-├── assets/
-│   └── images/                  # App icons, splash images, and other static assets
-├── locale/
-│   ├── en.json                 # English translation strings
-│   └── kh.json                 # Khmer translation strings
-├── src/
-│   ├── app/                    # Expo Router screens and route layouts
-│   │   ├── (auth)/             # Authentication routes
-│   │   ├── _layout.tsx         # Root navigation and font setup
-│   │   ├── index.tsx           # Initial splash screen
-│   │   └── ...                 # Other application screens
-│   ├── components/             # Reusable UI components
-│   ├── dto/                    # Data Transfer Objects for API boundaries
-│   ├── services/               # API clients and external-service integrations
-│   ├── store/                  # Zustand stores for shared application state
-│   │   └── useAppStore.ts
-│   ├── global.css              # Global NativeWind and theme styles
-│   └── i18n.ts                 # Translation lookup and locale typing
-├── app.json                    # Expo application configuration
-├── package.json                # Scripts and dependencies
-└── tsconfig.json               # TypeScript configuration and path aliases
+assets/              Images, icons, and bundled media
+locale/              English and Khmer translation dictionaries
+src/app/             Expo Router screens and layouts
+src/components/      Shared UI, navigation, and feature components
+src/features/        Feature-specific types and implementation
+src/services/        Backend API clients
+src/store/           Shared app state and persistence
+src/theme/           Typography and theme helpers
+backend/             Node.js and FastAPI microservices
 ```
 
-### Folder responsibilities
+The app's shared API client is in `src/services/apiClient.ts`. Backend request
+and response types are kept in the service/feature type modules. Global state
+is managed in `src/store/useAppStore.ts`; screen-only state stays in screens.
+Translation dictionaries live in `locale/en.json` and `locale/kh.json`; keep
+their keys aligned when changing localized text.
 
-- **`src/app/`**: Contains screens. Each file becomes a route through Expo
-  Router. Keep route-specific UI and route configuration here.
-- **`src/components/`**: Contains reusable presentation components that can be
-  shared by multiple screens.
-- **`src/services/`**: Contains API calls and integration logic. Services
-  should return typed data and should not contain screen-specific UI logic.
-- **`src/dto/`**: Contains the shapes of data exchanged with the backend.
-- **`src/store/`**: Contains global state and actions shared across screens.
-- **`locale/`**: Contains translation dictionaries. Keep the same translation
-  keys in every supported language file.
-- **`assets/`**: Contains static files bundled with the application.
+## Run the mobile app
 
-## DTO (Data Transfer Object)
-
-A DTO is a typed object that defines the data transferred between the mobile
-application and the backend. DTOs create a clear boundary between API data and
-screen components.
-
-Use DTOs to:
-
-- document request and response shapes;
-- provide TypeScript autocomplete and compile-time checks;
-- prevent API-specific field names from spreading through the UI;
-- make changes to backend contracts easier to identify and update.
-
-Example:
-
-```ts
-// src/dto/member.dto.ts
-export type MemberResponseDto = {
-  id: string;
-  fullName: string;
-  email: string;
-};
-
-export type UpdateMemberRequestDto = {
-  fullName: string;
-  email: string;
-};
-```
-
-Use DTOs in services rather than defining API response types inside screens:
-
-```ts
-import type { MemberResponseDto } from '@/dto/member.dto';
-
-export async function getMember(): Promise<MemberResponseDto> {
-  // Request implementation belongs in the service layer.
-  return apiClient.get<MemberResponseDto>('/member');
-}
-```
-
-DTOs should describe transferred data only. Keep UI state, formatting helpers,
-and component behavior outside the DTO files.
-
-## Locale and language switching
-
-Translation dictionaries live in the root `locale/` folder:
-
-- `locale/en.json` contains English text.
-- `locale/kh.json` contains Khmer text.
-
-`src/i18n.ts` imports the dictionaries and exposes `getTranslations(locale)`.
-The `Locale` type is defined as `'en' | 'kh'`, so adding a language requires
-updating the type, registering the dictionary, and adding a matching JSON file.
-
-Example usage in a screen:
-
-```tsx
-import { getTranslations } from '@/i18n';
-import { useAppStore } from '@/store/useAppStore';
-
-const locale = useAppStore((state) => state.locale);
-const copy = getTranslations(locale);
-
-return <Text>{copy.exampleTitle}</Text>;
-```
-
-When adding a translation:
-
-1. Add the same key to every locale JSON file.
-2. Keep the meaning consistent across languages.
-3. Use `getTranslations(locale)` instead of hard-coding user-facing text in
-   screens.
-
-## Store and global context
-
-`src/store/useAppStore.ts` contains the Zustand store for state shared across
-the application. It currently manages:
-
-- the authentication token;
-- the active locale;
-- backend health status and status messages;
-- actions for updating the token and locale;
-- the backend health-check action.
-
-Read only the state or action needed by a component:
-
-```tsx
-const locale = useAppStore((state) => state.locale);
-const toggleLocale = useAppStore((state) => state.toggleLocale);
-```
-
-Use the store for state that must be shared between screens or survives
-navigation. Keep temporary, screen-only values in the component with
-`useState`. Avoid putting derived values or large API payloads in the global
-store unless multiple parts of the app need them.
-
-## Development
-
-Install dependencies and start the Expo development server:
+Requirements: Node.js/npm and an Expo-compatible development environment.
 
 ```bash
 npm install
+```
+
+Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the backend
+gateway address reachable from the device. For a physical phone, use the
+development computer's LAN IP instead of `localhost`.
+
+```dotenv
+EXPO_PUBLIC_API_URL=http://<your-computer-ip>:4000
+```
+
+Start Expo:
+
+```bash
 npm run start
 ```
 
-Useful commands:
+Available package scripts:
 
 ```bash
 npm run android
@@ -159,5 +68,14 @@ npm run web
 npm run lint
 ```
 
-The `@/*` TypeScript alias points to `src/*`, so imports should prefer paths
-such as `@/store/useAppStore` and `@/i18n`.
+To run TypeScript's compiler check, use `npx tsc --noEmit`.
+
+The API client uses `EXPO_PUBLIC_API_URL` when set. Otherwise it derives the
+host from Expo's development server and uses port `4000`, falling back to
+`127.0.0.1:4000`.
+
+## Backend
+
+The local backend stack, shared environment variables, service ports, and test
+commands are documented in [backend/README.md](backend/README.md). Start the
+backend before using authenticated app features.

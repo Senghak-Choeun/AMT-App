@@ -1,149 +1,126 @@
-# OMS Microservice Backend
+# AMT Super App Backend
 
-Containerized microservices backend for registration, login, attendance, leave requests, events, notifications, member profiles, and library bookings.
+The backend is a Docker Compose microservice stack for registration, login,
+leave and scholarship requests, events, attendance, notifications, member
+profiles/documents, and library bookings/catalog.
 
 ## Architecture
 
-Nginx on port `80` is public entry point. It load-balances requests between two API gateway replicas. Both containers listen on port `4000`; host debug ports are `4000` and `4001`.
+The default local Compose file runs one API gateway on port `4000` and exposes
+the services on their development ports. It does not start Nginx or a second
+gateway replica. MongoDB is external and must already be reachable.
 
 ```text
 Mobile app
-    |
-    v
-Nginx :80
-    |
-    v
-API gateways :4000 (container); host debug ports :4000, :4001
-    |-- /register  -> Registration service :5001
-    |-- /auth      -> Login service :5002
-    |-- /request   -> Request service :8000
-    |-- /event     -> Event service :8001
-    |-- /attendance -> Attendance service :8002
-    |-- /notification -> Notification service :8005
-    |-- /members    -> Member service :8004
-    `-- /library    -> Library service :8003
+  |
+  v
+API gateway :4000
+  |-- /register/*      -> registration :5001
+  |-- /auth/*          -> login :5002
+  |-- /request/*       -> request :8000
+  |-- /event/*         -> event :8001
+  |-- /attendance/*    -> attendance :8002
+  |-- /library/*       -> library :8003
+  |-- /members/*       -> member :8004
+  `-- /notification/*  -> notification :8005
 
-All application services -> external MongoDB
-Event service -> event_uploads volume
+Application services -> external MongoDB
+Request, event, and member services -> named upload volumes
+Event and attendance services -> notification service (internal HTTP API)
 ```
 
-| Service | Compose service | Host port | Responsibility |
-| --- | --- | ---: | --- |
-| Nginx | `nginx` | 80 | Public entry point and gateway load balancer |
-| API gateway 1 | `gateway1` | 4000 → 4000 | Routing and JWT authentication |
-| API gateway 2 | `gateway2` | 4001 → 4000 | Routing and JWT authentication |
-| Registration | `register` | 5001 | Account creation and password hashing |
-| Login | `login` | 5002 | Credential validation and JWT issuance |
-| Request | `request-service` | 8000 | Leave requests and pre-scholarship registrations |
-| Event | `event-service` | 8001 | Event management and image storage |
-| Attendance | `attendance-service` | 8002 | User check-in, check-out, history, and admin corrections |
-| Library | `library-service` | 8003 | Room bookings and book catalog |
-| Member | `member-service` | 8004 | Member profiles and protected document history |
-| Notification | `notification-service` | 8005 | In-app notifications and user receipt state |
+| Service | Port | Purpose |
+| --- | ---: | --- |
+| API gateway | 4000 | Prefix routing, JWT authentication, and admin-route checks |
+| Registration | 5001 | Account creation and registration profile |
+| Login | 5002 | Login, JWT issuance, and password change |
+| Request | 8000 | Leave requests and pre-scholarship registrations/attachments |
+| Event | 8001 | Events and existing event image files |
+| Attendance | 8002 | Check-in/out, history, and admin corrections |
+| Library | 8003 | Room bookings and book catalog |
+| Member | 8004 | Member profiles, identity, and private documents |
+| Notification | 8005 | In-app notifications, preferences, and push delivery |
 
-MongoDB is external; Compose does not provision it. Node services use `MONGO_URI`; Python services use `MONGODB_URI`. Services use in-memory rate limiting and direct notification delivery; Redis is not required.
+Node.js services use `MONGO_URI`; FastAPI services use `MONGODB_URI` and
+`MONGODB_DB_NAME`. Protected services and the gateway share the login service's
+`JWT_SECRET`. Notification producers and the notification service share
+`INTERNAL_API_KEY`. The local stack does not require Redis or provide MongoDB.
 
-## Current limitations
+## Requirements and configuration
 
-- `deploy/` contains unverified EC2 Compose configuration. Four-host deployment needs real EC2 validation before course submission; see [AWS sandbox development](docs/AWS_DEVELOPMENT.md).
-- FastAPI `root_path` values do not match gateway prefixes. Direct Swagger pages may generate incorrect URLs, and protected gateway docs may not load their schemas in a browser.
+- Docker with Docker Compose, or Node.js/npm plus Python 3.12 and `uv` for
+  running services directly
+- A reachable MongoDB instance
+- A configured shared backend environment file
 
-## Prerequisites
+From this directory, copy `.env.example` to `.env` and replace the example
+values. Do not commit credentials. See [configuration](docs/CONFIGURATION.md)
+for service-specific requirements and [local development](docs/LOCAL_DEVELOPMENT.md)
+for non-container workflows.
 
-- Docker Desktop with Docker Compose
-- Reachable MongoDB deployment
-- Shared JWT secret for login, gateway, request, event, and attendance services
-- Python 3.12 and `uv` for Python services outside Docker
+## Start the local stack
 
-## Install deployment dependencies
-
-From the backend directory, install production dependencies for every app with a supported lockfile:
-
-```bash
-./install-dependencies.sh
-```
-
-The script uses `npm ci --omit=dev` for Node.js apps with `package-lock.json` and `uv sync --locked --no-dev` for FastAPI apps with `uv.lock`. It requires `npm` and `uv` to be installed.
-
-## Configuration
-
-See [configuration guide](docs/CONFIGURATION.md).
-
-## Run with Docker Compose
-
-Validate and start stack from repository root:
+Run these commands from `backend/`:
 
 ```bash
 docker compose config
 docker compose up --build
 ```
 
-Useful commands:
+The gateway is available at `http://localhost:4000`. Compose also publishes
+the individual service ports for local debugging. It uses `depends_on` for
+startup ordering; that does not wait for MongoDB or guarantee that a service
+is ready.
 
 ```bash
 docker compose up -d --build
-docker compose logs -f api-gateway
-docker compose logs -f register login request-service event-service
+docker compose logs -f gateway1
+docker compose logs -f request-service event-service notification-service
 docker compose down
-docker compose down -v # also removes event uploads
 ```
 
-`depends_on` controls startup order, not readiness. No Compose health checks wait for MongoDB or upstream APIs.
+`docker compose down -v` also removes the named upload volumes and their
+stored files.
 
-## Empty local/test MongoDB data
+## Run services on the host
 
-`scripts/empty-mongodb.sh` deletes every document from every collection while preserving collections and indexes. It does not drop databases, collections, or indexes. Use only against an intended local/test database.
+Use the launcher and manual service commands in
+[docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md). The launcher reads
+`backend/.env`; it requires Bash and `uv` (or Python's `uv` module).
+
+## Tests and dependency installation
+
+Install production dependencies for all services with supported lockfiles:
 
 ```bash
-export MONGODB_URI='mongodb+srv://<username>:<password>@<cluster>.mongodb.net'
-./scripts/empty-mongodb.sh --execute final_project
+./install-dependencies.sh
 ```
 
-Script refuses MongoDB system databases and requires typing target database name before deletion.
-
-## Tests
-
-Run all service suites from repository root:
+Run all service test suites:
 
 ```bash
 ./test-all.sh
 ```
 
-The script stops at first failure. Python suites run `uv sync` before `pytest`.
+The test script stops on the first failure. It runs `npm test` for Node.js
+services and `uv sync && uv run pytest` for FastAPI services.
 
-## Documentation
+## API and Postman
 
 - [API contract](docs/API_CONTRACT.md)
-- [Configuration](docs/CONFIGURATION.md)
-- [Local development](docs/LOCAL_DEVELOPMENT.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [AWS sandbox development](docs/AWS_DEVELOPMENT.md)
-- [Postman collection](docs/postman/README.md)
+- [Postman collection guide](docs/postman/README.md)
 
-## Local development
-
-See [local development guide](docs/LOCAL_DEVELOPMENT.md).
+The gateway's public health endpoint is `GET /health`. Registration and login
+gateway routes are public; the other service prefixes require a JWT. Endpoint
+details and service-specific notes are in the API contract.
 
 ## Repository layout
 
 ```text
-apps/
-  api-gateway/          Express gateway and JWT middleware
-  registration-service/ Express registration API
-  login-service/        Express login API and JWT issuance
-  request-service/      FastAPI request APIs
-  event-service/        FastAPI event API and uploads
-  attendance-service/   Express attendance API
-  library-service/      FastAPI library booking and catalog API
-  member-service/       FastAPI member profile and document API
-deploy/                 EC2 Docker Compose configuration
-nginx/                  Nginx load balancer configuration
-docs/                   API, configuration, development, and Postman docs
-docker-compose.yaml     Local orchestration configuration
-AGENTS.md               Agent and contribution instructions
-README.md               Project setup and operations
+apps/                 Gateway and eight backend services
+deploy/               Separate deployment configuration
+docs/                 API, configuration, local development, and test docs
+docker-compose.yaml   Local Compose stack
+run-all.sh            Start all services on the host
+test-all.sh           Run all backend test suites
 ```
-
-## Troubleshooting
-
-See [troubleshooting guide](docs/TROUBLESHOOTING.md).

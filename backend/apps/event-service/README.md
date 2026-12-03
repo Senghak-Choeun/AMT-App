@@ -1,64 +1,62 @@
 # Event Service
 
-FastAPI service for event management and event image storage. Uses Beanie with external MongoDB.
+FastAPI service backed by MongoDB/Beanie for event management and event image
+files. Event creation and updates can publish notification events directly to
+the notification service.
 
-## Structure
+## Run locally
 
-```text
-app/
-  api/
-    deps.py
-    events.py
-    router.py
-  core/
-    config.py
-    security.py
-  database/
-    models.py
-    mongodb.py
-    session.py
-  schemas/
-  utils/
-  main.py
-```
-
-## Setup
-
-Requires Python 3.12, `uv`, reachable MongoDB, and JWT secret shared with login and gateway services.
+Requires Python 3.12, `uv`, a reachable MongoDB instance, and the shared JWT
+settings used by the login service and gateway.
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-cp .env.example .env
 uv sync
+```
+
+Set `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, and `JWT_ALGORITHM` in a
+local `.env` copied from `.env.example`. For event image URLs and notification
+delivery, also configure `PUBLIC_BASE_URL`, `UPLOAD_DIR`,
+`NOTIFICATION_SERVICE_URL`, and `INTERNAL_API_KEY`.
+
+```bash
 uv run python -m uvicorn app.main:app --reload --port 8001
 ```
 
-Required configuration includes `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, and `JWT_ALGORITHM`. Storage settings include `PUBLIC_BASE_URL`, `UPLOAD_DIR`, `MAX_IMAGE_MB`, and `MAX_IMAGES_PER_EVENT`. Application startup pings MongoDB and fails when database is unreachable.
-
-## URLs
-
-- Direct API base: `http://localhost:8001`
-- Gateway API base: `http://localhost:4000/event`
-- Direct uploads: `http://localhost:8001/uploads`
-- Gateway uploads: `http://localhost:4000/event/uploads`
+- Direct API: `http://localhost:8001`
+- Gateway API prefix: `http://localhost:4000/event`
 - Direct OpenAPI: `http://localhost:8001/openapi.json`
+- Direct image path: `http://localhost:8001/uploads/...`
 
-Gateway proxy strips `/event` before forwarding to direct-service routes.
+The gateway strips `/event` when proxying and requires a JWT for every
+`/event/*` request. Event read routes require authentication; event creation,
+updates, and deletion are admin-only.
 
-All gateway `/event/*` traffic requires JWT. Event handlers also enforce authenticated-user or admin access.
+## Routes
 
-## Active routes
-
-| Method | Relative path | Access and behavior |
+| Method | Path | Access and behavior |
 | --- | --- | --- |
-| POST | `/events` | Admin; create event |
-| GET | `/events` | Authenticated; non-admin users receive published events |
+| POST | `/events` | Admin; create an event |
+| GET | `/events` | Authenticated; non-admin users see published events |
 | GET | `/events/{event_id}` | Authenticated; non-admin users can view published events |
-| PATCH | `/events/{event_id}` | Admin; update event |
-| DELETE | `/events/{event_id}` | Admin; delete event and referenced images |
-| GET | `/uploads/*` | Static files; gateway access requires JWT |
+| PATCH | `/events/{event_id}` | Admin; update an event |
+| DELETE | `/events/{event_id}` | Admin; delete an event and its referenced image files |
+| GET | `/uploads/*` | Serve existing uploaded files |
 
-Image upload and removal handlers are disabled in source and are not available routes. Existing uploaded files remain served by static mount.
+Image upload and image-removal handlers are currently commented out and are
+not API routes. Existing files are served from the upload directory; use
+`UPLOAD_DIR` and the Compose `event_uploads` volume to retain them.
+
+## Seed sample events
+
+Configure the service's `.env`, then run:
+
+```bash
+uv run python -m app.seed_events
+```
+
+The seed command copies the bundled `assets/IMG_3255.jpg` into the upload
+directory and creates or updates sample published events. It preserves
+existing event photos where applicable.
 
 ## Tests
 
@@ -67,14 +65,5 @@ uv sync
 uv run pytest
 ```
 
-Route and schema tests run without MongoDB. Add `MONGODB_TEST_URI` when integration tests are added.
-
-## Seed sample events
-
-Set the event service's `.env` with a development `MONGODB_URI`, `MONGODB_DB_NAME`, and `JWT_SECRET`, then run:
-
-```bash
-uv run python -m app.seed_events
-```
-
-The command copies the bundled `assets/IMG_3255.jpg` photo into the active upload directory (including a mounted Docker volume), inserts four published events, attaches the photo to those records, refreshes it on previously seeded records, and fills in missing photos on other published events without replacing existing photos.
+See the [API contract](../../docs/API_CONTRACT.md) for gateway prefixes and
+the [configuration guide](../../docs/CONFIGURATION.md) for shared settings.

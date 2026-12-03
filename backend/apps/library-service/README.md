@@ -1,92 +1,107 @@
 # Library Service
 
-FastAPI + MongoDB (Beanie) service for **room booking** and the **book catalog**.
-Same layout and conventions as `event-service` / `member-service`: JWT bearer tokens issued
-elsewhere (`id`, `emailid`, `role` claims), routed through the gateway under `/library`.
+FastAPI and MongoDB/Beanie service for room booking and the book catalog.
+Requests use JWT bearer tokens issued by the login service.
 
-## Endpoints (`/api/v1`)
-
-### Rooms
-| Method | Path | Who | What |
-|---|---|---|---|
-| POST | `/rooms` | **admin** | Add a room (`name`, `location`, `capacity`, `amenities`, `description`) |
-| PATCH | `/rooms/{id}` | **admin** | Edit room information, or deactivate it with `is_active: false` |
-| DELETE | `/rooms/{id}` | **admin** | Delete a room (refused if it has booking history; deactivate instead) |
-| GET | `/rooms` | any user | List rooms (`q`, `min_capacity`, `amenity`, `skip`, `limit`; admins also `is_active`) |
-| GET | `/rooms/{id}` | any user | Room details |
-| GET | `/rooms/{id}/availability?start=&end=` | any user | Approved (busy) slots in a window of up to 31 days; no user details |
-
-Users only see active rooms; admins see all.
-
-### Bookings
-| Method | Path | Who | What |
-|---|---|---|---|
-| POST | `/bookings` | any user | Book a room (`room_id`, `start_at`, `end_at`, `attendees`, `purpose`) |
-| GET | `/bookings/me` | any user | Own bookings (`status`, `upcoming`) |
-| GET | `/bookings/{id}` | owner or admin | One booking (others get 404) |
-| POST | `/bookings/{id}/cancel` | owner or admin | Cancel a pending/approved booking that hasn't started |
-| GET | `/bookings` | **admin** | Booking history (`status`, `room_id`, `user_id`, `start_from`, `start_to`); `status=pending` is the approval queue |
-| POST | `/bookings/{id}/approve` | **admin** | Approve a pending booking (optional `{"note": "..."}`) |
-| POST | `/bookings/{id}/reject` | **admin** | Reject a pending booking (optional `{"note": "..."}`) |
-
-### Books
-| Method | Path | Who | What |
-|---|---|---|---|
-| POST / PATCH / DELETE | `/books`, `/books/{id}` | **admin** | Manage the catalog |
-| GET | `/books` | any user | Browse (`q` title/author, `category`, `skip`, `limit`) |
-| GET | `/books/{id}` | any user | Book details |
-
-List endpoints return the total in an `X-Total-Count` header. `GET /health` is public.
-
-## Booking rules
-
-- Statuses: `pending` → `approved` / `rejected`; `pending` or `approved` → `cancelled`.
-- **Approval is optional.** `REQUIRE_BOOKING_APPROVAL=true` (default): bookings start `pending` until an
-  admin approves. `false`: a booking is approved immediately if the slot is free.
-- Only **approved** bookings hold a room. Several users can have pending requests for the same slot;
-  once the admin approves one, the others can only be rejected.
-- A booking must start in the future, last between `MIN_BOOKING_MINUTES` (30) and
-  `MAX_BOOKING_HOURS` (4), and not exceed the room's capacity.
-- A user can't hold two overlapping pending/approved bookings (that would block several rooms at once).
-- Back-to-back bookings are fine (end time is exclusive).
-- Times are stored in UTC; a time without an offset is treated as UTC.
-- Mongo can't enforce "no overlapping ranges" with an index, so approval checks, writes, then checks again;
-  in a rare race both requests back out rather than ever double-booking the room.
-
-## Development setup with `uv`
+## Run locally
 
 ```bash
 uv sync
-cp .env.example .env        # set MONGODB_URI and the same JWT_SECRET as the auth service
+```
+
+Set `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, and `JWT_ALGORITHM` in a
+local `.env` copied from `.env.example`, then run:
+
+```bash
 uv run python -m uvicorn app.main:app --reload --port 8003
 ```
 
-Swagger UI: http://localhost:8003/docs
+- Direct API base: `http://localhost:8003/api/v1`
+- Gateway API base: `http://localhost:4000/library/api/v1`
+- Swagger UI: `http://localhost:8003/docs`
+- Health: `GET http://localhost:8003/health` (gateway: `/library/health`)
 
-### Seed meeting rooms
+All gateway `/library/*` routes require a JWT. In route paths below, prefix
+`/api/v1` for the direct service or `/library/api/v1` for the gateway.
 
-To create the ten active meeting rooms used by the mobile booking flow, configure
-`backend/.env` and run this idempotent seed script from the library service directory:
+## Routes
+
+### Rooms
+
+| Method | Path | Access and behavior |
+| --- | --- | --- |
+| POST | `/rooms` | Admin; create a room |
+| PATCH | `/rooms/{room_id}` | Admin; update or deactivate a room |
+| DELETE | `/rooms/{room_id}` | Admin; delete only when there is no booking history |
+| GET | `/rooms` | Authenticated; list rooms with optional `q`, `min_capacity`, `amenity`, `skip`, and `limit` |
+| GET | `/rooms/{room_id}` | Authenticated; get visible room details |
+| GET | `/rooms/{room_id}/availability` | Authenticated; list approved busy slots for `start` and `end` |
+
+Users see active rooms; admins can also list inactive rooms.
+
+### Bookings
+
+| Method | Path | Access and behavior |
+| --- | --- | --- |
+| POST | `/bookings` | Authenticated; request a room booking |
+| GET | `/bookings/me` | Authenticated; list own bookings with optional `status` and `upcoming` |
+| GET | `/bookings/{booking_id}` | Owner or admin; get a booking |
+| POST | `/bookings/{booking_id}/cancel` | Owner or admin; cancel an eligible booking |
+| GET | `/bookings` | Admin; search booking history |
+| POST | `/bookings/{booking_id}/approve` | Admin; approve a pending booking |
+| POST | `/bookings/{booking_id}/reject` | Admin; reject a pending booking |
+
+### Books
+
+| Method | Path | Access and behavior |
+| --- | --- | --- |
+| POST | `/books` | Admin; add a catalog item |
+| PATCH | `/books/{book_id}` | Admin; update a catalog item |
+| DELETE | `/books/{book_id}` | Admin; remove a catalog item |
+| GET | `/books` | Authenticated; browse with optional `q`, `category`, `skip`, and `limit` |
+| GET | `/books/{book_id}` | Authenticated; get catalog item details |
+
+List endpoints return `X-Total-Count`.
+
+## Booking behavior
+
+- Status transitions are `pending` to `approved` or `rejected`; pending or
+  approved bookings can be cancelled before they start.
+- `REQUIRE_BOOKING_APPROVAL` defaults to `true`. If set to `false`, an
+  available booking is approved immediately.
+- Only approved bookings reserve a room. Pending requests may overlap until
+  one is approved.
+- Bookings must start in the future, last at least `MIN_BOOKING_MINUTES`
+  (default 30) and at most `MAX_BOOKING_HOURS` (default 4), and fit the room.
+- A user cannot create overlapping pending or approved bookings.
+- Times are stored in UTC. End times are exclusive, so back-to-back bookings
+  are allowed.
+- Approval checks for overlaps before and after writing to avoid retaining
+  double-approved slots during a concurrent approval.
+
+## Seed rooms, tests, and Docker
+
+To seed the ten meeting rooms used by the app, configure backend MongoDB
+settings and run from this service directory:
 
 ```bash
 uv run python scripts/seed_meeting_rooms.py
 ```
 
-Existing room names are left unchanged. Rooms 1–6 have capacity 6; rooms 7–10 have
-capacity 12.
-
-## Tests
+The seed is idempotent and does not overwrite existing room names.
 
 ```bash
-uv run pytest                                              # no-database tests; DB tests skip
-MONGODB_TEST_URI=mongodb://localhost:27017 uv run pytest   # also runs the end-to-end DB tests
+uv run pytest
+MONGODB_TEST_URI=mongodb://localhost:27017 uv run pytest
 ```
 
-DB tests use a throwaway database named `library_service_test`.
-
-## Docker
+The second command also enables database-backed tests, which use the
+`library_service_test` database.
 
 ```bash
 docker build -t library-service .
 docker run -p 8003:8003 --env-file .env library-service
 ```
+
+See the [API contract](../../docs/API_CONTRACT.md) for gateway routing and
+authorization.

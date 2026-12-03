@@ -1,64 +1,75 @@
 # Member Service
 
-FastAPI + MongoDB (Beanie) service for **member profiles** and **document history**.
-Same layout and conventions as `event-service`: JWT bearer tokens issued elsewhere
-(`id`, `emailid`, `role` claims), routed through the gateway under `/members`.
+FastAPI and MongoDB/Beanie service for member profiles, identity information,
+and private member documents. It verifies JWT bearer tokens issued by the
+login service.
 
-## Endpoints (`/api/v1`)
-
-| Method | Path | Who | What |
-|---|---|---|---|
-| GET | `/members/me` | any user | View own profile (created on first call) |
-| PATCH | `/members/me` | any user | Edit own profile (`full_name`, `phone`, `address`, `date_of_birth`) |
-| POST | `/members/me/documents` | any user | Upload a document (multipart: `file`, `title`, `doc_type`, `description`, `document_date`) |
-| GET | `/members/me/documents` | any user | Own document history, newest first (`doc_type`, `skip`, `limit`) |
-| GET | `/members/me/documents/{id}/download` | any user | Download own document |
-| GET | `/members` | **admin** | View all users (`q` name/email search, `role`, `skip`, `limit`) |
-| GET | `/members/{user_id}` | admin, or that user | View a profile |
-| GET | `/members/{user_id}/documents` | admin, or that user | View a member's document history |
-| GET | `/members/{user_id}/documents/{id}/download` | admin, or that user | Download a member's document |
-| GET | `/health` | public | Health check |
-
-List endpoints return the total in an `X-Total-Count` header.
-`user_id` is the auth service's user id (the JWT `id` claim), not the Mongo `_id`.
-
-## Design notes
-
-- **Profiles are created lazily.** This service has no sign-up; a profile is created from the
-  token the first time a user calls `/members/me`, and its email/role are refreshed from the
-  token on later calls. So **admin "view all users" lists users who have used this service**,
-  not every account in the auth service.
-- **Legacy phone values remain readable.** Profile reads preserve phone values already stored,
-  while profile updates and identity submissions continue to require a `0` followed by 9 or 10 digits.
-- **Documents are private.** Unlike event images, files are *not* mounted as static files.
-  They are downloaded through authenticated endpoints that check ownership. Type is detected
-  from the file's bytes (PDF, JPEG, PNG, WEBP), not the filename or `Content-Type` header.
-- Document history is append-only: there is no edit or delete endpoint.
-
-## Development setup with `uv`
+## Run locally
 
 ```bash
 uv sync
-cp .env.example .env        # set MONGODB_URI and the same JWT_SECRET as the auth service
+```
+
+Set `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, and `JWT_ALGORITHM` in a
+local `.env` copied from `.env.example`, then run:
+
+```bash
 uv run python -m uvicorn app.main:app --reload --port 8004
 ```
 
-Swagger UI: http://localhost:8004/docs
+- Direct API base: `http://localhost:8004/api/v1`
+- Gateway API base: `http://localhost:4000/members/api/v1`
+- Swagger UI: `http://localhost:8004/docs`
+- Health: `GET http://localhost:8004/health` (gateway: `/members/health`)
+
+All gateway `/members/*` routes require a JWT. In route paths below, prefix
+`/api/v1` to the direct paths, or `/members/api/v1` to use the gateway.
+
+## Routes
+
+| Method | Path | Access and behavior |
+| --- | --- | --- |
+| GET | `/members/me` | Authenticated; get or lazily create own profile |
+| PATCH | `/members/me` | Authenticated; update profile fields |
+| POST | `/members/me/identity` | Authenticated; submit identity details and uploaded identity-document IDs |
+| PATCH | `/members/{user_id}/identity-review` | Admin; review a profile whose identity status is `pending` |
+| GET | `/members` | Admin; list profiles with optional `q`, `role`, `skip`, and `limit` |
+| GET | `/members/{user_id}` | Admin or matching user; get a profile |
+| POST | `/members/me/documents` | Authenticated; upload a document as multipart form data |
+| GET | `/members/me/documents` | Authenticated; list own documents, newest first |
+| GET | `/members/me/documents/{document_id}/download` | Authenticated; download own document |
+| GET | `/members/{user_id}/documents` | Admin or matching user; list documents |
+| GET | `/members/{user_id}/documents/{document_id}/download` | Admin or matching user; download a document |
+
+Profile updates accept fields including `full_name`, `phone`, `address`,
+`date_of_birth`, `date_of_birth_address`, `current_address`, and
+`profile_image`. Verified identity name and phone cannot be changed through
+the general profile update endpoint.
+
+Document upload fields are `file`, `title`, `doc_type`, `description`, and
+`document_date`. Supported file types are PDF, JPEG, PNG, and WEBP (maximum
+5 MB). Files are not served from a public static directory; download routes check ownership.
+There are no document edit or delete endpoints. List endpoints include
+`X-Total-Count`.
+
+Profiles are created from JWT claims on first use, so the admin listing only
+includes users who have accessed this service. The identity submission
+handler currently sets the profile's identity status to `verified`; the admin
+review route accepts only profiles whose status is `pending`.
 
 ## Tests
 
 ```bash
-uv run pytest                                        # auth/validation tests; DB tests skip
-MONGODB_TEST_URI=mongodb://localhost:27017 uv run pytest   # also runs the end-to-end DB tests
+uv run pytest
 ```
 
-DB tests use a throwaway database named `member_service_test`.
-
-## Docker
+Database-backed tests use the throwaway `member_service_test` database when
+`MONGODB_TEST_URI` is set:
 
 ```bash
-docker build -t member-service .
-docker run -p 8004:8004 --env-file .env member-service
+MONGODB_TEST_URI=mongodb://localhost:27017 uv run pytest
 ```
 
-Mount a volume at `/backend/uploads` so uploaded documents survive container restarts.
+For Docker, mount a volume at `/backend/uploads` to retain documents across
+container replacement. See the [API contract](../../docs/API_CONTRACT.md) for
+gateway routing details.
