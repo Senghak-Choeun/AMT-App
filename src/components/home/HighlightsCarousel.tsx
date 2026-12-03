@@ -24,6 +24,7 @@ import type {
 } from '@/components/home/home.dto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTranslations } from '@/i18n';
+import { useAppStore } from '@/store/useAppStore';
 import communityPhoto from '../../../assets/images/home/IMG_3255.jpg';
 import studentPhoto from '../../../assets/images/home/IMG_3256.jpg';
 import wellnessPhoto from '../../../assets/images/home/IMG_3257.jpg';
@@ -60,6 +61,7 @@ const CARD_GAP = 12;
 
 export function HighlightsCarousel({ events, token, locale }: HighlightsCarouselProps) {
   const router = useRouter();
+  const darkMode = useAppStore((state) => state.darkMode);
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<CarouselSlide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -122,8 +124,8 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
   if (slides.length === 0) {
     return (
       <View className="mx-5 mt-3 h-[124px] items-center justify-center rounded-2xl bg-[#EAF3FC] px-6">
-        <Text className="font-khmer text-sm text-primary">{copy.homeHighlightsTitle}</Text>
-        <Text className="mt-2 text-center font-khmer text-[11px] leading-5 text-slate-600">
+        <Text className="font-khmer text-base text-primary">{copy.homeHighlightsTitle}</Text>
+        <Text className="mt-2 text-center font-khmer text-[16px] leading-5 text-slate-600">
           {copy.emptyHighlights}
         </Text>
       </View>
@@ -146,14 +148,14 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
       <View className="absolute inset-0 bg-black/10" />
       <View className="flex-1 justify-between p-4">
         <View className="self-start rounded-full bg-black/35 px-2.5 py-1">
-          <Text className="font-khmer text-[10px] text-white">{copy.homeHighlightsTitle}</Text>
+          <Text className="font-khmer text-[16px] text-white">{copy.homeHighlightsTitle}</Text>
         </View>
         <View className="flex-row items-end justify-between">
           <View className="mr-3 flex-1">
             <Text numberOfLines={2} className="font-khmer text-base text-white">
               {item.title}
             </Text>
-            <Text numberOfLines={2} className="mt-1 font-khmer text-[10px] leading-4 text-white/85">
+            <Text numberOfLines={2} className="mt-1 font-khmer text-[16px] leading-4 text-white/85">
               {item.description}
             </Text>
           </View>
@@ -161,7 +163,7 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
         </View>
       </View>
       <View className="absolute right-3 top-3 rounded-full bg-black/35 px-2 py-1">
-        <Text className="text-[10px] text-white">{index + 1}/{slides.length}</Text>
+        <Text className="text-[16px] text-white">{index + 1}/{slides.length}</Text>
       </View>
     </Pressable>
   );
@@ -222,7 +224,7 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                 overflow: 'hidden',
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: darkMode ? '#111827' : '#FFFFFF',
               }}
             >
               <Image
@@ -239,16 +241,16 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                   {selectedSlide.title}
                 </Text>
                 {selectedEvent?.start_at ? (
-                  <Text className="mt-2 font-khmer text-xs text-slate-500">
+                  <Text className="mt-2 font-khmer text-base text-slate-500">
                     {copy.eventDate}: {new Date(selectedEvent.start_at).toLocaleDateString(locale === 'kh' ? 'km-KH' : 'en-US')}
                   </Text>
                 ) : null}
                 {selectedEvent?.location ? (
-                  <Text className="mt-1 font-khmer text-xs text-slate-500">
+                  <Text className="mt-1 font-khmer text-base text-slate-500">
                     {copy.eventLocation}: {selectedEvent.location}
                   </Text>
                 ) : null}
-                <Text className="mt-2 font-khmer text-sm leading-6 text-slate-600">
+                <Text className="mt-2 font-khmer text-base leading-6 text-slate-600">
                   {selectedSlide.description}
                 </Text>
               </ScrollView>
@@ -260,8 +262,8 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                   paddingTop: 12,
                   paddingBottom: Math.max(insets.bottom, 16),
                   borderTopWidth: StyleSheet.hairlineWidth,
-                  borderTopColor: '#E5E7EB',
-                  backgroundColor: '#FFFFFF',
+                  borderTopColor: darkMode ? '#374151' : '#E5E7EB',
+                  backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                 }}
               >
                 <Pressable
@@ -273,12 +275,12 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 1,
-                    borderColor: '#A7AFB8',
+                    borderColor: darkMode ? '#4B5563' : '#A7AFB8',
                     borderRadius: 10,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                   }}
                 >
-                  <Text className="font-khmer text-xs font-medium text-slate-700">{copy.close}</Text>
+                  <Text className="font-khmer text-base font-medium text-slate-700">{copy.close}</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -295,7 +297,7 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                     backgroundColor: '#287BEA',
                   }}
                 >
-                  <Text className="font-khmer text-xs font-semibold text-white">{copy.readMore}</Text>
+                  <Text className="font-khmer text-base font-semibold text-white">{copy.readMore}</Text>
                 </Pressable>
               </View>
             </View>

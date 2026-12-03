@@ -11,6 +11,7 @@ import { useAppStore } from '@/store/useAppStore';
 
 export default function SignUp() {
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const setToken = useAppStore((state) => state.setToken);
   const setRegistrationProfile = useAppStore((state) => state.setRegistrationProfile);
@@ -79,7 +80,7 @@ export default function SignUp() {
   return (
     <SafeAreaView
       edges={['top', 'right', 'bottom', 'left']}
-      style={{ flex: 1, backgroundColor: '#FAFAFA' }}
+      style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#FAFAFA' }}
     >
       <KeyboardAvoidingView
         style={{ flex: 1 }}

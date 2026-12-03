@@ -1,3 +1,4 @@
+import type { LeaveRequest, ListQuery, ScholarshipRegistration, ScholarshipRegistrationPayload } from '@/features/requests/requestTypes';
 
 export type HomeNewsItem = {
   id: string;
@@ -87,6 +88,13 @@ export type ChangePasswordPayload = {
   currentPassword: string;
   newPassword: string;
 };
+export type ChangePasswordResponse = { message: string };
+export type ForgotPasswordPayload = { emailid: string };
+export type ForgotPasswordResponse = { message: string };
+export type DocumentAsset = { uri: string; name: string; mimeType?: string | null; file?: Blob };
+export type NotificationListQuery = { skip?: number; limit?: number; type?: string; read?: boolean; since?: string };
+export type HomeScreenData = { profile: MemberProfile; events: HomeEvent[]; unreadCount: number };
+export type { LeaveRequest, ListQuery, ScholarshipRegistration, ScholarshipRegistrationPayload };
 
 export type MemberDocument = {
   id: string;

@@ -24,6 +24,7 @@ import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { AppStack } from '@/components/navigation/AppStack';
+import { hydrateDarkMode } from '@/store/useAppStore';
 
 import '@/global.css';
 
@@ -57,6 +58,10 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
+    void hydrateDarkMode();
+  }, []);
+
+  useEffect(() => {
     if (fontsLoaded || fontError) {
       hideAsync().catch(() => undefined);
     }
@@ -67,8 +72,11 @@ export default function RootLayout() {
       const notificationId = notification.request.content.data?.notificationId;
       if (typeof notificationId === 'string') {
         router.push({ pathname: '/notification/[id]', params: { id: notificationId } });
-        Notifications.clearLastNotificationResponse();
+      } else {
+        const url = notification.request.content.data?.url;
+        if (typeof url === 'string') router.push(url as never);
       }
+      Notifications.clearLastNotificationResponse();
     };
 
     const lastResponse = Notifications.getLastNotificationResponse();

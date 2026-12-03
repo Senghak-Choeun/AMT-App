@@ -30,12 +30,14 @@
   "serviceAttendance": "Attendance",
   "serviceMembers": "Members",
   "serviceNotifications": "Notifications",
-  "serviceBorrowBook": "Borrow book",
+  "serviceBorrowBook": "Borrow",
   "serviceBookRoom": "Book room",
-  "serviceOther": "Other services",
+  "serviceOther": "More",
   "serviceProfile": "My profile",
   "signInRequired": "Sign in to see your profile, updates and notifications.",
   "signIn": "Sign in",
+  "homeErrorTitle": "We couldn’t load your home page.",
+  "homeErrorHelp": "Some home information is unavailable right now. You can keep using the app and try again.",
   "tryAgain": "Try again",
   "loading": "Loading…",
   "emptyNews": "There are no updates yet.",
@@ -173,219 +175,287 @@
   "settingsConfirmPassword": "Confirm new password",
   "settingsChangePasswordError": "Could not change password",
   "settingsEmptyAcademic": "Academic information has not been added yet.",
-  "settingsEmptyDocuments": "You have no documents yet."
-  ,"settingsDocumentsLoadError": "Could not load your documents."
-  ,"settingsDocumentDownloadError": "Could not download this document."
-  ,"settingsDocumentPreviewError": "This document could not be opened or shared."
-  ,"settingsTermsBody": "By using the AMT Super App, you agree to use the service responsibly, keep your account information accurate, and protect your login credentials. Information provided through the app should be used only for its intended purpose. We may update these terms when the service changes. Continued use of the app means you accept the current terms."
-  ,"notificationPermissionTitle": "Stay up to date with AMT"
-  ,"notificationPermissionMessage": "Allow notifications to hear about the latest updates and announcements from our association. If you choose not to allow them, you can still read updates in the app, but you may miss timely notices."
-  ,"notificationAllow": "Allow notifications"
-  ,"notificationNotNow": "Not now"
-  ,"notificationPermissionDenied": "Notifications are blocked in your device settings. You can still read association updates in the app."
-  ,"notificationFilterAll": "All"
-  ,"notificationFilterUnread": "Unread"
-  ,"notificationFilterEvents": "Events"
-  ,"notificationToday": "Today"
-  ,"notificationEarlier": "Earlier"
-  ,"notificationMarkRead": "Mark as read"
-  ,"notificationAttachment": "Attachments"
-  ,"notificationOpen": "Open"
-  ,"notificationRetry": "Try again"
-  ,"notificationLoadError": "Could not load notifications. Check your connection and try again."
-  ,"notificationDetailError": "Could not load this notification."
-  ,"notificationEnd": "You’re all caught up."
-  ,"notificationPermissionSyncError": "Could not save your notification preference. Please try again."
-  ,"dateFilterTitle": "Filter by date"
-  ,"dateFilterAll": "All time"
-  ,"dateFilterDay": "Last 24 hours"
-  ,"dateFilterWeek": "Last 7 days"
-  ,"dateFilterMonth": "Last month"
-  ,"dateFilterYear": "Last year"
-  ,"settingsDocumentDownloaded": "Downloaded"
-  ,"settingsDownloadDocument": "Download document"
-  ,"requestHubTitle": "Requests"
-  ,"requestHubDescription": "Choose the type of request you want to make or review."
-  ,"leaveRequestsOption": "Leave requests"
-  ,"leaveRequestsDescription": "Create, view, or manage your leave requests."
-  ,"leaveRequestHistory": "View leave request history"
-  ,"scholarshipOption": "Pre-Scholarship Registration"
-  ,"scholarshipOptionDescription": "Apply for a pre-scholarship and review your registrations."
-  ,"scholarshipRegistrationHistory": "View registration history"
-  ,"requestStatusAll": "All"
-  ,"requestStatusPending": "Pending"
-  ,"requestStatusApproved": "Approved"
-  ,"requestStatusRejected": "Rejected"
-  ,"requestStatusCancelled": "Cancelled"
-  ,"leaveTypeSick": "Sick leave"
-  ,"leaveTypePersonal": "Personal leave"
-  ,"leaveTypeFamilyEmergency": "Family emergency"
-  ,"leaveTypeOther": "Other leave"
-  ,"scholarshipNeedBased": "Need-based scholarship"
-  ,"scholarshipMerit": "Merit scholarship"
-  ,"genderMale": "Male"
-  ,"genderFemale": "Female"
-  ,"genderOther": "Other"
-  ,"myLeaveRequests": "My leave requests"
-  ,"leaveRequestTitle": "Leave request"
-  ,"leaveRequestDetails": "Open leave request details"
-  ,"requestDetails": "Request details"
-  ,"leaveType": "Leave type"
-  ,"selectLeaveType": "Select leave type"
-  ,"startDate": "Start date"
-  ,"endDate": "End date"
-  ,"totalDays": "Total days"
-  ,"reason": "Reason"
-  ,"attachments": "Attachments"
-  ,"optional": "optional"
-  ,"addPhotoOrFile": "Add photo or file"
-  ,"uploading": "Adding attachment…"
-  ,"remove": "Remove"
-  ,"mockUploadNotice": "Attachments are shown in this preview. File upload is not connected yet."
-  ,"photoPermission": "Allow photo library access to attach an image."
-  ,"attachmentFailed": "Could not add this attachment. Please try again."
-  ,"fieldRequired": "This field is required."
-  ,"invalidDate": "Enter a valid date as YYYY-MM-DD."
-  ,"endDateBeforeStart": "End date cannot be before start date."
-  ,"reasonTooShort": "Reason is too short (minimum 10 characters)."
-  ,"reasonTooLong": "Reason must be 500 characters or fewer."
-  ,"validationBanner": "Please check the highlighted fields."
-  ,"requestLoadFailed": "Could not load your requests."
-  ,"requestSubmitFailed": "Could not submit this request."
-  ,"requestCancelFailed": "Could not cancel this request."
-  ,"retry": "Retry"
-  ,"edit": "Edit"
-  ,"saveChanges": "Save changes"
-  ,"submitRequest": "Submit request"
-  ,"newLeaveRequest": "New request"
-  ,"noLeaveRequests": "You have no leave requests yet."
-  ,"scrollForMore": "Scroll to load more"
-  ,"reviewNote": "Reviewer note"
-  ,"cancelRequest": "Cancel request"
-  ,"cancelRequestQuestion": "Cancel this request?"
-  ,"cancelRequestExplanation": "This cannot be undone. You would need to send a new request."
-  ,"yesCancel": "Yes, cancel"
-  ,"keepIt": "Keep it"
-  ,"cancelling": "Cancelling…"
-  ,"progress": "Progress"
-  ,"submitted": "Submitted"
-  ,"waitingForReview": "Waiting for review"
-  ,"waitingForReviewDetail": "You can still edit or cancel"
-  ,"reviewComplete": "Review complete"
-  ,"noReviewComment": "No review note provided."
-  ,"requestNotFound": "Could not find this request."
-  ,"myScholarshipRegistrations": "My registrations"
-  ,"scholarshipRegistration": "Scholarship registration"
-  ,"newScholarshipRegistration": "New registration"
-  ,"noScholarshipRegistrations": "You have no scholarship registrations yet."
-  ,"scholarshipPendingNote": "Your registration is waiting for review. We will notify you when it changes."
-  ,"submittedOn": "Submitted"
-  ,"academicYear": "Academic year"
-  ,"selectAcademicYear": "Select academic year"
-  ,"scholarshipType": "Scholarship type"
-  ,"selectScholarshipType": "Select type"
-  ,"fullName": "Full name"
-  ,"dateOfBirth": "Date of birth"
-  ,"datePlaceholder": "YYYY-MM-DD"
-  ,"gender": "Gender"
-  ,"selectGender": "Select gender"
-  ,"phoneNumber": "Phone number"
-  ,"homeAddress": "Home address"
-  ,"school": "School"
-  ,"schoolName": "School name"
-  ,"gradeLevel": "Grade level"
-  ,"guardian": "Guardian"
-  ,"guardianName": "Guardian name"
-  ,"guardianPhone": "Guardian phone"
-  ,"relationship": "Relationship"
-  ,"family": "Family"
-  ,"monthlyIncome": "Monthly income"
-  ,"dependents": "Dependents"
-  ,"academicAverage": "Academic average"
-  ,"achievements": "Achievements"
-  ,"addAchievement": "Add an achievement"
-  ,"add": "Add"
-  ,"personalStatement": "Personal statement"
-  ,"supportingDocuments": "Supporting documents"
-  ,"aboutYou": "About you"
-  ,"schoolAndFamily": "School and family"
-  ,"statementAndDocuments": "Statement and documents"
-  ,"stepOf": "Step {step} of {total}"
-  ,"back": "Back"
-  ,"next": "Next"
-  ,"submitRegistration": "Submit registration"
-  ,"characters": "characters"
-  ,"minimum": "minimum"
-  ,"statementTooShort": "Statement is too short (minimum 20 characters)."
-  ,"statementTooLong": "Statement must be 1,500 characters or fewer."
-  ,"invalidPhone": "Enter a valid phone number."
-  ,"invalidNonNegativeNumber": "Enter a number greater than or equal to zero."
-  ,"invalidNonNegativeInteger": "Enter a whole number greater than or equal to zero."
-  ,"invalidAcademicAverage": "Enter a value from 0 to 100."
-  ,"range0to100": "0–100"
-  ,"cancel": "Cancel"
-  ,"choosePhoto": "Choose a photo"
-  ,"chooseFile": "Choose a file"
-  ,"attachOptionPrompt": "Select a photo or a document from your device."
-  ,"consentRequired": "Please confirm that the information is accurate."
-  ,"answerRequired": "Please select an answer."
-  ,"documentsRequired": "Upload at least one supporting document."
-  ,"applicationConsent": "I confirm that the information in this application is true and complete."
-  ,"applicantInformation": "Applicant information"
-  ,"familyInformation": "Family information"
-  ,"educationHistory": "Education history"
-  ,"scholarshipInformation": "Scholarship information"
-  ,"khmerName": "Name in Khmer"
-  ,"nationalId": "National ID number"
-  ,"maritalStatus": "Marital status"
-  ,"province": "Province / capital"
-  ,"district": "District / Khan"
-  ,"commune": "Commune / Sangkat"
-  ,"village": "Village"
-  ,"single": "Single"
-  ,"married": "Married"
-  ,"selectOption": "Select an option"
-  ,"otherOption": "Other"
-  ,"addStudentPhoto": "Add student photo"
-  ,"photoAdded": "Student photo uploaded"
-  ,"parents": "Parent information"
-  ,"fatherName": "Father's name"
-  ,"fatherStatus": "Father's status"
-  ,"fatherOccupation": "Father's occupation"
-  ,"fatherPhone": "Father's phone"
-  ,"motherName": "Mother's name"
-  ,"motherStatus": "Mother's status"
-  ,"motherOccupation": "Mother's occupation"
-  ,"motherPhone": "Mother's phone"
-  ,"living": "Living"
-  ,"deceased": "Deceased"
-  ,"unknown": "Unknown"
-  ,"livesWithParent": "Do you live with a parent or guardian?"
-  ,"receivesParentSupport": "Do your parents support your studies?"
-  ,"yes": "Yes"
-  ,"no": "No"
-  ,"familyMembers": "Household members"
-  ,"familyMember": "Member"
-  ,"addFamilyMember": "Add a family member"
-  ,"age": "Age"
-  ,"occupation": "Occupation"
-  ,"schoolType": "School type"
-  ,"publicSchool": "Public"
-  ,"privateSchool": "Private"
-  ,"schoolProvince": "School province"
-  ,"schoolDistrict": "School district"
-  ,"studyProgram": "Current study program"
-  ,"intendedMajor": "Intended major"
-  ,"graduationYear": "Expected graduation year"
-  ,"academicRecords": "Academic records"
-  ,"academicRecord": "Record"
-  ,"addAcademicRecord": "Add an academic record"
-  ,"schoolYear": "School year"
-  ,"subject": "Subject"
-  ,"score": "Score (0–100)"
-  ,"previouslyReceivedScholarship": "Have you received a scholarship before?"
-  ,"maintainAcademicStanding": "Can you maintain the required academic standing?"
-  ,"financialNeed": "Explain your family's financial need"
-  ,"careerGoal": "Study and career goals"
-  ,"pdfOrImageNote": "Accepted files: PDF, JPG, PNG, or WEBP (up to 10 MB each)."
+  "settingsEmptyDocuments": "You have no documents yet.",
+  "settingsDocumentsLoadError": "Could not load your documents.",
+  "settingsDocumentDownloadError": "Could not download this document.",
+  "settingsDocumentPreviewError": "This document could not be opened or shared.",
+  "settingsTermsBody": "By using the AMT Super App, you agree to use the service responsibly, keep your account information accurate, and protect your login credentials. Information provided through the app should be used only for its intended purpose. We may update these terms when the service changes. Continued use of the app means you accept the current terms.",
+  "notificationPermissionTitle": "Stay up to date with AMT",
+  "notificationPermissionMessage": "Allow notifications to hear about the latest updates and announcements from our association. If you choose not to allow them, you can still read updates in the app, but you may miss timely notices.",
+  "notificationAllow": "Allow notifications",
+  "notificationNotNow": "Not now",
+  "notificationPermissionDenied": "Notifications are blocked in your device settings. You can still read association updates in the app.",
+  "notificationFilterAll": "All",
+  "notificationFilterUnread": "Unread",
+  "notificationFilterEvents": "Events",
+  "notificationToday": "Today",
+  "notificationEarlier": "Earlier",
+  "notificationMarkRead": "Mark as read",
+  "notificationAttachment": "Attachments",
+  "notificationOpen": "Open",
+  "notificationRetry": "Try again",
+  "notificationLoadError": "Could not load notifications. Check your connection and try again.",
+  "notificationDetailError": "Could not load this notification.",
+  "notificationEnd": "You’re all caught up.",
+  "notificationPermissionSyncError": "Could not save your notification preference. Please try again.",
+  "dateFilterTitle": "Filter by date",
+  "dateFilterAll": "All time",
+  "dateFilterDay": "Last 24 hours",
+  "dateFilterWeek": "Last 7 days",
+  "dateFilterMonth": "Last month",
+  "dateFilterYear": "Last year",
+  "settingsDocumentDownloaded": "Downloaded",
+  "settingsDownloadDocument": "Download document",
+  "requestHubTitle": "Requests",
+  "requestHubDescription": "Choose the type of request you want to make or review.",
+  "leaveRequestsOption": "Leave requests",
+  "leaveRequestsDescription": "Create, view, or manage your leave requests.",
+  "leaveRequestHistory": "View leave request history",
+  "scholarshipOption": "Pre-Scholarship Registration",
+  "scholarshipOptionDescription": "Apply for a pre-scholarship and review your registrations.",
+  "scholarshipRegistrationHistory": "View registration history",
+  "requestStatusAll": "All",
+  "requestStatusPending": "Pending",
+  "requestStatusApproved": "Approved",
+  "requestStatusRejected": "Rejected",
+  "requestStatusCancelled": "Cancelled",
+  "leaveTypeSick": "Sick leave",
+  "leaveTypePersonal": "Personal leave",
+  "leaveTypeFamilyEmergency": "Family emergency",
+  "leaveTypeOther": "Other leave",
+  "scholarshipNeedBased": "Need-based scholarship",
+  "scholarshipMerit": "Merit scholarship",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "myLeaveRequests": "My leave requests",
+  "leaveRequestTitle": "Leave request",
+  "leaveRequestDetails": "Open leave request details",
+  "requestDetails": "Request details",
+  "leaveType": "Leave type",
+  "selectLeaveType": "Select leave type",
+  "startDate": "Start date",
+  "endDate": "End date",
+  "totalDays": "Total days",
+  "reason": "Reason",
+  "attachments": "Attachments",
+  "optional": "optional",
+  "addPhotoOrFile": "Add photo or file",
+  "uploading": "Adding attachment…",
+  "remove": "Remove",
+  "mockUploadNotice": "Attachments are shown in this preview. File upload is not connected yet.",
+  "photoPermission": "Allow photo library access to attach an image.",
+  "attachmentFailed": "Could not add this attachment. Please try again.",
+  "fieldRequired": "This field is required.",
+  "invalidDate": "Enter a valid date as YYYY-MM-DD.",
+  "endDateBeforeStart": "End date cannot be before start date.",
+  "reasonTooShort": "Reason is too short (minimum 10 characters).",
+  "reasonTooLong": "Reason must be 500 characters or fewer.",
+  "validationBanner": "Please check the highlighted fields.",
+  "requestLoadFailed": "Could not load your requests.",
+  "requestSubmitFailed": "Could not submit this request.",
+  "requestCancelFailed": "Could not cancel this request.",
+  "retry": "Retry",
+  "edit": "Edit",
+  "saveChanges": "Save changes",
+  "submitRequest": "Submit request",
+  "newLeaveRequest": "New request",
+  "noLeaveRequests": "You have no leave requests yet.",
+  "scrollForMore": "Scroll to load more",
+  "reviewNote": "Reviewer note",
+  "cancelRequest": "Cancel request",
+  "cancelRequestQuestion": "Cancel this request?",
+  "cancelRequestExplanation": "This cannot be undone. You would need to send a new request.",
+  "yesCancel": "Yes, cancel",
+  "keepIt": "Keep it",
+  "cancelling": "Cancelling…",
+  "progress": "Progress",
+  "submitted": "Submitted",
+  "waitingForReview": "Waiting for review",
+  "waitingForReviewDetail": "You can still edit or cancel",
+  "reviewComplete": "Review complete",
+  "noReviewComment": "No review note provided.",
+  "requestNotFound": "Could not find this request.",
+  "myScholarshipRegistrations": "My registrations",
+  "scholarshipRegistration": "Scholarship registration",
+  "newScholarshipRegistration": "New registration",
+  "noScholarshipRegistrations": "You have no scholarship registrations yet.",
+  "scholarshipPendingNote": "Your registration is waiting for review. We will notify you when it changes.",
+  "submittedOn": "Submitted",
+  "academicYear": "Academic year",
+  "selectAcademicYear": "Select academic year",
+  "scholarshipType": "Scholarship type",
+  "selectScholarshipType": "Select type",
+  "fullName": "Full name",
+  "dateOfBirth": "Date of birth",
+  "datePlaceholder": "YYYY-MM-DD",
+  "datePickerCancel": "Cancel",
+  "datePickerDone": "Done",
+  "gender": "Gender",
+  "selectGender": "Select gender",
+  "phoneNumber": "Phone number",
+  "homeAddress": "Home address",
+  "school": "School",
+  "schoolName": "School name",
+  "gradeLevel": "Grade level",
+  "guardian": "Guardian",
+  "guardianName": "Guardian name",
+  "guardianPhone": "Guardian phone",
+  "relationship": "Relationship",
+  "family": "Family",
+  "monthlyIncome": "Monthly income",
+  "dependents": "Dependents",
+  "academicAverage": "Academic average",
+  "achievements": "Achievements",
+  "addAchievement": "Add an achievement",
+  "add": "Add",
+  "personalStatement": "Personal statement",
+  "supportingDocuments": "Supporting documents",
+  "aboutYou": "About you",
+  "schoolAndFamily": "School and family",
+  "statementAndDocuments": "Statement and documents",
+  "stepOf": "Step {step} of {total}",
+  "back": "Back",
+  "next": "Next",
+  "submitRegistration": "Submit registration",
+  "characters": "characters",
+  "minimum": "minimum",
+  "statementTooShort": "Statement is too short (minimum 20 characters).",
+  "statementTooLong": "Statement must be 1,500 characters or fewer.",
+  "invalidPhone": "Enter a valid phone number.",
+  "invalidNonNegativeNumber": "Enter a number greater than or equal to zero.",
+  "invalidNonNegativeInteger": "Enter a whole number greater than or equal to zero.",
+  "invalidAcademicAverage": "Enter a value from 0 to 100.",
+  "range0to100": "0–100",
+  "cancel": "Cancel",
+  "choosePhoto": "Choose a photo",
+  "chooseFile": "Choose a file",
+  "attachOptionPrompt": "Select a photo or a document from your device.",
+  "consentRequired": "Please confirm that the information is accurate.",
+  "answerRequired": "Please select an answer.",
+  "documentsRequired": "Upload at least one supporting document.",
+  "applicationConsent": "I confirm that the information in this application is true and complete.",
+  "applicantInformation": "Applicant information",
+  "familyInformation": "Family information",
+  "educationHistory": "Education history",
+  "scholarshipInformation": "Scholarship information",
+  "khmerName": "Name in Khmer",
+  "nationalId": "National ID number",
+  "maritalStatus": "Marital status",
+  "province": "Province / capital",
+  "district": "District / Khan",
+  "commune": "Commune / Sangkat",
+  "village": "Village",
+  "single": "Single",
+  "married": "Married",
+  "selectOption": "Select an option",
+  "otherOption": "Other",
+  "addStudentPhoto": "Add student photo",
+  "photoAdded": "Student photo uploaded",
+  "parents": "Parent information",
+  "fatherName": "Father's name",
+  "fatherStatus": "Father's status",
+  "fatherOccupation": "Father's occupation",
+  "fatherPhone": "Father's phone",
+  "motherName": "Mother's name",
+  "motherStatus": "Mother's status",
+  "motherOccupation": "Mother's occupation",
+  "motherPhone": "Mother's phone",
+  "living": "Living",
+  "deceased": "Deceased",
+  "unknown": "Unknown",
+  "livesWithParent": "Do you live with a parent or guardian?",
+  "receivesParentSupport": "Do your parents support your studies?",
+  "yes": "Yes",
+  "no": "No",
+  "familyMembers": "Household members",
+  "familyMember": "Member",
+  "addFamilyMember": "Add a family member",
+  "age": "Age",
+  "occupation": "Occupation",
+  "schoolType": "School type",
+  "publicSchool": "Public",
+  "privateSchool": "Private",
+  "schoolProvince": "School province",
+  "schoolDistrict": "School district",
+  "studyProgram": "Current study program",
+  "intendedMajor": "Intended major",
+  "graduationYear": "Expected graduation year",
+  "academicRecords": "Academic records",
+  "academicRecord": "Record",
+  "addAcademicRecord": "Add an academic record",
+  "schoolYear": "School year",
+  "subject": "Subject",
+  "score": "Score (0–100)",
+  "previouslyReceivedScholarship": "Have you received a scholarship before?",
+  "maintainAcademicStanding": "Can you maintain the required academic standing?",
+  "financialNeed": "Explain your family's financial need",
+  "careerGoal": "Study and career goals",
+  "pdfOrImageNote": "Accepted files: PDF, JPG, PNG, or WEBP (up to 10 MB each).",
+  "bookingTitle": "Book a meeting room",
+  "bookingStep1": "Step 1 of 3",
+  "bookingChooseRoom": "Choose a room",
+  "bookingSmallRooms": "Small rooms",
+  "bookingLargeRooms": "Large rooms",
+  "bookingUpTo6": "Up to 6 people",
+  "bookingUpTo12": "Up to 12 people",
+  "bookingUpTo": "up to",
+  "bookingLoading": "Loading?",
+  "bookingRetry": "Retry",
+  "bookingNextTime": "Next: date and time",
+  "bookingNextDetails": "Next: your details",
+  "bookingMyBookings": "View my bookings",
+  "bookingSlotAssumption": "1-hour slots ? max 2 hours",
+  "bookingTimeOn": "Time on",
+  "bookingChooseTime": "Choose a time",
+  "bookingPreviousMonth": "Previous month",
+  "bookingNextMonth": "Next month",
+  "bookingDetails": "Your details",
+  "bookingAs": "Booking as",
+  "bookingPeople": "People",
+  "bookingPurpose": "Purpose",
+  "bookingPurposePlaceholder": "What is the meeting for?",
+  "bookingAdminReview": "Your request will be reviewed by an admin.",
+  "bookingRequired": "Enter a purpose of at least 3 characters and choose a time.",
+  "bookingNetworkError": "Could not connect. Please try again.",
+  "bookingSending": "Sending?",
+  "bookingSend": "Send request",
+  "bookingSent": "Request sent",
+  "bookingReviewMessage": "An admin will review your request. Check My bookings to see if it is approved.",
+  "bookingRoom": "Meeting room",
+  "statusPending": "Pending",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "statusCancelled": "Cancelled",
+  "bookingHome": "Back to home",
+  "bookingUpcoming": "Upcoming",
+  "bookingPast": "Past",
+  "bookingCancel": "Cancel booking",
+  "bookingCancelTitle": "Cancel booking?",
+  "bookingCancelConfirm": "Are you sure you want to cancel this request?",
+  "bookingDismiss": "Keep",
+  "bookingAdminNote": "Admin note",
+  "bookingEmpty": "No bookings here yet.",
+  "bookingBookRoom": "+ Book a room",
+  "bookingNoRooms": "No meeting rooms are available right now.",
+  "bookingNoRoomsHelp": "Please try again later or contact the library team.",
+  "bookingStep2": "Step 2 of 3",
+  "bookingStep3": "Step 3 of 3",
+  "bookingDateTime": "Date and time",
+  "bookingPeoplePurpose": "People and purpose",
+  "bookingChange": "Change",
+  "bookingMax": "max",
+  "bookingCapacityHint": "This room fits up to",
+  "bookingWeekdays": "Su,Mo,Tu,We,Th,Fr,Sa",
+  "bookingDate": "Date",
+  "bookingTime": "Time",
+  "bookingNumberOfPeople": "Number of people",
+  "bookingRequestReviewLong": "Your request will be reviewed by an admin. The room is yours once it is approved.",
+  "bookingGoBack": "Go back"
+  ,"bookingIncreasePeople": "Increase attendees"
+  ,"bookingDecreasePeople": "Decrease attendees"
+  ,"bookingCancelRequest": "Cancel request"
+  ,"bookingAvailabilityNote": "You will see which times are free after you choose a date."
+  ,"bookingConflict": "That time is no longer available. Please choose another time."
+  ,"bookingOf": "of"
 }

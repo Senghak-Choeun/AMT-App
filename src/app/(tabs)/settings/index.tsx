@@ -176,7 +176,7 @@ export default function SettingsScreen() {
     ? (profile?.full_name || t.settingsNameUnavailable)
     : (registrationName || profile?.full_name || t.settingsNameUnavailable);
   const loading = Boolean(token && !hasLoadedProfile && !hasRegistrationData && registrationResultToken !== token);
-  const background = darkMode ? '#111827' : '#F8FAFC';
+  const background = darkMode ? '#000000' : '#F8FAFC';
   const primaryText = darkMode ? '#F9FAFB' : '#101828';
   const detailHref = (section: string) => router.push({ pathname: '/(tabs)/settings/[section]', params: { section } });
 
@@ -280,7 +280,7 @@ export default function SettingsScreen() {
             }
           />
           {Platform.OS === 'web' || biometricTypes.length === 0 ? (
-            <Text className="px-3 pb-3 font-khmer text-[11px] text-slate-500">
+            <Text className="px-3 pb-3 font-khmer text-[16px] text-slate-500">
               {t.settingsBiometricNotCompatible}
             </Text>
           ) : null}
@@ -289,7 +289,7 @@ export default function SettingsScreen() {
             label={t.settingsLanguage}
             icon="web"
             onPress={toggleLocale}
-            trailing={<View className="flex-row items-center gap-1"><Text className="font-khmer text-[11px] text-slate-500">{locale === 'kh' ? t.switchToKhmer : t.switchToEnglish}</Text><MaterialCommunityIcons name="chevron-right" size={18} color="#98A2B3" /></View>}
+            trailing={<View className="flex-row items-center gap-1"><Text className="font-khmer text-[16px] text-slate-500">{locale === 'kh' ? t.switchToKhmer : t.switchToEnglish}</Text><MaterialCommunityIcons name="chevron-right" size={18} color="#98A2B3" /></View>}
           />
           <View className="mx-3 border-t border-slate-100" />
           <SettingsRow label={t.settingsChangePassword} icon="lock-outline" onPress={() => detailHref('change-password')} />
@@ -320,14 +320,15 @@ function PressableStyleCard({
   label: string;
   onPress: () => void;
 }) {
+  const darkMode = useAppStore((state) => state.darkMode);
   const colors = status === 'pending'
-    ? ['#FFF7E8', '#FFFDF7'] as const
+    ? darkMode ? ['#292524', '#1C1917'] as const : ['#FFF7E8', '#FFFDF7'] as const
     : status === 'rejected'
-      ? ['#FFF0F0', '#FFFDFD'] as const
-      : ['#E8F3FC', '#F8FBFF'] as const;
+      ? darkMode ? ['#2B1717', '#1F1212'] as const : ['#FFF0F0', '#FFFDFD'] as const
+      : darkMode ? ['#172033', '#111827'] as const : ['#E8F3FC', '#F8FBFF'] as const;
 
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="mt-4 overflow-hidden rounded-2xl border border-[#DCEAF6]">
+    <Pressable accessibilityRole="button" onPress={onPress} className={`mt-4 overflow-hidden rounded-2xl border ${darkMode ? 'border-slate-700' : 'border-[#DCEAF6]'}`}>
       <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="px-4 py-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-full bg-white">
@@ -338,12 +339,12 @@ function PressableStyleCard({
           />
           </View>
           <View className="flex-1">
-            <Text className="font-khmer text-[13px] font-semibold leading-5 text-slate-900">{label}</Text>
+            <Text className="font-khmer text-[16px] font-semibold leading-5 text-slate-900">{label}</Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={20} color="#98A2B3" />
         </View>
         <View className="mt-3 h-10 flex-row items-center justify-center rounded-xl bg-[#1769AA]">
-          <Text className="font-khmer text-[12px] text-white">{status === 'pending' ? 'View status' : 'Verify identity'}</Text>
+          <Text className="font-khmer text-[16px] text-white">{status === 'pending' ? 'View status' : 'Verify identity'}</Text>
         </View>
       </LinearGradient>
     </Pressable>
