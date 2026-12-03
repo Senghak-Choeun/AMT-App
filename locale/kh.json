@@ -58,7 +58,7 @@
   "settingsChangeProfilePhoto": "ប្ដូររូបថតប្រវត្តិរូប",
   "settingsNamePlaceholder": "បញ្ចូលឈ្មោះដូចក្នុងអត្តសញ្ញាណ",
   "settingsPhonePlaceholder": "បញ្ចូលលេខទូរស័ព្ទ 10 ខ្ទង់",
-  "settingsDobPlaceholder": "DD-MM-YYYY",
+  "settingsDobPlaceholder": "YYYY-MM-DD",
   "settingsBirthAddressPlaceholder": "ទម្រង់អាសយដ្ឋាន៖ ផ្លូវ សង្កាត់/ឃុំ ខណ្ឌ/ស្រុក ខេត្ត/រាជធានី",
   "settingsCurrentAddressPlaceholder": "ទម្រង់អាសយដ្ឋាន៖ ផ្លូវ សង្កាត់/ឃុំ ខណ្ឌ/ស្រុក ខេត្ត/រាជធានី",
   "settingsCameraPermissionTitle": "អនុញ្ញាតការចូលប្រើកាមេរ៉ា",
@@ -74,13 +74,13 @@
   "settingsSaveError": "មិនអាចធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូបបានទេ",
   "settingsRequiredName": "សូមបញ្ចូលឈ្មោះ",
   "settingsNameLettersOnly": "ឈ្មោះអាចមានតែអក្សរ និងដកឃ្លា",
-  "settingsPhoneStartZero": "លេខទូរស័ព្ទត្រូវចាប់ផ្តើមដោយលេខ 0",
-  "settingsPhoneMaxLength": "លេខទូរស័ព្ទត្រូវមាន ១០ ខ្ទង់ពិតប្រាកដ",
-  "settingsPhoneExactLength": "លេខទូរស័ព្ទត្រូវមាន ១០ ឬ ១១ ខ្ទង់",
+  "settingsPhoneStartZero": "លេខទូរស័ព្ទត្រូវមាន ៩ ឬ ១០ ខ្ទង់",
+  "settingsPhoneMaxLength": "លេខទូរស័ព្ទត្រូវមាន ៩ ឬ ១០ ខ្ទង់",
+  "settingsPhoneExactLength": "លេខទូរស័ព្ទត្រូវមាន ៩ ឬ ១០ ខ្ទង់",
   "settingsPhoneDigitsOnly": "លេខទូរស័ព្ទអាចមានតែលេខ",
   "settingsAddressRequired": "សូមបញ្ចូលអាសយដ្ឋាន",
   "settingsAddressMaxLength": "អាសយដ្ឋានមិនអាចលើសពី ៣០០ តួអក្សរ",
-  "settingsDobFormat": "សូមប្រើទម្រង់ថ្ងៃ-ខែ-ឆ្នាំ DD-MM-YYYY",
+  "settingsDobFormat": "សូមប្រើទម្រង់ឆ្នាំ-ខែ-ថ្ងៃ YYYY-MM-DD",
   "settingsDobFuture": "ថ្ងៃខែឆ្នាំកំណើតមិនអាចជាថ្ងៃអនាគត",
   "settingsProfileImage": "ជ្រើសរូបប្រវត្តិរូប",
   "settingsUploadProfile": "ដាក់រូបភាព",
@@ -113,7 +113,7 @@
   "authPasswordTooShort": "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួអក្សរ",
   "authRequiredFields": "សូមបំពេញព័ត៌មានទាំងអស់",
   "authPasswordMismatch": "ពាក្យសម្ងាត់មិនដូចគ្នាទេ",
-  "authInvalidPhone": "សូមបញ្ចូលលេខទូរស័ព្ទត្រឹមត្រូវ",
+  "authInvalidPhone": "លេខទូរស័ព្ទត្រូវមាន ៩ ឬ ១០ ខ្ទង់",
   "authSignInFailed": "មិនអាចចូលគណនីបានទេ",
   "authSignUpFailed": "មិនអាចបង្កើតគណនីបានទេ",
   "authGoogleUnavailable": "ការចូលតាម Google មិនទាន់មានទេ",
@@ -150,6 +150,8 @@
   "serviceProfile": "គណនីរបស់ខ្ញុំ",
   "signInRequired": "សូមចូលគណនី ដើម្បីមើលព័ត៌មាន និងការជូនដំណឹងរបស់អ្នក។",
   "signIn": "ចូលគណនី",
+  "homeErrorTitle": "មិនអាចផ្ទុកទំព័រដើមបានទេ។",
+  "homeErrorHelp": "មិនអាចផ្ទុកព័ត៌មានខ្លះៗបានទេ។ អ្នកអាចបន្តប្រើកម្មវិធី ហើយព្យាយាមម្ដងទៀត។",
   "tryAgain": "ព្យាយាមម្ដងទៀត",
   "loading": "កំពុងផ្ទុក…",
   "emptyNews": "មិនទាន់មានព័ត៌មានថ្មីទេ។",
@@ -169,6 +171,24 @@
   "readMore": "អានបន្ថែម",
   "eventDate": "កាលបរិច្ឆេទ",
   "eventLocation": "ទីតាំង",
+  "eventsTitle": "ព្រឹត្តិការណ៍ខាងមុខ",
+  "eventsDescription": "ស្វែងយល់អំពីសកម្មភាពនានាក្នុងសហគមន៍ AMT។",
+  "eventsCount": "ព្រឹត្តិការណ៍ខាងមុខ",
+  "eventsLoading": "កំពុងផ្ទុកព្រឹត្តិការណ៍…",
+  "eventsLoadError": "មិនអាចផ្ទុកព្រឹត្តិការណ៍បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។",
+  "eventsRetry": "ព្យាយាមម្ដងទៀត",
+  "eventsEmptyTitle": "មិនទាន់មានព្រឹត្តិការណ៍ខាងមុខទេ",
+  "eventsEmptyDescription": "ព្រឹត្តិការណ៍ថ្មីរបស់ AMT នឹងបង្ហាញនៅទីនេះនៅពេលប្រកាស។",
+  "eventsSignInTitle": "ចូលគណនីដើម្បីមើលព្រឹត្តិការណ៍",
+  "eventsSignInDescription": "សូមចូលគណនីដើម្បីមើលព្រឹត្តិការណ៍ និងសកម្មភាពសហគមន៍ខាងមុខ។",
+  "eventOpenDetails": "បើកព័ត៌មានលម្អិតព្រឹត្តិការណ៍",
+  "eventsPhotoUnavailable": "មិនអាចបង្ហាញរូបភាពព្រឹត្តិការណ៍បានទេ",
+  "eventCategoryScholarship": "អាហារូបករណ៍",
+  "eventCategoryFundraising": "រៃអង្គាសថវិកា",
+  "eventCategoryWorkshop": "សិក្ខាសាលា",
+  "eventCategoryCeremony": "ពិធី",
+  "eventCategoryAnnouncement": "សេចក្តីប្រកាស",
+  "eventCategoryOther": "សហគមន៍",
   "emptyHighlights": "រឿងរ៉ាវ និងរូបថតសកម្មភាពរបស់ AMT នឹងបង្ហាញនៅទីនេះ។",
   "highlightCommunityTitle": "ពិធីជួបជុំសហគមន៍ AMT",
   "highlightCommunityDescription": "អនុស្សាវរីយ៍មួយពីការជួបជុំសហគមន៍ AMT។",
@@ -177,215 +197,283 @@
   "highlightWellnessTitle": "សកម្មភាពសុខភាពសហគមន៍",
   "highlightWellnessDescription": "និស្សិត AMT ចូលរួមក្នុងការរត់សហគមន៍។",
   "highlightExchangeTitle": "ជំនួបផ្លាស់ប្តូរផ្នែកអប់រំ",
-  "highlightExchangeDescription": "តំណាង AMT ជួបជាមួយដៃគូផ្នែកអប់រំ។"
-  ,"notificationPermissionTitle": "ទទួលព័ត៌មានថ្មីៗពី AMT"
-  ,"notificationPermissionMessage": "អនុញ្ញាតការជូនដំណឹង ដើម្បីទទួលព័ត៌មាន និងសេចក្តីប្រកាសថ្មីៗពីសមាគមរបស់យើង។ ប្រសិនបើអ្នកមិនអនុញ្ញាត អ្នកនៅតែអាចអានព័ត៌មានក្នុងកម្មវិធីបាន ប៉ុន្តែអាចខកខានការជូនដំណឹងទាន់ពេល។"
-  ,"notificationAllow": "អនុញ្ញាតការជូនដំណឹង"
-  ,"notificationNotNow": "មិនមែនពេលនេះទេ"
-  ,"notificationPermissionDenied": "ការជូនដំណឹងត្រូវបានបិទក្នុងការកំណត់ឧបករណ៍របស់អ្នក។ អ្នកនៅតែអាចអានព័ត៌មានសមាគមក្នុងកម្មវិធីបាន។"
-  ,"notificationFilterAll": "ទាំងអស់"
-  ,"notificationFilterUnread": "មិនទាន់អាន"
-  ,"notificationFilterEvents": "ព្រឹត្តិការណ៍"
-  ,"notificationToday": "ថ្ងៃនេះ"
-  ,"notificationEarlier": "មុននេះ"
-  ,"notificationMarkRead": "សម្គាល់ថាបានអាន"
-  ,"notificationAttachment": "ឯកសារភ្ជាប់"
-  ,"notificationOpen": "បើក"
-  ,"notificationRetry": "ព្យាយាមម្ដងទៀត"
-  ,"notificationLoadError": "មិនអាចផ្ទុកការជូនដំណឹងបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។"
-  ,"notificationDetailError": "មិនអាចផ្ទុកការជូនដំណឹងនេះបានទេ។"
-  ,"notificationEnd": "អ្នកបានអានព័ត៌មានថ្មីៗទាំងអស់ហើយ។"
-  ,"notificationPermissionSyncError": "មិនអាចរក្សាទុកការកំណត់ការជូនដំណឹងបានទេ។ សូមព្យាយាមម្ដងទៀត។"
-  ,"dateFilterTitle": "ត្រងតាមកាលបរិច្ឆេទ"
-  ,"dateFilterAll": "គ្រប់ពេល"
-  ,"dateFilterDay": "២៤ ម៉ោងចុងក្រោយ"
-  ,"dateFilterWeek": "៧ ថ្ងៃចុងក្រោយ"
-  ,"dateFilterMonth": "ខែមុន"
-  ,"dateFilterYear": "ឆ្នាំមុន"
-  ,"settingsDocumentDownloaded": "បានទាញយក"
-  ,"settingsDownloadDocument": "ទាញយកឯកសារ"
-  ,"requestHubTitle": "សំណើ"
-  ,"requestHubDescription": "ជ្រើសរើសប្រភេទសំណើដែលអ្នកចង់ដាក់ ឬពិនិត្យ។"
-  ,"leaveRequestsOption": "សំណើសុំច្បាប់"
-  ,"leaveRequestsDescription": "បង្កើត មើល ឬគ្រប់គ្រងសំណើសុំច្បាប់របស់អ្នក។"
-  ,"leaveRequestHistory": "មើលប្រវត្តិសំណើសុច្បាប"
-  ,"scholarshipOption": "ការចុះឈ្មោះអាហារូបករណ៍បឋម"
-  ,"scholarshipOptionDescription": "ដាក់ពាក្យអាហារូបករណ៍បឋម និងពិនិត្យការចុះឈ្មោះរបស់អ្នក។"
-  ,"scholarshipRegistrationHistory": "មើលប្រវត្តិការចុះឈ្មោះ"
-  ,"requestStatusAll": "ទាំងអស់"
-  ,"requestStatusPending": "កំពុងរង់ចាំ"
-  ,"requestStatusApproved": "បានអនុម័ត"
-  ,"requestStatusRejected": "បានបដិសេធ"
-  ,"requestStatusCancelled": "បានលុបចោល"
-  ,"leaveTypeSick": "ការឈប់សម្រាកឈឺ"
-  ,"leaveTypePersonal": "ការឈប់សម្រាកផ្ទាល់ខ្លួន"
-  ,"leaveTypeFamilyEmergency": "គ្រាអាសន្នក្នុងគ្រួសារ"
-  ,"leaveTypeOther": "ការឈប់សម្រាកផ្សេងៗ"
-  ,"scholarshipNeedBased": "អាហារូបករណ៍តាមតម្រូវការ"
-  ,"scholarshipMerit": "អាហារូបករណ៍តាមសមិទ្ធផល"
-  ,"genderMale": "ប្រុស"
-  ,"genderFemale": "ស្រី"
-  ,"genderOther": "ផ្សេងៗ"
-  ,"myLeaveRequests": "សំណើសុំច្បាប់របស់ខ្ញុំ"
-  ,"leaveRequestTitle": "សំណើសុំច្បាប់"
-  ,"leaveRequestDetails": "បើកព័ត៌មានលម្អិតសំណើសុំច្បាប់"
-  ,"requestDetails": "ព័ត៌មានលម្អិតសំណើ"
-  ,"leaveType": "ប្រភេទច្បាប់"
-  ,"selectLeaveType": "ជ្រើសរើសប្រភេទច្បាប់"
-  ,"startDate": "ថ្ងៃចាប់ផ្តើម"
-  ,"endDate": "ថ្ងៃបញ្ចប់"
-  ,"totalDays": "ចំនួនថ្ងៃសរុប"
-  ,"reason": "មូលហេតុ"
-  ,"attachments": "ឯកសារភ្ជាប់"
-  ,"optional": "ជាជម្រើស"
-  ,"addPhotoOrFile": "បន្ថែមរូបថត ឬឯកសារ"
-  ,"uploading": "កំពុងបន្ថែមឯកសារ…"
-  ,"remove": "លុបចេញ"
-  ,"mockUploadNotice": "ឯកសារភ្ជាប់បង្ហាញក្នុងការមើលនេះ។ ការផ្ទុកឯកសារមិនទាន់ភ្ជាប់ទេ។"
-  ,"photoPermission": "សូមអនុញ្ញាតឱ្យចូលប្រើបណ្ណាល័យរូបថត ដើម្បីភ្ជាប់រូបភាព។"
-  ,"attachmentFailed": "មិនអាចបន្ថែមឯកសារភ្ជាប់នេះបានទេ។ សូមព្យាយាមម្តងទៀត។"
-  ,"fieldRequired": "ត្រូវបំពេញវាលនេះ។"
-  ,"invalidDate": "បញ្ចូលកាលបរិច្ឆេទត្រឹមត្រូវជា YYYY-MM-DD។"
-  ,"endDateBeforeStart": "ថ្ងៃបញ្ចប់មិនអាចមុនថ្ងៃចាប់ផ្តើមបានទេ។"
-  ,"reasonTooShort": "មូលហេតុខ្លីពេក (យ៉ាងតិច ១០ តួអក្សរ)។"
-  ,"reasonTooLong": "មូលហេតុត្រូវមានមិនលើស ៥០០ តួអក្សរ។"
-  ,"validationBanner": "សូមពិនិត្យវាលដែលបានបន្លិច។"
-  ,"requestLoadFailed": "មិនអាចផ្ទុកសំណើរបស់អ្នកបានទេ។"
-  ,"requestSubmitFailed": "មិនអាចផ្ញើសំណើនេះបានទេ។"
-  ,"requestCancelFailed": "មិនអាចលុបចោលសំណើនេះបានទេ។"
-  ,"retry": "ព្យាយាមម្តងទៀត"
-  ,"edit": "កែសម្រួល"
-  ,"saveChanges": "រក្សាទុកការផ្លាស់ប្តូរ"
-  ,"submitRequest": "ផ្ញើសំណើ"
-  ,"newLeaveRequest": "សំណើថ្មី"
-  ,"noLeaveRequests": "អ្នកមិនទាន់មានសំណើសុំច្បាប់ទេ។"
-  ,"scrollForMore": "រំកិលដើម្បីផ្ទុកបន្ថែម"
-  ,"reviewNote": "កំណត់ចំណាំអ្នកពិនិត្យ"
-  ,"cancelRequest": "លុបចោលសំណើ"
-  ,"cancelRequestQuestion": "លុបចោលសំណើនេះមែនទេ?"
-  ,"cancelRequestExplanation": "សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។ អ្នកត្រូវផ្ញើសំណើថ្មី។"
-  ,"yesCancel": "បាទ/ចាស លុបចោល"
-  ,"keepIt": "ទុកវា"
-  ,"cancelling": "កំពុងលុបចោល…"
-  ,"progress": "ដំណើរការ"
-  ,"submitted": "បានផ្ញើ"
-  ,"waitingForReview": "កំពុងរង់ចាំការពិនិត្យ"
-  ,"waitingForReviewDetail": "អ្នកនៅតែអាចកែសម្រួល ឬលុបចោលបាន"
-  ,"reviewComplete": "បានពិនិត្យរួចរាល់"
-  ,"noReviewComment": "មិនមានកំណត់ចំណាំពិនិត្យទេ។"
-  ,"requestNotFound": "រកមិនឃើញសំណើនេះទេ។"
-  ,"myScholarshipRegistrations": "ការចុះឈ្មោះរបស់ខ្ញុំ"
-  ,"scholarshipRegistration": "ការចុះឈ្មោះអាហារូបករណ៍"
-  ,"newScholarshipRegistration": "ចុះឈ្មោះថ្មី"
-  ,"noScholarshipRegistrations": "អ្នកមិនទាន់មានការចុះឈ្មោះអាហារូបករណ៍ទេ។"
-  ,"scholarshipPendingNote": "ការចុះឈ្មោះរបស់អ្នកកំពុងរង់ចាំការពិនិត្យ។ យើងនឹងជូនដំណឹងពេលមានការផ្លាស់ប្តូរ។"
-  ,"submittedOn": "បានដាក់ស្នើ"
-  ,"academicYear": "ឆ្នាំសិក្សា"
-  ,"selectAcademicYear": "ជ្រើសរើសឆ្នាំសិក្សា"
-  ,"scholarshipType": "ប្រភេទអាហារូបករណ៍"
-  ,"selectScholarshipType": "ជ្រើសរើសប្រភេទ"
-  ,"fullName": "ឈ្មោះពេញ"
-  ,"dateOfBirth": "ថ្ងៃខែឆ្នាំកំណើត"
-  ,"datePlaceholder": "YYYY-MM-DD"
-  ,"gender": "ភេទ"
-  ,"selectGender": "ជ្រើសរើសភេទ"
-  ,"phoneNumber": "លេខទូរស័ព្ទ"
-  ,"homeAddress": "អាសយដ្ឋានផ្ទះ"
-  ,"school": "សាលារៀន"
-  ,"schoolName": "ឈ្មោះសាលារៀន"
-  ,"gradeLevel": "កម្រិតថ្នាក់"
-  ,"guardian": "អាណាព្យាបាល"
-  ,"guardianName": "ឈ្មោះអាណាព្យាបាល"
-  ,"guardianPhone": "លេខទូរស័ព្ទអាណាព្យាបាល"
-  ,"relationship": "ទំនាក់ទំនង"
-  ,"family": "គ្រួសារ"
-  ,"monthlyIncome": "ចំណូលប្រចាំខែ"
-  ,"dependents": "ចំនួនអ្នកក្នុងបន្ទុក"
-  ,"academicAverage": "មធ្យមភាគសិក្សា"
-  ,"achievements": "សមិទ្ធផល"
-  ,"addAchievement": "បន្ថែមសមិទ្ធផល"
-  ,"add": "បន្ថែម"
-  ,"personalStatement": "សេចក្តីថ្លែងផ្ទាល់ខ្លួន"
-  ,"supportingDocuments": "ឯកសារគាំទ្រ"
-  ,"aboutYou": "អំពីអ្នក"
-  ,"schoolAndFamily": "សាលារៀន និងគ្រួសារ"
-  ,"statementAndDocuments": "សេចក្តីថ្លែង និងឯកសារ"
-  ,"stepOf": "ជំហាន {step} នៃ {total}"
-  ,"back": "ត្រឡប់ក្រោយ"
-  ,"next": "បន្ទាប់"
-  ,"submitRegistration": "ផ្ញើការចុះឈ្មោះ"
-  ,"characters": "តួអក្សរ"
-  ,"minimum": "អប្បបរមា"
-  ,"statementTooShort": "សេចក្តីថ្លែងខ្លីពេក (យ៉ាងតិច ២០ តួអក្សរ)។"
-  ,"statementTooLong": "សេចក្តីថ្លែងត្រូវមានមិនលើស ១៥០០ តួអក្សរ។"
-  ,"invalidPhone": "បញ្ចូលលេខទូរស័ព្ទត្រឹមត្រូវ។"
-  ,"invalidNonNegativeNumber": "បញ្ចូលចំនួនធំជាង ឬស្មើសូន្យ។"
-  ,"invalidNonNegativeInteger": "បញ្ចូលចំនួនគត់ធំជាង ឬស្មើសូន្យ។"
-  ,"invalidAcademicAverage": "បញ្ចូលតម្លៃពី ០ ដល់ ១០០។"
-  ,"range0to100": "០–១០០"
-  ,"cancel": "បោះបង់"
-  ,"choosePhoto": "ជ្រើសរើសរូបថត"
-  ,"chooseFile": "ជ្រើសរើសឯកសារ"
-  ,"attachOptionPrompt": "ជ្រើសរើសរូបថត ឬឯកសារពីឧបករណ៍របស់អ្នក។"
-  ,"consentRequired": "សូមបញ្ជាក់ថាព័ត៌មាននេះត្រឹមត្រូវ។"
-  ,"answerRequired": "សូមជ្រើសរើសចម្លើយ។"
-  ,"documentsRequired": "សូមបញ្ចូលឯកសារគាំទ្រយ៉ាងហោចណាស់មួយ។"
-  ,"applicationConsent": "ខ្ញុំបញ្ជាក់ថាព័ត៌មានក្នុងពាក្យស្នើសុំនេះពិត និងពេញលេញ។"
-  ,"applicantInformation": "ព័ត៌មានអ្នកដាក់ពាក្យ"
-  ,"familyInformation": "ព័ត៌មានគ្រួសារ"
-  ,"educationHistory": "ប្រវត្តិសិក្សា"
-  ,"scholarshipInformation": "ព័ត៌មានអាហារូបករណ៍"
-  ,"khmerName": "ឈ្មោះជាភាសាខ្មែរ"
-  ,"nationalId": "លេខអត្តសញ្ញាណប័ណ្ណ"
-  ,"maritalStatus": "ស្ថានភាពអាពាហ៍ពិពាហ៍"
-  ,"province": "ខេត្ត / រាជធានី"
-  ,"district": "ស្រុក / ខណ្ឌ"
-  ,"commune": "ឃុំ / សង្កាត់"
-  ,"village": "ភូមិ"
-  ,"single": "នៅលីវ"
-  ,"married": "រៀបការ"
-  ,"selectOption": "ជ្រើសរើស"
-  ,"otherOption": "ផ្សេងៗ"
-  ,"addStudentPhoto": "បញ្ចូលរូបថតសិស្ស"
-  ,"photoAdded": "បានបញ្ចូលរូបថតសិស្ស"
-  ,"parents": "ព័ត៌មានឪពុកម្តាយ"
-  ,"fatherName": "ឈ្មោះឪពុក"
-  ,"fatherStatus": "ស្ថានភាពឪពុក"
-  ,"fatherOccupation": "មុខរបរឪពុក"
-  ,"fatherPhone": "លេខទូរស័ព្ទឪពុក"
-  ,"motherName": "ឈ្មោះម្តាយ"
-  ,"motherStatus": "ស្ថានភាពម្តាយ"
-  ,"motherOccupation": "មុខរបរម្តាយ"
-  ,"motherPhone": "លេខទូរស័ព្ទម្តាយ"
-  ,"living": "នៅរស់"
-  ,"deceased": "ទទួលមរណភាព"
-  ,"unknown": "មិនដឹង"
-  ,"livesWithParent": "តើអ្នករស់នៅជាមួយឪពុកម្តាយ ឬអាណាព្យាបាលឬទេ?"
-  ,"receivesParentSupport": "តើឪពុកម្តាយជួយគាំទ្រការសិក្សារបស់អ្នកឬទេ?"
-  ,"yes": "បាទ/ចាស"
-  ,"no": "ទេ"
-  ,"familyMembers": "សមាជិកគ្រួសារ"
-  ,"familyMember": "សមាជិក"
-  ,"addFamilyMember": "បន្ថែមសមាជិកគ្រួសារ"
-  ,"age": "អាយុ"
-  ,"occupation": "មុខរបរ"
-  ,"schoolType": "ប្រភេទសាលា"
-  ,"publicSchool": "រដ្ឋ"
-  ,"privateSchool": "ឯកជន"
-  ,"schoolProvince": "ខេត្តរបស់សាលា"
-  ,"schoolDistrict": "ស្រុករបស់សាលា"
-  ,"studyProgram": "កម្មវិធីសិក្សាបច្ចុប្បន្ន"
-  ,"intendedMajor": "ជំនាញដែលចង់សិក្សា"
-  ,"graduationYear": "ឆ្នាំរំពឹងបញ្ចប់ការសិក្សា"
-  ,"academicRecords": "កំណត់ត្រាលទ្ធផលសិក្សា"
-  ,"academicRecord": "កំណត់ត្រា"
-  ,"addAcademicRecord": "បន្ថែមកំណត់ត្រាសិក្សា"
-  ,"schoolYear": "ឆ្នាំសិក្សា"
-  ,"subject": "មុខវិជ្ជា"
-  ,"score": "ពិន្ទុ (០–១០០)"
-  ,"previouslyReceivedScholarship": "តើអ្នកធ្លាប់ទទួលអាហារូបករណ៍ដែរឬទេ?"
-  ,"maintainAcademicStanding": "តើអ្នកអាចរក្សាលទ្ធផលសិក្សាតាមលក្ខខណ្ឌបានទេ?"
-  ,"financialNeed": "សូមពន្យល់ពីតម្រូវការហិរញ្ញវត្ថុរបស់គ្រួសារ"
-  ,"careerGoal": "គោលដៅសិក្សា និងអាជីព"
-  ,"pdfOrImageNote": "ឯកសារដែលអាចប្រើបាន៖ PDF, JPG, PNG ឬ WEBP (មិនលើស ១០ MB ក្នុងមួយឯកសារ)។"
+  "highlightExchangeDescription": "តំណាង AMT ជួបជាមួយដៃគូផ្នែកអប់រំ។",
+  "notificationPermissionTitle": "ទទួលព័ត៌មានថ្មីៗពី AMT",
+  "notificationPermissionMessage": "អនុញ្ញាតការជូនដំណឹង ដើម្បីទទួលព័ត៌មាន និងសេចក្តីប្រកាសថ្មីៗពីសមាគមរបស់យើង។ ប្រសិនបើអ្នកមិនអនុញ្ញាត អ្នកនៅតែអាចអានព័ត៌មានក្នុងកម្មវិធីបាន ប៉ុន្តែអាចខកខានការជូនដំណឹងទាន់ពេល។",
+  "notificationAllow": "អនុញ្ញាតការជូនដំណឹង",
+  "notificationNotNow": "មិនមែនពេលនេះទេ",
+  "notificationPermissionDenied": "ការជូនដំណឹងត្រូវបានបិទក្នុងការកំណត់ឧបករណ៍របស់អ្នក។ អ្នកនៅតែអាចអានព័ត៌មានសមាគមក្នុងកម្មវិធីបាន។",
+  "notificationFilterAll": "ទាំងអស់",
+  "notificationFilterUnread": "មិនទាន់អាន",
+  "notificationFilterEvents": "ព្រឹត្តិការណ៍",
+  "notificationToday": "ថ្ងៃនេះ",
+  "notificationEarlier": "មុននេះ",
+  "notificationMarkRead": "សម្គាល់ថាបានអាន",
+  "notificationAttachment": "ឯកសារភ្ជាប់",
+  "notificationOpen": "បើក",
+  "notificationRetry": "ព្យាយាមម្ដងទៀត",
+  "notificationLoadError": "មិនអាចផ្ទុកការជូនដំណឹងបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។",
+  "notificationDetailError": "មិនអាចផ្ទុកការជូនដំណឹងនេះបានទេ។",
+  "notificationEnd": "អ្នកបានអានព័ត៌មានថ្មីៗទាំងអស់ហើយ។",
+  "notificationPermissionSyncError": "មិនអាចរក្សាទុកការកំណត់ការជូនដំណឹងបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+  "dateFilterTitle": "ត្រងតាមកាលបរិច្ឆេទ",
+  "dateFilterAll": "គ្រប់ពេល",
+  "dateFilterDay": "២៤ ម៉ោងចុងក្រោយ",
+  "dateFilterWeek": "៧ ថ្ងៃចុងក្រោយ",
+  "dateFilterMonth": "ខែមុន",
+  "dateFilterYear": "ឆ្នាំមុន",
+  "settingsDocumentDownloaded": "បានទាញយក",
+  "settingsDownloadDocument": "ទាញយកឯកសារ",
+  "requestHubTitle": "សំណើ",
+  "requestHubDescription": "ជ្រើសរើសប្រភេទសំណើដែលអ្នកចង់ដាក់ ឬពិនិត្យ។",
+  "leaveRequestsOption": "សំណើសុំច្បាប់",
+  "leaveRequestsDescription": "បង្កើត មើល ឬគ្រប់គ្រងសំណើសុំច្បាប់របស់អ្នក។",
+  "leaveRequestHistory": "មើលប្រវត្តិសំណើសុច្បាប",
+  "scholarshipOption": "ការចុះឈ្មោះអាហារូបករណ៍បឋម",
+  "scholarshipOptionDescription": "ដាក់ពាក្យអាហារូបករណ៍បឋម និងពិនិត្យការចុះឈ្មោះរបស់អ្នក។",
+  "scholarshipRegistrationHistory": "មើលប្រវត្តិការចុះឈ្មោះ",
+  "requestStatusAll": "ទាំងអស់",
+  "requestStatusPending": "កំពុងរង់ចាំ",
+  "requestStatusApproved": "បានអនុម័ត",
+  "requestStatusRejected": "បានបដិសេធ",
+  "requestStatusCancelled": "បានលុបចោល",
+  "leaveTypeSick": "ការឈប់សម្រាកឈឺ",
+  "leaveTypePersonal": "ការឈប់សម្រាកផ្ទាល់ខ្លួន",
+  "leaveTypeFamilyEmergency": "គ្រាអាសន្នក្នុងគ្រួសារ",
+  "leaveTypeOther": "ការឈប់សម្រាកផ្សេងៗ",
+  "scholarshipNeedBased": "អាហារូបករណ៍តាមតម្រូវការ",
+  "scholarshipMerit": "អាហារូបករណ៍តាមសមិទ្ធផល",
+  "genderMale": "ប្រុស",
+  "genderFemale": "ស្រី",
+  "genderOther": "ផ្សេងៗ",
+  "myLeaveRequests": "សំណើសុំច្បាប់របស់ខ្ញុំ",
+  "leaveRequestTitle": "សំណើសុំច្បាប់",
+  "leaveRequestDetails": "បើកព័ត៌មានលម្អិតសំណើសុំច្បាប់",
+  "requestDetails": "ព័ត៌មានលម្អិតសំណើ",
+  "leaveType": "ប្រភេទច្បាប់",
+  "selectLeaveType": "ជ្រើសរើសប្រភេទច្បាប់",
+  "startDate": "ថ្ងៃចាប់ផ្តើម",
+  "endDate": "ថ្ងៃបញ្ចប់",
+  "totalDays": "ចំនួនថ្ងៃសរុប",
+  "reason": "មូលហេតុ",
+  "attachments": "ឯកសារភ្ជាប់",
+  "optional": "ជាជម្រើស",
+  "addPhotoOrFile": "បន្ថែមរូបថត ឬឯកសារ",
+  "uploading": "កំពុងបន្ថែមឯកសារ…",
+  "remove": "លុបចេញ",
+  "mockUploadNotice": "ឯកសារភ្ជាប់បង្ហាញក្នុងការមើលនេះ។ ការផ្ទុកឯកសារមិនទាន់ភ្ជាប់ទេ។",
+  "photoPermission": "សូមអនុញ្ញាតឱ្យចូលប្រើបណ្ណាល័យរូបថត ដើម្បីភ្ជាប់រូបភាព។",
+  "attachmentFailed": "មិនអាចបន្ថែមឯកសារភ្ជាប់នេះបានទេ។ សូមព្យាយាមម្តងទៀត។",
+  "fieldRequired": "ត្រូវបំពេញវាលនេះ។",
+  "invalidDate": "បញ្ចូលកាលបរិច្ឆេទត្រឹមត្រូវជា YYYY-MM-DD។",
+  "endDateBeforeStart": "ថ្ងៃបញ្ចប់មិនអាចមុនថ្ងៃចាប់ផ្តើមបានទេ។",
+  "reasonTooShort": "មូលហេតុខ្លីពេក (យ៉ាងតិច ១០ តួអក្សរ)។",
+  "reasonTooLong": "មូលហេតុត្រូវមានមិនលើស ៥០០ តួអក្សរ។",
+  "validationBanner": "សូមពិនិត្យវាលដែលបានបន្លិច។",
+  "requestLoadFailed": "មិនអាចផ្ទុកសំណើរបស់អ្នកបានទេ។",
+  "requestSubmitFailed": "មិនអាចផ្ញើសំណើនេះបានទេ។",
+  "requestCancelFailed": "មិនអាចលុបចោលសំណើនេះបានទេ។",
+  "retry": "ព្យាយាមម្តងទៀត",
+  "edit": "កែសម្រួល",
+  "saveChanges": "រក្សាទុកការផ្លាស់ប្តូរ",
+  "submitRequest": "ផ្ញើសំណើ",
+  "newLeaveRequest": "សំណើថ្មី",
+  "noLeaveRequests": "អ្នកមិនទាន់មានសំណើសុំច្បាប់ទេ។",
+  "scrollForMore": "រំកិលដើម្បីផ្ទុកបន្ថែម",
+  "reviewNote": "កំណត់ចំណាំអ្នកពិនិត្យ",
+  "cancelRequest": "លុបចោលសំណើ",
+  "cancelRequestQuestion": "លុបចោលសំណើនេះមែនទេ?",
+  "cancelRequestExplanation": "សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។ អ្នកត្រូវផ្ញើសំណើថ្មី។",
+  "yesCancel": "បាទ/ចាស លុបចោល",
+  "keepIt": "ទុកវា",
+  "cancelling": "កំពុងលុបចោល…",
+  "progress": "ដំណើរការ",
+  "submitted": "បានផ្ញើ",
+  "waitingForReview": "កំពុងរង់ចាំការពិនិត្យ",
+  "waitingForReviewDetail": "អ្នកនៅតែអាចកែសម្រួល ឬលុបចោលបាន",
+  "reviewComplete": "បានពិនិត្យរួចរាល់",
+  "noReviewComment": "មិនមានកំណត់ចំណាំពិនិត្យទេ។",
+  "requestNotFound": "រកមិនឃើញសំណើនេះទេ។",
+  "myScholarshipRegistrations": "ការចុះឈ្មោះរបស់ខ្ញុំ",
+  "scholarshipRegistration": "ការចុះឈ្មោះអាហារូបករណ៍",
+  "newScholarshipRegistration": "ចុះឈ្មោះថ្មី",
+  "noScholarshipRegistrations": "អ្នកមិនទាន់មានការចុះឈ្មោះអាហារូបករណ៍ទេ។",
+  "scholarshipPendingNote": "ការចុះឈ្មោះរបស់អ្នកកំពុងរង់ចាំការពិនិត្យ។ យើងនឹងជូនដំណឹងពេលមានការផ្លាស់ប្តូរ។",
+  "submittedOn": "បានដាក់ស្នើ",
+  "academicYear": "ឆ្នាំសិក្សា",
+  "selectAcademicYear": "ជ្រើសរើសឆ្នាំសិក្សា",
+  "scholarshipType": "ប្រភេទអាហារូបករណ៍",
+  "selectScholarshipType": "ជ្រើសរើសប្រភេទ",
+  "fullName": "ឈ្មោះពេញ",
+  "dateOfBirth": "ថ្ងៃខែឆ្នាំកំណើត",
+  "datePlaceholder": "YYYY-MM-DD",
+  "datePickerCancel": "បោះបង់",
+  "datePickerDone": "រួចរាល់",
+  "gender": "ភេទ",
+  "selectGender": "ជ្រើសរើសភេទ",
+  "phoneNumber": "លេខទូរស័ព្ទ",
+  "homeAddress": "អាសយដ្ឋានផ្ទះ",
+  "school": "សាលារៀន",
+  "schoolName": "ឈ្មោះសាលារៀន",
+  "gradeLevel": "កម្រិតថ្នាក់",
+  "guardian": "អាណាព្យាបាល",
+  "guardianName": "ឈ្មោះអាណាព្យាបាល",
+  "guardianPhone": "លេខទូរស័ព្ទអាណាព្យាបាល",
+  "relationship": "ទំនាក់ទំនង",
+  "family": "គ្រួសារ",
+  "monthlyIncome": "ចំណូលប្រចាំខែ",
+  "dependents": "ចំនួនអ្នកក្នុងបន្ទុក",
+  "academicAverage": "មធ្យមភាគសិក្សា",
+  "achievements": "សមិទ្ធផល",
+  "addAchievement": "បន្ថែមសមិទ្ធផល",
+  "add": "បន្ថែម",
+  "personalStatement": "សេចក្តីថ្លែងផ្ទាល់ខ្លួន",
+  "supportingDocuments": "ឯកសារគាំទ្រ",
+  "aboutYou": "អំពីអ្នក",
+  "schoolAndFamily": "សាលារៀន និងគ្រួសារ",
+  "statementAndDocuments": "សេចក្តីថ្លែង និងឯកសារ",
+  "stepOf": "ជំហាន {step} នៃ {total}",
+  "back": "ត្រឡប់ក្រោយ",
+  "next": "បន្ទាប់",
+  "submitRegistration": "ផ្ញើការចុះឈ្មោះ",
+  "characters": "តួអក្សរ",
+  "minimum": "អប្បបរមា",
+  "statementTooShort": "សេចក្តីថ្លែងខ្លីពេក (យ៉ាងតិច ២០ តួអក្សរ)។",
+  "statementTooLong": "សេចក្តីថ្លែងត្រូវមានមិនលើស ១៥០០ តួអក្សរ។",
+  "invalidPhone": "បញ្ចូលលេខទូរស័ព្ទត្រឹមត្រូវ។",
+  "invalidNonNegativeNumber": "បញ្ចូលចំនួនធំជាង ឬស្មើសូន្យ។",
+  "invalidNonNegativeInteger": "បញ្ចូលចំនួនគត់ធំជាង ឬស្មើសូន្យ។",
+  "invalidAcademicAverage": "បញ្ចូលតម្លៃពី ០ ដល់ ១០០។",
+  "range0to100": "០–១០០",
+  "cancel": "បោះបង់",
+  "choosePhoto": "ជ្រើសរើសរូបថត",
+  "chooseFile": "ជ្រើសរើសឯកសារ",
+  "attachOptionPrompt": "ជ្រើសរើសរូបថត ឬឯកសារពីឧបករណ៍របស់អ្នក។",
+  "consentRequired": "សូមបញ្ជាក់ថាព័ត៌មាននេះត្រឹមត្រូវ។",
+  "answerRequired": "សូមជ្រើសរើសចម្លើយ។",
+  "documentsRequired": "សូមបញ្ចូលឯកសារគាំទ្រយ៉ាងហោចណាស់មួយ។",
+  "applicationConsent": "ខ្ញុំបញ្ជាក់ថាព័ត៌មានក្នុងពាក្យស្នើសុំនេះពិត និងពេញលេញ។",
+  "applicantInformation": "ព័ត៌មានអ្នកដាក់ពាក្យ",
+  "familyInformation": "ព័ត៌មានគ្រួសារ",
+  "educationHistory": "ប្រវត្តិសិក្សា",
+  "scholarshipInformation": "ព័ត៌មានអាហារូបករណ៍",
+  "khmerName": "ឈ្មោះជាភាសាខ្មែរ",
+  "nationalId": "លេខអត្តសញ្ញាណប័ណ្ណ",
+  "maritalStatus": "ស្ថានភាពអាពាហ៍ពិពាហ៍",
+  "province": "ខេត្ត / រាជធានី",
+  "district": "ស្រុក / ខណ្ឌ",
+  "commune": "ឃុំ / សង្កាត់",
+  "village": "ភូមិ",
+  "single": "នៅលីវ",
+  "married": "រៀបការ",
+  "selectOption": "ជ្រើសរើស",
+  "otherOption": "ផ្សេងៗ",
+  "addStudentPhoto": "បញ្ចូលរូបថតសិស្ស",
+  "photoAdded": "បានបញ្ចូលរូបថតសិស្ស",
+  "parents": "ព័ត៌មានឪពុកម្តាយ",
+  "fatherName": "ឈ្មោះឪពុក",
+  "fatherStatus": "ស្ថានភាពឪពុក",
+  "fatherOccupation": "មុខរបរឪពុក",
+  "fatherPhone": "លេខទូរស័ព្ទឪពុក",
+  "motherName": "ឈ្មោះម្តាយ",
+  "motherStatus": "ស្ថានភាពម្តាយ",
+  "motherOccupation": "មុខរបរម្តាយ",
+  "motherPhone": "លេខទូរស័ព្ទម្តាយ",
+  "living": "នៅរស់",
+  "deceased": "ទទួលមរណភាព",
+  "unknown": "មិនដឹង",
+  "livesWithParent": "តើអ្នករស់នៅជាមួយឪពុកម្តាយ ឬអាណាព្យាបាលឬទេ?",
+  "receivesParentSupport": "តើឪពុកម្តាយជួយគាំទ្រការសិក្សារបស់អ្នកឬទេ?",
+  "yes": "បាទ/ចាស",
+  "no": "ទេ",
+  "familyMembers": "សមាជិកគ្រួសារ",
+  "familyMember": "សមាជិក",
+  "addFamilyMember": "បន្ថែមសមាជិកគ្រួសារ",
+  "age": "អាយុ",
+  "occupation": "មុខរបរ",
+  "schoolType": "ប្រភេទសាលា",
+  "publicSchool": "រដ្ឋ",
+  "privateSchool": "ឯកជន",
+  "schoolProvince": "ខេត្តរបស់សាលា",
+  "schoolDistrict": "ស្រុករបស់សាលា",
+  "studyProgram": "កម្មវិធីសិក្សាបច្ចុប្បន្ន",
+  "intendedMajor": "ជំនាញដែលចង់សិក្សា",
+  "graduationYear": "ឆ្នាំរំពឹងបញ្ចប់ការសិក្សា",
+  "academicRecords": "កំណត់ត្រាលទ្ធផលសិក្សា",
+  "academicRecord": "កំណត់ត្រា",
+  "addAcademicRecord": "បន្ថែមកំណត់ត្រាសិក្សា",
+  "schoolYear": "ឆ្នាំសិក្សា",
+  "subject": "មុខវិជ្ជា",
+  "score": "ពិន្ទុ (០–១០០)",
+  "previouslyReceivedScholarship": "តើអ្នកធ្លាប់ទទួលអាហារូបករណ៍ដែរឬទេ?",
+  "maintainAcademicStanding": "តើអ្នកអាចរក្សាលទ្ធផលសិក្សាតាមលក្ខខណ្ឌបានទេ?",
+  "financialNeed": "សូមពន្យល់ពីតម្រូវការហិរញ្ញវត្ថុរបស់គ្រួសារ",
+  "careerGoal": "គោលដៅសិក្សា និងអាជីព",
+  "pdfOrImageNote": "ឯកសារដែលអាចប្រើបាន៖ PDF, JPG, PNG ឬ WEBP (មិនលើស ១០ MB ក្នុងមួយឯកសារ)។",
+  "bookingTitle": "កក់បន្ទប់ប្រជុំ",
+  "bookingStep1": "ជំហានទី ១ ក្នុង ៣",
+  "bookingChooseRoom": "ជ្រើសរើសបន្ទប់",
+  "bookingSmallRooms": "បន្ទប់តូច",
+  "bookingLargeRooms": "បន្ទប់ធំ",
+  "bookingUpTo6": "អាចដាក់បាន ៦ នាក់",
+  "bookingUpTo12": "អាចដាក់បាន ១២ នាក់",
+  "bookingUpTo": "អាចដាក់បាន",
+  "bookingLoading": "កំពុងផ្ទុក...",
+  "bookingRetry": "ព្យាយាមម្ដងទៀត",
+  "bookingNextTime": "បន្ទាប់៖ កាលបរិច្ឆេទ និងម៉ោង",
+  "bookingNextDetails": "បន្ទាប់៖ ព័ត៌មានលម្អិត",
+  "bookingMyBookings": "ការកក់របស់ខ្ញុំ",
+  "bookingSlotAssumption": "ចន្លោះ ១ ម៉ោង · អតិបរមា ២ ម៉ោង",
+  "bookingTimeOn": "ម៉ោងនៅ",
+  "bookingChooseTime": "ជ្រើសរើសម៉ោង",
+  "bookingPreviousMonth": "ខែមុន",
+  "bookingNextMonth": "ខែបន្ទាប់",
+  "bookingDetails": "ព័ត៌មានលម្អិត",
+  "bookingAs": "កក់ដោយ",
+  "bookingPeople": "ចំនួនអ្នកចូលរួម",
+  "bookingPurpose": "គោលបំណង",
+  "bookingPurposePlaceholder": "តើការប្រជុំនេះសម្រាប់អ្វី?",
+  "bookingAdminReview": "សំណើរបស់អ្នកនឹងត្រូវបានពិនិត្យដោយអ្នកគ្រប់គ្រង។",
+  "bookingRequired": "សូមបញ្ចូលគោលបំណងយ៉ាងតិច ៣ តួអក្សរ និងជ្រើសរើសម៉ោង។",
+  "bookingNetworkError": "មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ។ សូមព្យាយាមម្ដងទៀត។",
+  "bookingSending": "កំពុងផ្ញើ...",
+  "bookingSend": "ផ្ញើសំណើ",
+  "bookingSent": "បានផ្ញើសំណើ",
+  "bookingReviewMessage": "អ្នកគ្រប់គ្រងនឹងពិនិត្យសំណើរបស់អ្នក។ សូមពិនិត្យមើលស្ថានភាពក្នុងការកក់របស់ខ្ញុំ។",
+  "bookingRoom": "បន្ទប់ប្រជុំ",
+  "statusPending": "កំពុងរង់ចាំ",
+  "statusApproved": "បានអនុម័ត",
+  "statusRejected": "បានបដិសេធ",
+  "statusCancelled": "បានលុបចោល",
+  "bookingHome": "ត្រឡប់ទៅទំព័រដើម",
+  "bookingUpcoming": "ខាងមុខ",
+  "bookingPast": "កន្លងមក",
+  "bookingCancel": "លុបចោលការកក់",
+  "bookingCancelTitle": "លុបចោលការកក់ឬ?",
+  "bookingCancelConfirm": "តើអ្នកប្រាកដថាចង់លុបចោលសំណើនេះឬ?",
+  "bookingDismiss": "រក្សាទុក",
+  "bookingAdminNote": "កំណត់ចំណាំអ្នកគ្រប់គ្រង",
+  "bookingEmpty": "មិនទាន់មានការកក់នៅទីនេះទេ។",
+  "bookingBookRoom": "+ កក់បន្ទប់",
+  "bookingNoRooms": "មិនមានបន្ទប់ប្រជុំទំនេរទេនៅពេលនេះ។",
+  "bookingNoRoomsHelp": "សូមព្យាយាមម្ដងទៀតពេលក្រោយ ឬទាក់ទងក្រុមការងារបណ្ណាល័យ។",
+  "bookingStep2": "ជំហានទី ២ ក្នុង ៣",
+  "bookingStep3": "ជំហានទី ៣ ក្នុង ៣",
+  "bookingDateTime": "កាលបរិច្ឆេទ និងម៉ោង",
+  "bookingPeoplePurpose": "ចំនួនមនុស្ស និងគោលបំណង",
+  "bookingChange": "ផ្លាស់ប្ដូរ",
+  "bookingMax": "អតិបរមា",
+  "bookingCapacityHint": "បន្ទប់នេះអាចដាក់បានរហូតដល់",
+  "bookingWeekdays": "អា,ច,អ,ព,ព្រ,សុ,ស",
+  "bookingDate": "កាលបរិច្ឆេទ",
+  "bookingTime": "ម៉ោង",
+  "bookingNumberOfPeople": "ចំនួនមនុស្ស",
+  "bookingRequestReviewLong": "សំណើរបស់អ្នកនឹងត្រូវបានពិនិត្យដោយអ្នកគ្រប់គ្រង។ អ្នកអាចប្រើបន្ទប់បានបន្ទាប់ពីសំណើត្រូវបានអនុម័ត។",
+  "bookingGoBack": "ត្រឡប់ក្រោយ"
+  ,"bookingIncreasePeople": "បន្ថែមចំនួនអ្នកចូលរួម"
+  ,"bookingDecreasePeople": "បន្ថយចំនួនអ្នកចូលរួម"
+  ,"bookingCancelRequest": "លុបចោលសំណើ"
+  ,"bookingAvailabilityNote": "អ្នកនឹងឃើញម៉ោងទំនេរ បន្ទាប់ពីជ្រើសរើសកាលបរិច្ឆេទ។"
+  ,"bookingConflict": "ម៉ោងនេះមិនទំនេរទៀតទេ។ សូមជ្រើសរើសម៉ោងផ្សេង។"
+  ,"bookingOf": "ក្នុងចំណោម"
 }

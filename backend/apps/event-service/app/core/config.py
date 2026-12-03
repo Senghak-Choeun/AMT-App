@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
     UPLOAD_DIR: str = "uploads"
-    PUBLIC_BASE_URL: str = "http://localhost:4000/events"  # gateway URL + route prefix
+    PUBLIC_BASE_URL: str = "http://localhost:4000/event"  # gateway URL + route prefix
     MAX_IMAGE_MB: int = 5
     MAX_IMAGES_PER_EVENT: int = 10
     CACHE_TTL_LIST: int = 30      # seconds

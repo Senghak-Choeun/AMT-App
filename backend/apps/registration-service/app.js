@@ -11,8 +11,8 @@ app.use(cors());
 app.post('/register', async (req, res) => {
   const { name, emailid, pass, mobile, role } = req.body;
   if (!name || !emailid || !pass || !mobile) return res.status(400).json({ message: 'Please provide all required fields: name, emailid, pass, mobile' });
-  if (!/^0\d{9,10}$/.test(String(mobile))) {
-    return res.status(400).json({ message: 'Phone number must contain 10 or 11 digits' });
+  if (!/^\d{9,10}$/.test(String(mobile))) {
+    return res.status(400).json({ message: 'Phone number must contain 9 or 10 digits' });
   }
 
   try {

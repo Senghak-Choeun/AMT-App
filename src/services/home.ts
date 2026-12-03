@@ -39,9 +39,10 @@ export async function getHomeScreenData(token: string) {
     getUnreadNotificationCount(token),
   ]);
 
-  if (profileResult.status === 'rejected') throw profileResult.reason;
-
   const errors: string[] = [];
+  if (profileResult.status === 'rejected') {
+    errors.push(profileResult.reason instanceof Error ? profileResult.reason.message : 'Unable to load profile');
+  }
   if (eventsResult.status === 'rejected') {
     errors.push(eventsResult.reason instanceof Error ? eventsResult.reason.message : 'Unable to load events');
   }
@@ -54,12 +55,16 @@ export async function getHomeScreenData(token: string) {
   }
 
   return {
-    profile: profileResult.value,
+    profile: profileResult.status === 'fulfilled' ? profileResult.value : null,
     events: eventsResult.status === 'fulfilled' ? eventsResult.value : [],
     unreadCount: notificationsResult.status === 'fulfilled'
       ? notificationsResult.value.unreadCount
       : null,
     errors,
+    allRequestsFailed:
+      profileResult.status === 'rejected' &&
+      eventsResult.status === 'rejected' &&
+      notificationsResult.status === 'rejected',
   };
 }
 

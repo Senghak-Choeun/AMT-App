@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HomeHeader } from '@/components/home/HomeHeader';
@@ -10,39 +10,43 @@ import { useHomeScreenData } from '@/hooks/useHomeScreenData';
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { RequestsHubContent } from '@/components/requests/RequestsHubContent';
+import { AppText } from '@/components/AppText';
 
 export default function ServicesScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ hub?: string | string[] }>();
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const token = useAppStore((state) => state.token);
   const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const copy = getTranslations(locale);
   const { data } = useHomeScreenData(token);
   const horizontalPadding = 16;
-  const columnGap = 10;
+  const columnGap = 8;
   const [gridWidth, setGridWidth] = useState(0);
   const [showHubFromServices, setShowHubFromServices] = useState(false);
   const cardWidth = gridWidth > 0
-    ? Math.max(0, (gridWidth - columnGap * 2 - 6) / 3)
-    : '30%';
+    ? Math.max(0, (gridWidth - columnGap * 3) / 4)
+    : '23%';
 
   function openService(key: string) {
-    if (key === 'requests') setShowHubFromServices(true);
+    if (key === 'events') router.push('/events');
+    else if (key === 'requests') setShowHubFromServices(true);
+    else if (key === 'book-room') router.push('/my-bookings' as never);
   }
 
   const openedFromHome = params.hub === 'requests';
   if (openedFromHome || showHubFromServices) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#F4F6FA' }} edges={['top']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#F4F6FA' }} edges={['top']}>
         <RequestsHubContent onBack={() => { if (openedFromHome) router.back(); else setShowHubFromServices(false); }} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#FFFFFF' }} edges={['top']}>
       <HomeHeader
         unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
@@ -55,12 +59,12 @@ export default function ServicesScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: horizontalPadding, paddingTop: 16, paddingBottom: 24 }}
       >
-        <Text className="font-khmer" style={{ color: '#17212B', fontSize: 21, lineHeight: 29, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>
+        <AppText role="screenTitle" style={{ color: darkMode ? '#F9FAFB' : '#111827' }}>
           {copy.allServices}
-        </Text>
-        <Text className="mt-1 font-khmer" style={{ color: '#697586', fontSize: 13, lineHeight: 19, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>
+        </AppText>
+        <AppText role="body" style={{ marginTop: 4, color: darkMode ? '#9CA3AF' : '#667085' }}>
           {copy.servicesDescription}
-        </Text>
+        </AppText>
         <View
           onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}
           style={{
@@ -71,7 +75,7 @@ export default function ServicesScreen() {
             flexWrap: 'wrap',
             justifyContent: 'flex-start',
             columnGap,
-            rowGap: 12,
+            rowGap: 16,
           }}
         >
           {homeServiceCatalog.map((service) => (
@@ -79,19 +83,21 @@ export default function ServicesScreen() {
               key={service.key}
               accessibilityRole="button"
               accessibilityLabel={copy[service.labelKey]}
+              accessibilityState={{ disabled: !service.enabled }}
               onPress={() => openService(service.key)}
-              disabled={service.key !== 'requests'}
+              disabled={!service.enabled}
               style={{
                 width: cardWidth,
-                aspectRatio: 1.45,
+                minHeight: 116,
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: 14,
                 borderWidth: 1,
-                borderColor: '#E8EDF3',
-                backgroundColor: '#FFFFFF',
+                borderColor: darkMode ? '#27272A' : '#E8EDF3',
+                backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                 paddingHorizontal: 6,
                 paddingVertical: 7,
+                opacity: service.enabled ? 1 : 0.42,
                 shadowColor: '#17212B',
                 shadowOpacity: 0.04,
                 shadowRadius: 4,
@@ -101,8 +107,8 @@ export default function ServicesScreen() {
             >
               <View
                 style={{
-                  width: 34,
-                  height: 34,
+                  width: 54,
+                  height: 54,
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 10,
@@ -111,13 +117,14 @@ export default function ServicesScreen() {
               >
                 <ServiceIcon name={service.icon} color="#FFFFFF" size={19} />
               </View>
-              <Text
+              <AppText
+                role="serviceLabel"
                 numberOfLines={2}
-                className="font-khmer"
-                style={{ marginTop: 5, color: '#344054', fontSize: 10, lineHeight: 15, textAlign: 'center' }}
+                ellipsizeMode="tail"
+                style={{ marginTop: 8, minHeight: 36, color: darkMode ? '#F9FAFB' : '#344054', textAlign: 'center' }}
               >
                 {copy[service.labelKey]}
-              </Text>
+              </AppText>
             </Pressable>
           ))}
         </View>

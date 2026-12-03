@@ -12,6 +12,7 @@
 **/dist/
 **/wheels/
 **/*.egg-info
+apps/event-service/uploads/events/demo-event.jpg
 
 # Virtual environments & System/IDE files
 **/.venv

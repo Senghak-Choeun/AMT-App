@@ -1,3 +1,4 @@
+import type { LeaveRequest, ListQuery, ScholarshipRegistration, ScholarshipRegistrationPayload } from '@/features/requests/requestTypes';
 
 export type HomeNewsItem = {
   id: string;
@@ -87,6 +88,25 @@ export type ChangePasswordPayload = {
   currentPassword: string;
   newPassword: string;
 };
+export type ChangePasswordResponse = { message: string };
+export type ForgotPasswordPayload = { emailid: string };
+export type ForgotPasswordResponse = { message: string };
+export type DocumentAsset = { uri: string; name: string; mimeType?: string | null; file?: Blob };
+export type NotificationListQuery = { skip?: number; limit?: number; type?: string; read?: boolean; since?: string };
+export type HomeScreenData = { profile: MemberProfile; events: HomeEvent[]; unreadCount: number };
+export type { LeaveRequest, ListQuery, ScholarshipRegistration, ScholarshipRegistrationPayload };
+
+export type ChangePasswordResponse = {
+  message: string;
+};
+
+export type ForgotPasswordPayload = {
+  emailid: string;
+};
+
+export type ForgotPasswordResponse = {
+  message: string;
+};
 
 export type MemberDocument = {
   id: string;
@@ -117,6 +137,20 @@ export type HomeEvent = {
   updated_at: string;
 };
 
+export type HomeScreenData = {
+  profile: MemberProfile;
+  events: HomeEvent[];
+  unreadCount: number | null;
+  errors: string[];
+};
+
+export type DocumentAsset = {
+  uri: string;
+  name: string;
+  mimeType: string;
+  size?: number;
+};
+
 export type UnreadNotificationCount = {
   unreadCount: number;
 };
@@ -138,4 +172,12 @@ export type NotificationPreference = {
   userId: string;
   inAppEnabled: boolean;
   mutedTypes: string[];
+};
+
+export type NotificationListQuery = {
+  skip?: number;
+  limit?: number;
+  type?: string;
+  since?: string;
+  read?: boolean;
 };

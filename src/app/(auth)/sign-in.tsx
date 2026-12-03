@@ -24,6 +24,7 @@ import {
 
 export default function SignIn() {
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const t = getTranslations(locale);
   const token = useAppStore((state) => state.token);
@@ -158,7 +159,7 @@ export default function SignIn() {
   return (
     <SafeAreaView
       edges={['top', 'right', 'bottom', 'left']}
-      style={{ flex: 1, backgroundColor: '#FAFAFA' }}
+      style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#FAFAFA' }}
     >
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -265,19 +266,19 @@ export default function SignIn() {
 
       <Modal animationType="fade" transparent visible={showNotificationPrompt} onRequestClose={() => undefined}>
         <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(15, 23, 42, 0.45)', padding: 24 }}>
-          <View style={{ borderRadius: 24, backgroundColor: '#FFFFFF', padding: 22 }}>
-            <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: '#EAF3FC', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ borderRadius: 24, backgroundColor: darkMode ? '#111827' : '#FFFFFF', padding: 22 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: darkMode ? '#1E3A5F' : '#EAF3FC', alignItems: 'center', justifyContent: 'center' }}>
               <MaterialCommunityIcons name="bell-ring-outline" size={25} color="#1769AA" />
             </View>
-            <Text style={{ marginTop: 16, color: '#101828', fontSize: 19, fontFamily: 'JakartaSans-Bold' }}>{t.notificationPermissionTitle}</Text>
-            <Text style={{ marginTop: 9, color: '#667085', fontSize: 14, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{t.notificationPermissionMessage}</Text>
+            <Text style={{ marginTop: 16, color: darkMode ? '#F9FAFB' : '#101828', fontSize: 19, fontFamily: 'JakartaSans-Bold' }}>{t.notificationPermissionTitle}</Text>
+            <Text style={{ marginTop: 9, color: darkMode ? '#9CA3AF' : '#667085', fontSize: 16, lineHeight: 21, fontFamily: locale === 'kh' ? 'Komtumruy' : 'JakartaSans' }}>{t.notificationPermissionMessage}</Text>
             <Pressable
               accessibilityRole="button"
               disabled={isSavingNotificationChoice}
               onPress={() => void chooseNotifications(true)}
               style={{ marginTop: 20, height: 48, borderRadius: 14, backgroundColor: '#1769AA', alignItems: 'center', justifyContent: 'center', opacity: isSavingNotificationChoice ? 0.6 : 1 }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{t.notificationAllow}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-Bold' : 'JakartaSans-Bold' }}>{t.notificationAllow}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -285,7 +286,7 @@ export default function SignIn() {
               onPress={() => void chooseNotifications(false)}
               style={{ marginTop: 8, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: '#475467', fontSize: 14, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{t.notificationNotNow}</Text>
+              <Text style={{ color: darkMode ? '#D1D5DB' : '#475467', fontSize: 16, fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold' }}>{t.notificationNotNow}</Text>
             </Pressable>
           </View>
         </View>

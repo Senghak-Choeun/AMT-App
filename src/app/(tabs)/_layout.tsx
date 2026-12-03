@@ -1,10 +1,12 @@
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
+import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTranslations } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
+import { appFont, typography } from '@/theme/typography';
 
 type TabName = 'index' | 'services' | 'notifications' | 'settings';
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -30,6 +32,7 @@ function TabIcon({
 
 export default function TabLayout() {
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const copy = getTranslations(locale);
   const insets = useSafeAreaInsets();
   const tabBarBottomPadding = Math.min(insets.bottom, 8);
@@ -39,19 +42,22 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: '#FFFFFF' },
+        sceneStyle: { backgroundColor: darkMode ? '#000000' : '#FFFFFF' },
         tabBarActiveTintColor: '#0866FF',
-        tabBarInactiveTintColor: '#202124',
+        tabBarInactiveTintColor: darkMode ? '#A1A1AA' : '#202124',
         tabBarShowLabel: true,
-        tabBarLabelStyle: {
-          fontSize: 10,
-          lineHeight: 12,
-          marginTop: 0,
-          marginBottom: 1,
-          fontFamily: locale === 'kh' ? 'Komtumruy-SemiBold' : 'JakartaSans-SemiBold',
-        },
+        tabBarLabel: ({ children, color }) => (
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={typography.maxFontSizeMultiplier}
+            style={{ fontSize: typography.tabLabel, lineHeight: Math.ceil(typography.tabLabel * typography.khmerLineHeight), includeFontPadding: true, marginTop: 1, marginBottom: 2, fontFamily: appFont(locale), color }}
+          >
+            {children}
+          </Text>
+        ),
         tabBarIconStyle: { marginTop: 2 },
-        tabBarActiveBackgroundColor: '#E1EEFF',
+        tabBarActiveBackgroundColor: darkMode ? '#172554' : '#E1EEFF',
         tabBarItemStyle: {
           borderRadius: 28,
           overflow: 'hidden',
@@ -59,16 +65,16 @@ export default function TabLayout() {
           marginVertical: 3,
         },
         tabBarStyle: {
-          height: 70 + tabBarBottomPadding,
+          height: 68 + tabBarBottomPadding,
           marginHorizontal: 12,
           marginBottom: tabBarBottomMargin,
           borderTopWidth: 0,
           borderWidth: 1,
-          borderColor: '#E6E8EB',
+          borderColor: darkMode ? '#27272A' : '#E6E8EB',
           borderRadius: 40,
-          paddingTop: 1,
+          paddingTop: 4,
           paddingBottom: tabBarBottomPadding,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: darkMode ? '#09090B' : '#FFFFFF',
           shadowColor: '#17212B',
           shadowOpacity: 0.12,
           shadowRadius: 12,

@@ -10,6 +10,7 @@ type StoredHomeData = {
 
 type HomeScreenState = {
   data: HomeScreenData | null;
+  error: boolean;
   isLoading: boolean;
   isRefreshing: boolean;
   refresh: () => Promise<void>;
@@ -33,7 +34,7 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
           if (data.errors.length) {
             console.warn('[Home] Some home requests failed:', data.errors);
           }
-          useAppStore.getState().setProfile(data.profile);
+          if (data.profile) useAppStore.getState().setProfile(data.profile);
           if (data.unreadCount !== null) {
             useAppStore.getState().setUnreadNotificationCount(data.unreadCount);
           }
@@ -59,7 +60,7 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
       if (data.errors.length) {
         console.warn('[Home] Some home requests failed:', data.errors);
       }
-      useAppStore.getState().setProfile(data.profile);
+      if (data.profile) useAppStore.getState().setProfile(data.profile);
       if (data.unreadCount !== null) {
         useAppStore.getState().setUnreadNotificationCount(data.unreadCount);
       }
@@ -73,6 +74,10 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
 
   return {
     data: token && storedData?.token === token ? storedData.data : null,
+    error: Boolean(token && (
+      failedToken === token ||
+      storedData?.token === token && storedData.data.allRequestsFailed
+    )),
     isLoading: Boolean(token && storedData?.token !== token && failedToken !== token),
     isRefreshing: refreshing,
     refresh,

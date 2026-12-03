@@ -22,12 +22,19 @@ from app.schemas.event import EventBase, EventCreate, EventResponse, EventUpdate
 from app.utils.enums import EventCategory, EventStatus
 from app.utils.helpers import utcnow
 from app.utils.notifications import publish_notification
+from app.seed_events import demo_image_url, ensure_demo_image
 from app.utils.storage import delete_image, save_image
 
 router = APIRouter(prefix="/events", tags=["Events"])
 
 _event_adapter = TypeAdapter(EventResponse)
 _events_adapter = TypeAdapter(list[EventResponse])
+
+
+def _use_demo_image(event: Event) -> Event:
+    """Keep the public event photo stable while event photo uploads are disabled."""
+    event.images = [demo_image_url()]
+    return event
 
 
 def _scope(user: CurrentUser) -> str:
@@ -47,6 +54,8 @@ async def _get_or_404(event_id: PydanticObjectId) -> Event:
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)
 async def create_event(payload: EventCreate, admin: CurrentUser = Depends(require_admin)):
     event = Event(**payload.model_dump(), created_by=admin.id, created_by_email=admin.emailid)
+    ensure_demo_image()
+    _use_demo_image(event)
     await event.insert()
     await invalidate_event()
     if event.status == EventStatus.PUBLISHED:
@@ -81,6 +90,8 @@ async def update_event(
         )
     for field in changes:
         setattr(event, field, getattr(merged, field))
+    ensure_demo_image()
+    _use_demo_image(event)
     event.updated_at = utcnow()
     await event.save()
     await invalidate_event(event.id)
@@ -99,7 +110,8 @@ async def update_event(
 async def delete_event(event_id: PydanticObjectId, _: CurrentUser = Depends(require_admin)):
     event = await _get_or_404(event_id)
     for url in event.images:
-        delete_image(url)
+        if url != demo_image_url():
+            delete_image(url)
     await event.delete()
     await invalidate_event(event_id)
 
@@ -187,6 +199,8 @@ async def list_events(
         conditions.append(Event.start_at >= utcnow())
     sort = "+start_at" if upcoming else "-start_at"
     events = await Event.find(*conditions).sort(sort).skip(skip).limit(limit).to_list()
+    ensure_demo_image()
+    events = [_use_demo_image(event) for event in events]
 
     body = _events_adapter.dump_json(
         _events_adapter.validate_python(events, from_attributes=True), by_alias=True
@@ -210,6 +224,8 @@ async def get_event(
     if user.role != "admin" and event.status != EventStatus.PUBLISHED:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
 
+    ensure_demo_image()
+    _use_demo_image(event)
     body = _event_adapter.dump_json(
         _event_adapter.validate_python(event, from_attributes=True), by_alias=True
     )

@@ -45,6 +45,7 @@ export class HomeService {
       profile,
       events,
       unreadCount: notifications.unreadCount,
+      errors: [],
     };
   }
 }

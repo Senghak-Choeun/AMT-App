@@ -5,7 +5,7 @@ import type {
   ListQuery,
   ScholarshipRegistration,
   ScholarshipRegistrationPayload,
-} from '@/services/service.dto';
+} from '@/features/requests/requestTypes';
 
 const LEAVE_BASE = '/request/leave-requests';
 const SCHOLARSHIP_BASE = '/request/pre-scholarship-registrations';
@@ -58,5 +58,3 @@ export class RequestService {
 }
 
 export const requestService = new RequestService();
-
-

@@ -16,7 +16,7 @@ export function SettingsRow({ label, icon, onPress, trailing, destructive = fals
   const content = (
     <>
       <MaterialCommunityIcons name={icon} size={19} color={destructive ? '#EF4444' : '#667085'} />
-      <Text className={`flex-1 font-khmer text-[13px] ${destructive ? 'text-red-500' : 'text-slate-700'}`}>{label}</Text>
+      <Text className={`flex-1 font-khmer text-[16px] ${destructive ? 'text-red-500' : 'text-slate-700'}`}>{label}</Text>
       {trailing ?? (onPress ? <MaterialCommunityIcons name="chevron-right" size={20} color="#98A2B3" /> : null)}
     </>
   );
