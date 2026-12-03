@@ -3,8 +3,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import type { HomeHeaderProps } from '@/components/home/home.dto';
 import { useAppStore } from '@/store/useAppStore';
+
 export function HomeHeader({
-  profile,
   unreadCount,
   greeting,
   languageLabel,
@@ -13,8 +13,10 @@ export function HomeHeader({
   onNotificationsPress,
 }: HomeHeaderProps) {
   const locale = useAppStore((state) => state.locale);
+  const profile = useAppStore((state) => state.profile);
+  const registrationName = useAppStore((state) => state.registrationName);
   const languageValue = locale === 'kh' ? 'ខ្មែរ' : 'EN';
-  const displayName = profile?.full_name || profile?.email?.split('@')[0] || '';
+  const displayName = profile?.full_name || registrationName || profile?.email?.split('@')[0] || '';
   const initials = displayName.trim().slice(0, 1).toUpperCase() || 'A';
   const profileImage = profile?.profile_image;
 

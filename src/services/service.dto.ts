@@ -88,6 +88,18 @@ export type ChangePasswordPayload = {
   newPassword: string;
 };
 
+export type ChangePasswordResponse = {
+  message: string;
+};
+
+export type ForgotPasswordPayload = {
+  emailid: string;
+};
+
+export type ForgotPasswordResponse = {
+  message: string;
+};
+
 export type MemberDocument = {
   id: string;
   user_id: string;
@@ -117,6 +129,20 @@ export type HomeEvent = {
   updated_at: string;
 };
 
+export type HomeScreenData = {
+  profile: MemberProfile;
+  events: HomeEvent[];
+  unreadCount: number | null;
+  errors: string[];
+};
+
+export type DocumentAsset = {
+  uri: string;
+  name: string;
+  mimeType: string;
+  size?: number;
+};
+
 export type UnreadNotificationCount = {
   unreadCount: number;
 };
@@ -138,4 +164,12 @@ export type NotificationPreference = {
   userId: string;
   inAppEnabled: boolean;
   mutedTypes: string[];
+};
+
+export type NotificationListQuery = {
+  skip?: number;
+  limit?: number;
+  type?: string;
+  since?: string;
+  read?: boolean;
 };

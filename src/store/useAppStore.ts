@@ -54,13 +54,14 @@ type AppState = {
   backendMessage: string | null;
   profile: MemberProfile | null;
   registrationName: string;
+  registrationEmail: string;
   registrationPhone: string;
   notificationsEnabled: boolean | null;
   unreadNotificationCount: number | null;
   cameraPermissionStatus: 'unknown' | 'granted' | 'denied';
   setToken: (token: string | null) => void;
   setProfile: (profile: MemberProfile | null) => void;
-  setRegistrationProfile: (name: string, phone: string) => void;
+  setRegistrationProfile: (name: string, email: string, phone: string) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setUnreadNotificationCount: (count: number) => void;
   setCameraPermissionStatus: (status: 'unknown' | 'granted' | 'denied') => void;
@@ -79,6 +80,7 @@ export const useAppStore = create<AppState>((set) => ({
   backendMessage: null,
   profile: null,
   registrationName: '',
+  registrationEmail: '',
   registrationPhone: '',
   notificationsEnabled: null,
   unreadNotificationCount: null,
@@ -89,12 +91,23 @@ export const useAppStore = create<AppState>((set) => ({
       if (state.token !== token) {
         countedReadNotifications.clear();
         return {
-          ...(token ? {} : { profile: null, registrationName: '', registrationPhone: '' }),
           token,
+          profile: null,
+          registrationName: '',
+          registrationEmail: '',
+          registrationPhone: '',
           unreadNotificationCount: null,
         };
       }
-      return token ? { token } : { token, profile: null, registrationName: '', registrationPhone: '' };
+      return token
+        ? { token }
+        : {
+            token,
+            profile: null,
+            registrationName: '',
+            registrationEmail: '',
+            registrationPhone: '',
+          };
     });
   },
   setProfile: (profile) => set((state) => ({
@@ -102,17 +115,20 @@ export const useAppStore = create<AppState>((set) => ({
       ? {
           ...profile,
           full_name: profile.full_name ?? (state.registrationName || null),
+          email: profile.email || state.registrationEmail,
           phone: profile.phone ?? (state.registrationPhone || null),
         }
       : null,
   })),
-  setRegistrationProfile: (name, phone) => set((state) => ({
+  setRegistrationProfile: (name, email, phone) => set((state) => ({
     registrationName: name,
+    registrationEmail: email,
     registrationPhone: phone,
     profile: state.profile
       ? {
           ...state.profile,
           full_name: state.profile.full_name ?? (name || null),
+          email: state.profile.email || email,
           phone: state.profile.phone ?? (phone || null),
         }
       : null,

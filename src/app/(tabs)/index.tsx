@@ -208,23 +208,10 @@ export default function HomeScreen() {
   const token = useAppStore((state) => state.token);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
-  const storedProfile = useAppStore((state) => state.profile);
   const copy = getTranslations(locale);
-  const { data, error, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
+  const { data, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
   const isKhmer = locale === 'kh';
   const hadToken = useRef(Boolean(token));
-
-  // Debug: watch the Metro terminal while the app opens in Expo Go.
-  // Remove once the problem is found.
-  if (__DEV__) {
-    console.log('HOME', {
-      isLoading,
-      error,
-      hasToken: Boolean(token),
-      events: data?.events?.length,
-      api: process.env.EXPO_PUBLIC_API_URL,
-    });
-  }
 
   useEffect(() => {
     if (token && !hadToken.current) router.replace('/(tabs)');
@@ -268,7 +255,6 @@ export default function HomeScreen() {
     // Explicit style so layout does not depend on NativeWind being applied on native.
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <HomeHeader
-        profile={storedProfile ?? data?.profile ?? null}
         unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
         languageLabel={copy.language}
@@ -300,18 +286,6 @@ export default function HomeScreen() {
               onPress={() => router.push('/(auth)/sign-in')}
             >
               <Text className="font-khmer text-xs text-white">{copy.signIn}</Text>
-            </Pressable>
-          </View>
-        ) : null}
-
-        {error ? (
-          <View className="mx-5 mb-3 rounded-2xl border border-red-100 bg-red-50 p-3">
-            <Text className="font-khmer text-xs text-red-700">{copy.homeErrorTitle}</Text>
-            <Text numberOfLines={2} className="mt-1 text-[11px] text-red-600">
-              {String(error)}
-            </Text>
-            <Pressable className="mt-2 self-start" onPress={() => void refresh()}>
-              <Text className="font-khmer text-xs text-primary">{copy.tryAgain}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -366,7 +340,7 @@ export default function HomeScreen() {
                 hasAttachments={item.hasAttachments}
               />
             ))
-          ) : error || !token ? null : (
+          ) : !token ? null : (
             <View className="rounded-2xl bg-white p-4">
               <Text className="font-khmer text-xs text-slate-500">{copy.emptyNews}</Text>
             </View>
