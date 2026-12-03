@@ -32,6 +32,7 @@ function TabIcon({
 
 export default function TabLayout() {
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const copy = getTranslations(locale);
   const insets = useSafeAreaInsets();
   const tabBarBottomPadding = Math.min(insets.bottom, 8);
@@ -41,9 +42,9 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: '#FFFFFF' },
+        sceneStyle: { backgroundColor: darkMode ? '#000000' : '#FFFFFF' },
         tabBarActiveTintColor: '#0866FF',
-        tabBarInactiveTintColor: '#202124',
+        tabBarInactiveTintColor: darkMode ? '#A1A1AA' : '#202124',
         tabBarShowLabel: true,
         tabBarLabel: ({ children, color }) => (
           <Text
@@ -56,7 +57,7 @@ export default function TabLayout() {
           </Text>
         ),
         tabBarIconStyle: { marginTop: 2 },
-        tabBarActiveBackgroundColor: '#E1EEFF',
+        tabBarActiveBackgroundColor: darkMode ? '#172554' : '#E1EEFF',
         tabBarItemStyle: {
           borderRadius: 28,
           overflow: 'hidden',
@@ -69,11 +70,11 @@ export default function TabLayout() {
           marginBottom: tabBarBottomMargin,
           borderTopWidth: 0,
           borderWidth: 1,
-          borderColor: '#E6E8EB',
+          borderColor: darkMode ? '#27272A' : '#E6E8EB',
           borderRadius: 40,
           paddingTop: 4,
           paddingBottom: tabBarBottomPadding,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: darkMode ? '#09090B' : '#FFFFFF',
           shadowColor: '#17212B',
           shadowOpacity: 0.12,
           shadowRadius: 12,

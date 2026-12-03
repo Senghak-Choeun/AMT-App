@@ -30,6 +30,7 @@ export default function LeaveRequestDetail() {
   const token = useAppStore((state) => state.token);
   const setToken = useAppStore((state) => state.setToken);
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const t = getTranslations(locale);
   const [item, setItem] = useState<LeaveRequest | null>(initial);
   const [loading, setLoading] = useState(false);
@@ -85,7 +86,7 @@ export default function LeaveRequestDetail() {
           <Info label={t.reason} value={item.reason} style={{ marginTop: 12 }} />
           {item.attachment_urls.length ? <View style={{ marginTop: 14 }}>
             <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16, marginBottom: 7 }}>{t.attachments}</Text>
-            {item.attachment_urls.map((url) => <View key={url} style={{ minHeight: 38, flexDirection: 'row', alignItems: 'center', backgroundColor: '#F1F4FA', paddingHorizontal: 8, borderRadius: 8, marginBottom: 5 }}><MaterialCommunityIcons name="paperclip" size={15} color={requestColors.blue} /><Text numberOfLines={1} style={{ marginLeft: 6, color: '#42516A', fontFamily: 'JakartaSans', fontSize: 16 }}>{decodeURIComponent(url.split('/').at(-1) ?? url)}</Text></View>)}
+            {item.attachment_urls.map((url) => <View key={url} style={{ minHeight: 38, flexDirection: 'row', alignItems: 'center', backgroundColor: darkMode ? '#1F2937' : '#F1F4FA', paddingHorizontal: 8, borderRadius: 8, marginBottom: 5 }}><MaterialCommunityIcons name="paperclip" size={15} color={requestColors.blue} /><Text numberOfLines={1} style={{ marginLeft: 6, color: darkMode ? '#D1D5DB' : '#42516A', fontFamily: 'JakartaSans', fontSize: 16 }}>{decodeURIComponent(url.split('/').at(-1) ?? url)}</Text></View>)}
           </View> : null}
         </RequestCard>
         <RequestCard>
@@ -100,12 +101,12 @@ export default function LeaveRequestDetail() {
       </View>
       <Modal transparent animationType="slide" visible={cancelOpen} onRequestClose={() => setCancelOpen(false)}>
         <Pressable onPress={() => setCancelOpen(false)} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#10182866' }}>
-          <Pressable style={{ backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 24, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+          <Pressable style={{ backgroundColor: darkMode ? '#111827' : '#FFFFFF', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 24, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
             <View style={{ alignSelf: 'center', width: 38, height: 4, borderRadius: 3, backgroundColor: '#D5DAE2', marginBottom: 16 }} />
             <Text style={{ color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.cancelRequestQuestion}</Text>
-            <Text style={{ color: '#69778A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 7, marginBottom: 16 }}>{t.cancelRequestExplanation}</Text>
+            <Text style={{ color: darkMode ? '#9CA3AF' : '#69778A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 7, marginBottom: 16 }}>{t.cancelRequestExplanation}</Text>
             <PrimaryButton label={t.yesCancel} onPress={() => void confirmCancel()} loading={cancelling} />
-            <Pressable accessibilityRole="button" onPress={() => setCancelOpen(false)} style={{ minHeight: 44, marginTop: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EDF0F5' }}><Text style={{ color: '#516076', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.keepIt}</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setCancelOpen(false)} style={{ minHeight: 44, marginTop: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: darkMode ? '#1F2937' : '#EDF0F5' }}><Text style={{ color: darkMode ? '#F9FAFB' : '#516076', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.keepIt}</Text></Pressable>
           </Pressable>
         </Pressable>
       </Modal>
@@ -114,9 +115,11 @@ export default function LeaveRequestDetail() {
 }
 
 function Info({ label, value, style }: { label: string; value: string; style?: object }) {
-  return <View style={[{ flex: 1 }, style]}><Text style={{ color: '#8390A2', fontFamily: 'JakartaSans-SemiBold', fontSize: 16, marginBottom: 3 }}>{label}</Text><Text style={{ color: '#38485F', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 15 }}>{value}</Text></View>;
+  const darkMode = useAppStore((state) => state.darkMode);
+  return <View style={[{ flex: 1 }, style]}><Text style={{ color: darkMode ? '#9CA3AF' : '#8390A2', fontFamily: 'JakartaSans-SemiBold', fontSize: 16, marginBottom: 3 }}>{label}</Text><Text style={{ color: darkMode ? '#F9FAFB' : '#38485F', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 15 }}>{value}</Text></View>;
 }
 
 function ProgressRow({ icon, title, detail, complete, last }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; title: string; detail: string; complete?: boolean; last?: boolean }) {
-  return <View style={{ minHeight: 46, flexDirection: 'row', alignItems: 'flex-start' }}><View style={{ width: 26, alignItems: 'center' }}><MaterialCommunityIcons name={icon} size={17} color={complete ? '#315FE8' : '#C7A56A'} />{!last ? <View style={{ width: 1, height: 25, backgroundColor: '#DDE4EE' }} /> : null}</View><View style={{ paddingLeft: 5, paddingTop: 1 }}><Text style={{ color: '#34445C', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{title}</Text><Text style={{ color: '#8190A4', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 2 }}>{detail}</Text></View></View>;
+  const darkMode = useAppStore((state) => state.darkMode);
+  return <View style={{ minHeight: 46, flexDirection: 'row', alignItems: 'flex-start' }}><View style={{ width: 26, alignItems: 'center' }}><MaterialCommunityIcons name={icon} size={17} color={complete ? '#315FE8' : '#C7A56A'} />{!last ? <View style={{ width: 1, height: 25, backgroundColor: darkMode ? '#374151' : '#DDE4EE' }} /> : null}</View><View style={{ paddingLeft: 5, paddingTop: 1 }}><Text style={{ color: darkMode ? '#F9FAFB' : '#34445C', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{title}</Text><Text style={{ color: darkMode ? '#9CA3AF' : '#8190A4', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 2 }}>{detail}</Text></View></View>;
 }

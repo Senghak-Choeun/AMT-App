@@ -16,6 +16,7 @@ export default function ServicesScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ hub?: string | string[] }>();
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const token = useAppStore((state) => state.token);
   const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
@@ -37,14 +38,14 @@ export default function ServicesScreen() {
   const openedFromHome = params.hub === 'requests';
   if (openedFromHome || showHubFromServices) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#F4F6FA' }} edges={['top']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#F4F6FA' }} edges={['top']}>
         <RequestsHubContent onBack={() => { if (openedFromHome) router.back(); else setShowHubFromServices(false); }} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#FFFFFF' }} edges={['top']}>
       <HomeHeader
         unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
@@ -57,10 +58,10 @@ export default function ServicesScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: horizontalPadding, paddingTop: 16, paddingBottom: 24 }}
       >
-        <AppText role="screenTitle" style={{ color: '#111827' }}>
+        <AppText role="screenTitle" style={{ color: darkMode ? '#F9FAFB' : '#111827' }}>
           {copy.allServices}
         </AppText>
-        <AppText role="body" style={{ marginTop: 4, color: '#667085' }}>
+        <AppText role="body" style={{ marginTop: 4, color: darkMode ? '#9CA3AF' : '#667085' }}>
           {copy.servicesDescription}
         </AppText>
         <View
@@ -90,8 +91,8 @@ export default function ServicesScreen() {
                 justifyContent: 'center',
                 borderRadius: 14,
                 borderWidth: 1,
-                borderColor: '#E8EDF3',
-                backgroundColor: '#FFFFFF',
+                borderColor: darkMode ? '#27272A' : '#E8EDF3',
+                backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                 paddingHorizontal: 6,
                 paddingVertical: 7,
                 shadowColor: '#17212B',
@@ -117,7 +118,7 @@ export default function ServicesScreen() {
                 role="serviceLabel"
                 numberOfLines={2}
                 ellipsizeMode="tail"
-                style={{ marginTop: 8, minHeight: 36, color: '#344054', textAlign: 'center' }}
+                style={{ marginTop: 8, minHeight: 36, color: darkMode ? '#F9FAFB' : '#344054', textAlign: 'center' }}
               >
                 {copy[service.labelKey]}
               </AppText>

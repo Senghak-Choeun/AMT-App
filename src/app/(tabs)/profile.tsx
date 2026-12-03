@@ -7,6 +7,7 @@ import { getMyProfile, getRegistrationProfile, type MemberProfile } from '@/serv
 import { useAppStore } from '@/store/useAppStore';
 
 export default function ProfileScreen() {
+  const darkMode = useAppStore((state) => state.darkMode);
   const locale = useAppStore((state) => state.locale);
   const token = useAppStore((state) => state.token);
   const storedProfile = useAppStore((state) => state.profile);
@@ -43,7 +44,7 @@ export default function ProfileScreen() {
   const displayName = isVerified ? (profile?.full_name || profile?.email || '') : (registrationName || profile?.full_name || profile?.email || '');
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8FAFC] px-5 pt-4" edges={['top']}>
+    <SafeAreaView className={`flex-1 px-5 pt-4 ${darkMode ? 'bg-black' : 'bg-[#F8FAFC]'}`} edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 24 }}

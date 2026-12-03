@@ -24,6 +24,7 @@ import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { AppStack } from '@/components/navigation/AppStack';
+import { hydrateDarkMode } from '@/store/useAppStore';
 
 import '@/global.css';
 
@@ -55,6 +56,10 @@ export default function RootLayout() {
     'Komtumruy-SemiBold': KantumruyPro_600SemiBold,
     'Komtumruy-Bold': KantumruyPro_700Bold,
   });
+
+  useEffect(() => {
+    void hydrateDarkMode();
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

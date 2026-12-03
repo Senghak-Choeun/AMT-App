@@ -35,6 +35,7 @@ type IdentityDocumentAsset = {
 export default function SettingsDetailScreen() {
   const { section } = useLocalSearchParams<{ section: string }>();
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const token = useAppStore((state) => state.token);
   const storedProfile = useAppStore((state) => state.profile);
   const registrationName = useAppStore((state) => state.registrationName);
@@ -511,7 +512,7 @@ export default function SettingsDetailScreen() {
     && !hasRegistrationData,
   );
   const documentsLoading = Boolean(token && activeSection === 'documents' && documentsResultToken !== token);
-  const pageBackground = '#F8FAFC';
+  const pageBackground = darkMode ? '#000000' : '#F8FAFC';
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: pageBackground }}>
@@ -790,10 +791,12 @@ function ProfileInput({
   placeholder?: string;
   error?: string;
 }) {
+  const darkMode = useAppStore((state) => state.darkMode);
+
   return (
     <View>
       <Text className="mb-1 font-khmer text-[16px] text-slate-600">{label}</Text>
-      <TextInput className="h-11 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 font-khmer text-[16px] text-slate-800" value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder} />
+      <TextInput className={`h-11 rounded-lg border border-slate-200 px-3 font-khmer text-[16px] text-slate-800 ${darkMode ? 'bg-[#111827]' : 'bg-[#F8FAFC]'}`} value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder} />
       {error ? <Text className="mt-1 font-khmer text-[16px] text-red-600">{error}</Text> : null}
     </View>
   );
@@ -808,13 +811,15 @@ function PasswordInput({
   value: string;
   onChangeText: (value: string) => void;
 }) {
+  const darkMode = useAppStore((state) => state.darkMode);
+
   return (
     <View>
       <Text className="mb-1 font-khmer text-[16px] text-slate-600">{label}</Text>
       <TextInput
         secureTextEntry
         autoCapitalize="none"
-        className="h-11 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 font-khmer text-[16px] text-slate-800"
+        className={`h-11 rounded-lg border border-slate-200 px-3 font-khmer text-[16px] text-slate-800 ${darkMode ? 'bg-[#111827]' : 'bg-[#F8FAFC]'}`}
         value={value}
         onChangeText={onChangeText}
       />

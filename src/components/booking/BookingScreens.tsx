@@ -10,7 +10,7 @@ import { getTranslations } from '@/i18n';
 import { appFont, typography } from '@/theme/typography';
 import { cancelBooking, createBooking, getMyBookings, getRooms, getTakenSlots, type Booking, type Room } from '@/services/bookingService';
 
-const blue = '#315FEA'; const ink = '#1B2438'; const muted = '#596579'; const bg = '#F4F6FA';
+const blue = '#315FEA';
 const defaultBookingDay = new Date();
 defaultBookingDay.setDate(defaultBookingDay.getDate() + 1);
 const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16]; // ASSUMED, confirm with backend: 1-hour slots 08:00â€“17:00.
@@ -25,22 +25,26 @@ function roomLabel(room: Pick<Room, 'name'>, locale: string, localizedRoom: stri
 }
 function Header({ title, back }: { title: string; back?: () => void }) {
   const locale = useAppStore(s => s.locale);
+  const darkMode = useAppStore(s => s.darkMode);
   const c = getTranslations(locale);
-  return <View style={{ height: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, backgroundColor: 'white' }}>
+  const ink = darkMode ? '#F9FAFB' : '#1B2438';
+  return <View style={{ height: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, backgroundColor: darkMode ? '#09090B' : 'white' }}>
     {back && <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={c.bookingGoBack} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}><MaterialCommunityIcons name="arrow-left" size={25} color={ink}/></Pressable>}
     <Text style={{ fontSize: typography.screenTitle, color: ink, fontFamily: font(locale, true), flexShrink: 1 }}>{title}</Text>
   </View>;
 }
 function BookingProgress({ step, label }: { step: 1 | 2 | 3; label: string }) {
   const locale = useAppStore(s => s.locale);
+  const darkMode = useAppStore(s => s.darkMode);
   const c = getTranslations(locale);
+  const muted = darkMode ? '#9CA3AF' : '#596579';
   const stepLabel = step === 1 ? c.bookingStep1 : step === 2 ? c.bookingStep2 : c.bookingStep3;
-  return <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, backgroundColor: 'white' }}>
+  return <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, backgroundColor: darkMode ? '#09090B' : 'white' }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
       <Text maxFontSizeMultiplier={1.15} style={{ color: blue, fontSize: 14, fontFamily: font(locale, true) }}>{stepLabel}</Text>
       <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ color: muted, fontSize: 14, fontFamily: font(locale) }}>{label}</Text>
     </View>
-    <View style={{ flexDirection: 'row', gap: 6 }}>{[0, 1, 2].map(i => <View key={i} style={{ flex: 1, height: 5, borderRadius: 4, backgroundColor: i < step ? blue : '#DCE2EF' }}/>)}</View>
+    <View style={{ flexDirection: 'row', gap: 6 }}>{[0, 1, 2].map(i => <View key={i} style={{ flex: 1, height: 5, borderRadius: 4, backgroundColor: i < step ? blue : darkMode ? '#374151' : '#DCE2EF' }}/>)}</View>
   </View>;
 }
 function Button({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
@@ -72,6 +76,8 @@ async function notifyBookingSent(booking: Booking, title: string, message: strin
 
 export function BookingRoomSelect() {
   const router = useRouter(); const route = useLocalSearchParams<{ room?: string; date?: string }>(); const token = useAppStore(s => s.token) ?? ''; const { locale, c } = useCopy();
+  const darkMode = useAppStore(s => s.darkMode);
+  const ink = darkMode ? '#F9FAFB' : '#1B2438'; const muted = darkMode ? '#9CA3AF' : '#596579'; const bg = darkMode ? '#000000' : '#F4F6FA'; const surface = darkMode ? '#111827' : '#FFFFFF';
   const initialRoom = useMemo(() => { try { return JSON.parse(route.room ?? 'null') as Room | null; } catch { return null; } }, [route.room]);
   const [rooms, setRooms] = useState<Room[]>([]); const [selected, setSelected] = useState<Room | null>(initialRoom); const [error, setError] = useState(''); const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
@@ -87,8 +93,8 @@ export function BookingRoomSelect() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: bg }}>
     <Header title={c.bookingTitle} back={() => router.back()}/>
     <BookingProgress step={1} label={c.bookingChooseRoom}/>
-    <View style={{ paddingHorizontal: 16, paddingTop: 10, backgroundColor: 'white' }}>
-      <Pressable accessibilityRole="button" onPress={() => router.push('/my-bookings' as never)} style={{ minHeight: 48, borderRadius: 14, backgroundColor: '#E5EDFF', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 10, backgroundColor: surface }}>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/my-bookings' as never)} style={{ minHeight: 48, borderRadius: 14, backgroundColor: darkMode ? '#1E3A5F' : '#E5EDFF', alignItems: 'center', justifyContent: 'center' }}>
         <Text maxFontSizeMultiplier={1.15} style={{ color: blue, fontSize: 15, fontFamily: font(locale) }}>{c.bookingMyBookings}</Text>
       </Pressable>
     </View>
@@ -98,21 +104,21 @@ export function BookingRoomSelect() {
         <Text maxFontSizeMultiplier={1.15} style={{ color: muted, fontSize: 14, fontFamily: font(locale) }}>{c.bookingUpTo6}</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
-        {group(6).map(room => <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected: selected?.id === room.id }} onPress={() => setSelected(room)} style={{ width: '31.5%', minHeight: 68, paddingHorizontal: 4, paddingVertical: 6, backgroundColor: selected?.id === room.id ? '#E4ECFF' : 'white', borderColor: selected?.id === room.id ? blue : '#D6DCE8', borderWidth: selected?.id === room.id ? 2 : 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={2} ellipsizeMode="tail" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit style={{ textAlign: 'center', flexShrink: 1, color: selected?.id === room.id ? blue : ink, fontSize: 14, lineHeight: 19, fontFamily: font(locale) }}>{roomLabel(room, locale, c.bookingRoom)}</Text></Pressable>)}
+        {group(6).map(room => <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected: selected?.id === room.id }} onPress={() => setSelected(room)} style={{ width: '31.5%', minHeight: 68, paddingHorizontal: 4, paddingVertical: 6, backgroundColor: selected?.id === room.id ? (darkMode ? '#1E3A5F' : '#E4ECFF') : surface, borderColor: selected?.id === room.id ? blue : darkMode ? '#374151' : '#D6DCE8', borderWidth: selected?.id === room.id ? 2 : 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={2} ellipsizeMode="tail" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit style={{ textAlign: 'center', flexShrink: 1, color: selected?.id === room.id ? blue : ink, fontSize: 14, lineHeight: 19, fontFamily: font(locale) }}>{roomLabel(room, locale, c.bookingRoom)}</Text></Pressable>)}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22 }}>
         <Text maxFontSizeMultiplier={1.15} style={{ fontSize: 17, color: ink, fontFamily: font(locale, true) }}>{c.bookingLargeRooms}</Text>
         <Text maxFontSizeMultiplier={1.15} style={{ color: muted, fontSize: 14, fontFamily: font(locale) }}>{c.bookingUpTo12}</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
-        {group(12).map(room => <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected: selected?.id === room.id }} onPress={() => setSelected(room)} style={{ width: '48%', minHeight: 68, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: selected?.id === room.id ? '#E4ECFF' : 'white', borderColor: selected?.id === room.id ? blue : '#D6DCE8', borderWidth: selected?.id === room.id ? 2 : 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={2} ellipsizeMode="tail" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit style={{ textAlign: 'center', flexShrink: 1, color: selected?.id === room.id ? blue : ink, fontSize: 14, lineHeight: 19, fontFamily: font(locale) }}>{roomLabel(room, locale, c.bookingRoom)}</Text></Pressable>)}
+        {group(12).map(room => <Pressable key={room.id} accessibilityRole="button" accessibilityState={{ selected: selected?.id === room.id }} onPress={() => setSelected(room)} style={{ width: '48%', minHeight: 68, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: selected?.id === room.id ? (darkMode ? '#1E3A5F' : '#E4ECFF') : surface, borderColor: selected?.id === room.id ? blue : darkMode ? '#374151' : '#D6DCE8', borderWidth: selected?.id === room.id ? 2 : 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={2} ellipsizeMode="tail" maxFontSizeMultiplier={1.15} adjustsFontSizeToFit style={{ textAlign: 'center', flexShrink: 1, color: selected?.id === room.id ? blue : ink, fontSize: 14, lineHeight: 19, fontFamily: font(locale) }}>{roomLabel(room, locale, c.bookingRoom)}</Text></Pressable>)}
       </View>
       {rooms.length > 0 ? <Text style={{ color: muted, marginTop: 22, fontFamily: font(locale), lineHeight: 22 }}>{c.bookingAvailabilityNote}</Text> : null}
       {loading && <Text style={{ color: muted, marginTop: 16, fontFamily: font(locale) }}>{c.bookingLoading}</Text>}
       {error ? <View style={{ padding: 14, marginTop: 16, borderRadius: 12, backgroundColor: '#FDECEC' }}><Text style={{ color: '#B42318', fontFamily: font(locale) }}>{error}</Text><Pressable accessibilityRole="button" onPress={load} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: blue, fontFamily: font(locale, true) }}>{c.bookingRetry}</Text></Pressable></View> : null}
-      {!loading && !error && rooms.length === 0 ? <View style={{ marginTop: 18, padding: 16, borderRadius: 14, backgroundColor: 'white' }}><Text style={{ color: ink, fontFamily: font(locale, true) }}>{c.bookingNoRooms}</Text><Text style={{ color: muted, marginTop: 4, fontFamily: font(locale) }}>{c.bookingNoRoomsHelp}</Text><Pressable accessibilityRole="button" onPress={load} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: blue, fontFamily: font(locale, true) }}>{c.bookingRetry}</Text></Pressable></View> : null}
+      {!loading && !error && rooms.length === 0 ? <View style={{ marginTop: 18, padding: 16, borderRadius: 14, backgroundColor: surface }}><Text style={{ color: ink, fontFamily: font(locale, true) }}>{c.bookingNoRooms}</Text><Text style={{ color: muted, marginTop: 4, fontFamily: font(locale) }}>{c.bookingNoRoomsHelp}</Text><Pressable accessibilityRole="button" onPress={load} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: blue, fontFamily: font(locale, true) }}>{c.bookingRetry}</Text></Pressable></View> : null}
     </ScrollView>
-    <View style={{ padding: 16, backgroundColor: 'white' }}>
+    <View style={{ padding: 16, backgroundColor: surface }}>
       {selected && <Text style={{ color: ink, fontSize: 16, fontFamily: font(locale), marginBottom: 8 }}>{roomLabel(selected, locale, c.bookingRoom)} · {c.bookingUpTo} {selected.capacity} {c.bookingPeople}</Text>}
       <Button label={c.bookingNextTime} disabled={!selected || loading} onPress={() => selected && router.push({ pathname: '/booking-date-time' as never, params: { room: JSON.stringify(selected), date: route.date } })}/>
     </View>
@@ -123,7 +129,9 @@ export function BookingDateTime() {
   const router = useRouter();
   const p = useLocalSearchParams<{ room?: string; date?: string; start?: string; notice?: string }>();
   const token = useAppStore(s => s.token) ?? '';
+  const darkMode = useAppStore(s => s.darkMode);
   const { locale, c } = useCopy();
+  const ink = darkMode ? '#F9FAFB' : '#1B2438'; const muted = darkMode ? '#9CA3AF' : '#596579'; const bg = darkMode ? '#000000' : '#F4F6FA'; const surface = darkMode ? '#111827' : '#FFFFFF';
   const room = useMemo(() => { try { return JSON.parse(p.room ?? '{}') as Room; } catch { return {} as Room; } }, [p.room]);
   const [date, setDate] = useState(p.date ? new Date(p.date) : defaultBookingDay);
   const [month, setMonth] = useState(new Date(date.getFullYear(), date.getMonth(), 1));
@@ -161,11 +169,11 @@ export function BookingDateTime() {
     <Header title={c.bookingTitle} back={() => router.back()}/>
     <BookingProgress step={2} label={c.bookingDateTime}/>
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#E5EDFF', padding: 14, borderRadius: 18, marginBottom: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: darkMode ? '#172554' : '#E5EDFF', padding: 14, borderRadius: 18, marginBottom: 14 }}>
         <Text style={{ color: blue, fontSize: 16, fontFamily: font(locale), flex: 1 }}>{roomLabel(room, locale, c.bookingRoom)} {'\u00b7'} {c.bookingUpTo} {room.capacity} {c.bookingPeople}</Text>
-        <Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: '/booking-room-select' as never, params: { room: JSON.stringify(room), date: date.toISOString() } })} style={{ backgroundColor: 'white', minHeight: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' }}><Text style={{ color: blue, fontFamily: font(locale, true) }}>{c.bookingChange}</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: '/booking-room-select' as never, params: { room: JSON.stringify(room), date: date.toISOString() } })} style={{ backgroundColor: surface, minHeight: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' }}><Text style={{ color: blue, fontFamily: font(locale, true) }}>{c.bookingChange}</Text></Pressable>
       </View>
-      <View style={{ backgroundColor: 'white', borderRadius: 22, padding: 16 }}>
+      <View style={{ backgroundColor: surface, borderRadius: 22, padding: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <Text style={{ fontSize: 19, color: ink, fontFamily: font(locale, true) }}>{month.toLocaleDateString(locale === 'kh' ? 'km-KH' : 'en-US', { month: 'long', year: 'numeric' })}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -197,16 +205,16 @@ export function BookingDateTime() {
           const chosen = hour === start || (duration === 2 && start !== null && hour === start + 1);
           const isFollowing = start !== null && hour === start + 1;
           const blocked = occupied;
-          return <Pressable key={hour} accessibilityRole="button" accessibilityState={{ selected: chosen, disabled: blocked }} disabled={blocked} onPress={() => {
+          return           <Pressable key={hour} accessibilityRole="button" accessibilityState={{ selected: chosen, disabled: blocked }} disabled={blocked} onPress={() => {
             if (isFollowing) { setDuration(duration === 2 ? 1 : 2); return; }
             setStart(start === hour ? null : hour); setDuration(1);
-          }} style={{ width: '31.8%', minHeight: 40, paddingVertical: 9, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: blocked ? '#E9ECF2' : chosen ? blue : 'white', borderWidth: 1, borderColor: chosen ? blue : '#D5DBE6' }}>
+          }} style={{ width: '31.8%', minHeight: 40, paddingVertical: 9, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: blocked ? (darkMode ? '#27272A' : '#E9ECF2') : chosen ? blue : surface, borderWidth: 1, borderColor: chosen ? blue : darkMode ? '#374151' : '#D5DBE6' }}>
             <Text style={{ color: blocked ? '#99A2B2' : chosen ? 'white' : ink, textDecorationLine: blocked ? 'line-through' : 'none', fontFamily: font(locale, chosen) }}>{String(hour).padStart(2, '0')}:00</Text>
           </Pressable>;
         })}
       </View>
     </ScrollView>
-    <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, backgroundColor: 'white', borderTopWidth: 1, borderTopColor: '#E0E4ED' }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, backgroundColor: surface, borderTopWidth: 1, borderTopColor: darkMode ? '#27272A' : '#E0E4ED' }}>
       <Text style={{ color: ink, fontFamily: font(locale, true) }}>{dateLabel(date, locale)} {'\u00b7'} {rangeLabel}</Text>
       <Button label={c.bookingNextDetails} onPress={proceed} disabled={start === null || availabilityLoading}/>
     </View>
@@ -218,7 +226,9 @@ export function BookingDetails() {
   const p = useLocalSearchParams<{ room?: string; date?: string; start_at?: string; end_at?: string }>();
   const token = useAppStore(s => s.token) ?? '';
   const profile = useAppStore(s => s.profile);
+  const darkMode = useAppStore(s => s.darkMode);
   const { locale, c } = useCopy();
+  const ink = darkMode ? '#F9FAFB' : '#1B2438'; const muted = darkMode ? '#9CA3AF' : '#596579'; const bg = darkMode ? '#000000' : '#F4F6FA'; const surface = darkMode ? '#111827' : '#FFFFFF';
   const [people, setPeople] = useState(1);
   const formScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [purpose, setPurpose] = useState('');
@@ -252,38 +262,38 @@ export function BookingDetails() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}>
       <Pressable style={{ flex: 1 }} onPress={() => Keyboard.dismiss()}>
       <ScrollView ref={formScrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, paddingBottom: 180 }}>
-        <View style={{ padding: 16, borderRadius: 20, backgroundColor: '#E5EDFF', marginBottom: 14 }}>
+        <View style={{ padding: 16, borderRadius: 20, backgroundColor: darkMode ? '#172554' : '#E5EDFF', marginBottom: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={{ color: blue, fontSize: 19, fontFamily: font(locale, true), flex: 1 }}>{roomLabel(room, locale, c.bookingRoom)}</Text>
-            <Text style={{ color: blue, backgroundColor: 'white', borderRadius: 20, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5, fontFamily: font(locale, true) }}>{c.bookingUpTo} {room.capacity} {c.bookingPeople}</Text>
+            <Text style={{ color: blue, backgroundColor: surface, borderRadius: 20, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5, fontFamily: font(locale, true) }}>{c.bookingUpTo} {room.capacity} {c.bookingPeople}</Text>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><MaterialCommunityIcons name="calendar-blank-outline" size={20} color={blue}/><Text style={{ color: ink, fontFamily: font(locale) }}>{startAt ? dateLabel(startAt, locale) : ''}</Text></View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><MaterialCommunityIcons name="clock-outline" size={20} color={blue}/><Text style={{ color: ink, fontFamily: font(locale) }}>{startAt?.toLocaleTimeString(locale === 'kh' ? 'km-KH' : 'en-US', { hour: '2-digit', minute: '2-digit' })} - {endAt?.toLocaleTimeString(locale === 'kh' ? 'km-KH' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</Text></View>
           </View>
         </View>
-        <View style={{ backgroundColor: 'white', borderRadius: 22, padding: 16 }}>
+        <View style={{ backgroundColor: surface, borderRadius: 22, padding: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 14 }}>
             <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5EDFF' }}><Text style={{ color: blue, fontFamily: font(locale, true), fontSize: 17 }}>{initials}</Text></View>
             <View style={{ flex: 1 }}><Text style={{ color: muted, fontFamily: font(locale) }}>{c.bookingAs}</Text><Text numberOfLines={2} style={{ color: ink, fontFamily: font(locale, true) }}>{profile?.full_name ?? ''}{profile?.email ? '\u00b7 ' + profile.email : ''}</Text></View>
           </View>
-          <View style={{ height: 1, backgroundColor: '#E0E4ED', marginBottom: 14 }}/>
+          <View style={{ height: 1, backgroundColor: darkMode ? '#374151' : '#E0E4ED', marginBottom: 14 }}/>
           <Text style={{ color: ink, fontSize: 17, fontFamily: font(locale, true) }}>{c.bookingNumberOfPeople}</Text>
-          <View style={{ minHeight: 58, borderWidth: 1, borderColor: '#D6DCE8', borderRadius: 18, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 6 }}>
+          <View style={{ minHeight: 58, borderWidth: 1, borderColor: darkMode ? '#374151' : '#D6DCE8', borderRadius: 18, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 6 }}>
             <Pressable accessibilityRole="button" accessibilityLabel={c.bookingDecreasePeople} accessibilityState={{ disabled: people <= 1 }} disabled={people <= 1} onPress={() => setPeople(value => Math.max(1, value - 1))} style={{ width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: bg }}><MaterialCommunityIcons name="minus" size={22} color={ink}/></Pressable>
             <Text style={{ color: ink, fontSize: 22, fontFamily: font(locale, true) }}>{people}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={c.bookingIncreasePeople} accessibilityState={{ disabled: people >= (room.capacity ?? 1) }} disabled={people >= (room.capacity ?? 1)} onPress={() => setPeople(value => Math.min(room.capacity ?? 1, value + 1))} style={{ width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: bg }}><MaterialCommunityIcons name="plus" size={22} color={ink}/></Pressable>
           </View>
           <Text style={{ color: muted, marginTop: 8, fontFamily: font(locale) }}>{c.bookingCapacityHint} {room.capacity} {c.bookingPeople.toLowerCase()}.</Text>
           <Text style={{ color: ink, fontSize: 17, fontFamily: font(locale, true), marginTop: 18 }}>{c.bookingPurpose}</Text>
-          <TextInput accessibilityLabel={c.bookingPurpose} value={purpose} onChangeText={value => { setPurpose(value); setPurposeError(''); }} onFocus={() => setTimeout(() => formScrollRef.current?.scrollToEnd({ animated: true }), 250)} multiline numberOfLines={3} returnKeyType="done" blurOnSubmit onSubmitEditing={() => Keyboard.dismiss()} placeholder={c.bookingPurposePlaceholder} textAlignVertical="top" style={{ minHeight: 112, backgroundColor: 'white', borderWidth: 1, borderColor: purposeError ? '#B42318' : '#D6DCE8', borderRadius: 16, padding: 14, marginTop: 8, color: ink, fontFamily: font(locale), fontSize: 16 }}/>
+          <TextInput accessibilityLabel={c.bookingPurpose} value={purpose} onChangeText={value => { setPurpose(value); setPurposeError(''); }} onFocus={() => setTimeout(() => formScrollRef.current?.scrollToEnd({ animated: true }), 250)} multiline numberOfLines={3} returnKeyType="done" blurOnSubmit onSubmitEditing={() => Keyboard.dismiss()} placeholder={c.bookingPurposePlaceholder} textAlignVertical="top" style={{ minHeight: 112, backgroundColor: surface, borderWidth: 1, borderColor: purposeError ? '#B42318' : darkMode ? '#374151' : '#D6DCE8', borderRadius: 16, padding: 14, marginTop: 8, color: ink, fontFamily: font(locale), fontSize: 16 }}/>
           {purposeError ? <Text style={{ color: '#B42318', marginTop: 6, fontFamily: font(locale) }}>{purposeError}</Text> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 16, paddingHorizontal: 8 }}><MaterialCommunityIcons name="information-outline" size={20} color={blue}/><Text style={{ color: muted, flex: 1, lineHeight: 22, fontFamily: font(locale) }}>{c.bookingRequestReviewLong}</Text></View>
         {error ? <Text style={{ color: '#B42318', marginTop: 12, fontFamily: font(locale) }}>{error}</Text> : null}
       </ScrollView>
       </Pressable>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, backgroundColor: 'white', borderTopWidth: 1, borderTopColor: '#E0E4ED' }}><Button label={loading ? c.bookingSending : c.bookingSend} onPress={() => void submit()} disabled={loading}/></View>
+      <View style={{ paddingHorizontal: 16, paddingVertical: 12, backgroundColor: surface, borderTopWidth: 1, borderTopColor: darkMode ? '#27272A' : '#E0E4ED' }}><Button label={loading ? c.bookingSending : c.bookingSend} onPress={() => void submit()} disabled={loading}/></View>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
@@ -291,7 +301,9 @@ export function BookingDetails() {
 export function BookingSent() {
   const router = useRouter();
   const p = useLocalSearchParams<{ booking?: string; capacity?: string }>();
+  const darkMode = useAppStore(s => s.darkMode);
   const { locale, c } = useCopy();
+  const ink = darkMode ? '#F9FAFB' : '#1B2438'; const muted = darkMode ? '#9CA3AF' : '#596579'; const bg = darkMode ? '#000000' : '#F4F6FA'; const surface = darkMode ? '#111827' : '#FFFFFF';
   let booking: Booking | undefined;
   try { booking = JSON.parse(p.booking ?? '{}') as Booking; } catch { booking = undefined; }
   useEffect(() => {
@@ -305,8 +317,8 @@ export function BookingSent() {
         <Text style={{ fontSize: 28, color: ink, fontFamily: font(locale, true), textAlign: 'center' }}>{c.bookingSent}</Text>
         <Text style={{ color: muted, textAlign: 'center', marginTop: 8, fontSize: 16, lineHeight: 22, fontFamily: font(locale) }}>{c.bookingReviewMessage}</Text>
       </View>
-      <View style={{ backgroundColor: 'white', padding: 18, borderRadius: 22 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E0E4ED', paddingBottom: 14 }}>
+      <View style={{ backgroundColor: surface, padding: 18, borderRadius: 22 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: darkMode ? '#374151' : '#E0E4ED', paddingBottom: 14 }}>
           <Text style={{ fontSize: 20, color: ink, fontFamily: font(locale, true), flex: 1 }}>{booking ? roomLabel({ name: booking.room_name }, locale, c.bookingRoom) : c.bookingRoom}</Text>
           <Text style={{ color: '#946200', backgroundColor: '#FFF3D9', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 6, fontFamily: font(locale, true) }}>{c.statusPending}</Text>
         </View>
@@ -320,7 +332,7 @@ export function BookingSent() {
     </View>
     <View style={{ paddingBottom: 8 }}>
       <Button label={c.bookingMyBookings} onPress={() => router.replace('/my-bookings' as never)}/>
-      <Pressable onPress={() => router.replace('/(tabs)')} style={{ minHeight: 52, padding: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#ECEFF5', marginTop: 8 }}><Text style={{ color: ink, fontFamily: font(locale, true) }}>{c.bookingHome}</Text></Pressable>
+      <Pressable onPress={() => router.replace('/(tabs)')} style={{ minHeight: 52, padding: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: darkMode ? '#1F2937' : '#ECEFF5', marginTop: 8 }}><Text style={{ color: ink, fontFamily: font(locale, true) }}>{c.bookingHome}</Text></Pressable>
     </View>
   </SafeAreaView>;
 }
@@ -328,7 +340,9 @@ export function BookingSent() {
 export function MyBookings() {
   const router = useRouter();
   const token = useAppStore(s => s.token) ?? '';
+  const darkMode = useAppStore(s => s.darkMode);
   const { locale, c } = useCopy();
+  const ink = darkMode ? '#F9FAFB' : '#1B2438'; const muted = darkMode ? '#9CA3AF' : '#596579'; const bg = darkMode ? '#000000' : '#F4F6FA'; const surface = darkMode ? '#111827' : '#FFFFFF';
   const [items, setItems] = useState<Booking[]>([]);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const skipRef = useRef(0);
@@ -363,8 +377,8 @@ export function MyBookings() {
       : { backgroundColor: '#FFF3D9', color: '#946200' };
   return <SafeAreaView style={{ flex: 1, backgroundColor: bg }}>
     <Header title={c.bookingMyBookings} back={() => router.back()}/>
-    <View style={{ marginHorizontal: 16, marginTop: 8, marginBottom: 12, padding: 4, borderRadius: 18, backgroundColor: '#E9ECF3', flexDirection: 'row' }}>
-      {(['upcoming', 'past'] as const).map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)} style={{ flex: 1, minHeight: 44, borderRadius: 14, backgroundColor: tab === value ? 'white' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: tab === value ? blue : ink, fontFamily: font(locale, true) }}>{value === 'upcoming' ? c.bookingUpcoming : c.bookingPast}</Text></Pressable>)}
+    <View style={{ marginHorizontal: 16, marginTop: 8, marginBottom: 12, padding: 4, borderRadius: 18, backgroundColor: darkMode ? '#1F2937' : '#E9ECF3', flexDirection: 'row' }}>
+      {(['upcoming', 'past'] as const).map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)} style={{ flex: 1, minHeight: 44, borderRadius: 14, backgroundColor: tab === value ? surface : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: tab === value ? blue : ink, fontFamily: font(locale, true) }}>{value === 'upcoming' ? c.bookingUpcoming : c.bookingPast}</Text></Pressable>)}
     </View>
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 18 }} onScroll={({ nativeEvent }) => {
       const nearBottom = nativeEvent.layoutMeasurement.height + nativeEvent.contentOffset.y >= nativeEvent.contentSize.height - 80;
@@ -373,7 +387,7 @@ export function MyBookings() {
       {items.map(booking => {
         const badge = statusStyle(booking.status);
         const canCancel = (booking.status === 'pending' || booking.status === 'approved') && new Date(booking.start_at) > new Date();
-        return <View key={booking.id} style={{ backgroundColor: 'white', padding: 16, borderRadius: 22, marginBottom: 12 }}>
+        return <View key={booking.id} style={{ backgroundColor: surface, padding: 16, borderRadius: 22, marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <Text style={{ flex: 1, fontSize: 18, color: ink, fontFamily: font(locale, true) }}>{roomLabel({ name: booking.room_name }, locale, c.bookingRoom)}</Text>
             <Text style={{ color: badge.color, backgroundColor: badge.backgroundColor, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 6, fontFamily: font(locale, true) }}>{c['status' + booking.status[0].toUpperCase() + booking.status.slice(1) as keyof typeof c]}</Text>
@@ -391,7 +405,7 @@ export function MyBookings() {
     </ScrollView>
     <View style={{ paddingHorizontal: 16, paddingBottom: 12, paddingTop: 8, backgroundColor: bg }}>
       <Button label={c.bookingBookRoom} onPress={() => router.push('/booking-room-select' as never)}/>
-      <Pressable accessibilityRole="button" onPress={() => router.replace('/(tabs)')} style={{ minHeight: 48, marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 1, borderColor: '#D6DCE8', backgroundColor: 'white' }}>
+      <Pressable accessibilityRole="button" onPress={() => router.replace('/(tabs)')} style={{ minHeight: 48, marginTop: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 1, borderColor: darkMode ? '#374151' : '#D6DCE8', backgroundColor: surface }}>
         <Text maxFontSizeMultiplier={1.15} style={{ color: ink, fontSize: 14, fontFamily: font(locale) }}>{c.bookingHome}</Text>
       </Pressable>
     </View>

@@ -23,6 +23,7 @@ export default function ScholarshipRegistrationList() {
   const token = useAppStore((state) => state.token);
   const setToken = useAppStore((state) => state.setToken);
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const t = getTranslations(locale);
   const [items, setItems] = useState<ScholarshipRegistration[]>([]);
   const skipRef = useRef(0);
@@ -67,7 +68,7 @@ export default function ScholarshipRegistrationList() {
           ListEmptyComponent={loading ? <ActivityIndicator style={{ marginTop: 42 }} color={requestColors.blue} /> : (
             <View style={{ alignItems: 'center', paddingVertical: 42 }}>
               <MaterialCommunityIcons name="school-outline" size={38} color="#A9B5C8" />
-              <Text style={{ marginTop: 10, color: '#65748A', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.noScholarshipRegistrations}</Text>
+              <Text style={{ marginTop: 10, color: darkMode ? '#9CA3AF' : '#65748A', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.noScholarshipRegistrations}</Text>
             </View>
           )}
           renderItem={({ item }) => (
@@ -76,12 +77,12 @@ export default function ScholarshipRegistrationList() {
                 <Text style={{ flex: 1, color: requestColors.ink, fontFamily: 'JakartaSans-Bold', fontSize: 16, marginRight: 8 }}>{t[typeKeys[item.scholarship_type]]}</Text>
                 <StatusBadge status={item.status} label={t[statusKeys[item.status]]} />
               </View>
-              <Text style={{ color: '#65748A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 6 }}>{t.academicYear}: {item.academic_year} · {t.submittedOn} {dateLabel(item.created_at.slice(0, 10), locale)}</Text>
+              <Text style={{ color: darkMode ? '#9CA3AF' : '#65748A', fontFamily: 'JakartaSans', fontSize: 16, marginTop: 6 }}>{t.academicYear}: {item.academic_year} · {t.submittedOn} {dateLabel(item.created_at.slice(0, 10), locale)}</Text>
               <View style={{ flexDirection: 'row', marginTop: 7 }}>
-                <View style={{ flex: 1 }}><Text style={{ color: '#8793A4', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.fullName}</Text><Text style={{ color: '#39485E', fontFamily: 'JakartaSans-SemiBold', fontSize: 16 }}>{item.full_name}</Text></View>
-                {item.scholarship_type === 'merit' ? <View style={{ flex: 1 }}><Text style={{ color: '#8793A4', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.academicAverage}</Text><Text style={{ color: '#39485E', fontFamily: 'JakartaSans-SemiBold', fontSize: 16 }}>{item.academic_average ?? '—'}</Text></View> : null}
+                <View style={{ flex: 1 }}><Text style={{ color: darkMode ? '#9CA3AF' : '#8793A4', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.fullName}</Text><Text style={{ color: darkMode ? '#F9FAFB' : '#39485E', fontFamily: 'JakartaSans-SemiBold', fontSize: 16 }}>{item.full_name}</Text></View>
+                {item.scholarship_type === 'merit' ? <View style={{ flex: 1 }}><Text style={{ color: darkMode ? '#9CA3AF' : '#8793A4', fontFamily: 'JakartaSans', fontSize: 16 }}>{t.academicAverage}</Text><Text style={{ color: darkMode ? '#F9FAFB' : '#39485E', fontFamily: 'JakartaSans-SemiBold', fontSize: 16 }}>{item.academic_average ?? '—'}</Text></View> : null}
               </View>
-              <Text numberOfLines={2} style={{ color: '#617087', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 14, marginTop: 7 }}>{item.status === 'pending' ? t.scholarshipPendingNote : `${t.reviewNote}: ${item.review_comment ?? t.noReviewComment}`}</Text>
+              <Text numberOfLines={2} style={{ color: darkMode ? '#D1D5DB' : '#617087', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 14, marginTop: 7 }}>{item.status === 'pending' ? t.scholarshipPendingNote : `${t.reviewNote}: ${item.review_comment ?? t.noReviewComment}`}</Text>
             </RequestCard>
           )}
           ListFooterComponent={loading && items.length > 0 ? <ActivityIndicator style={{ marginVertical: 12 }} color={requestColors.blue} /> : hasMore && items.length > 0 ? <Text style={{ textAlign: 'center', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 16, paddingVertical: 8 }}>{t.scrollForMore}</Text> : undefined}

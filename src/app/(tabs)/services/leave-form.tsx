@@ -41,6 +41,7 @@ export default function LeaveRequestForm() {
   const token = useAppStore((state) => state.token);
   const setToken = useAppStore((state) => state.setToken);
   const locale = useAppStore((state) => state.locale);
+  const darkMode = useAppStore((state) => state.darkMode);
   const t = getTranslations(locale);
   const [leaveType, setLeaveType] = useState<LeaveType | ''>(existing?.leave_type ?? '');
   const [startDate, setStartDate] = useState(existing?.start_date ?? '');
@@ -159,7 +160,7 @@ export default function LeaveRequestForm() {
               <DatePickerField label={t.startDate} value={startDate} onChange={(value) => update('start_date', value)} placeholder={t.datePlaceholder} error={errors.start_date} />
               <DatePickerField label={t.endDate} value={endDate} onChange={(value) => update('end_date', value)} placeholder={t.datePlaceholder} error={errors.end_date} />
             </View>
-            {days !== null && days > 0 ? <Text style={{ alignSelf: 'flex-start', marginTop: -5, marginBottom: 10, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, color: requestColors.blue, backgroundColor: '#EAF0FF', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.totalDays}: {days}</Text> : null}
+            {days !== null && days > 0 ? <Text style={{ alignSelf: 'flex-start', marginTop: -5, marginBottom: 10, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, color: requestColors.blue, backgroundColor: darkMode ? '#172554' : '#EAF0FF', fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{t.totalDays}: {days}</Text> : null}
             <Field label={t.reason} value={reason} onChangeText={(value) => update('reason', value)} multiline maxLength={REQUEST_VALIDATION.reasonMax} error={errors.reason} />
             <Text style={{ alignSelf: 'flex-end', color: '#8C96A6', fontFamily: 'JakartaSans', fontSize: 16, marginTop: -7, marginBottom: 12 }}>{reason.length}/{REQUEST_VALIDATION.reasonMax}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
@@ -169,10 +170,10 @@ export default function LeaveRequestForm() {
             {attachments.map((url) => {
               const name = decodeURIComponent(url.split('/').at(-1) ?? url);
               return (
-                <View key={url} style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, borderRadius: 9, backgroundColor: '#F0F3FA', marginBottom: 7 }}>
+                <View key={url} style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, borderRadius: 9, backgroundColor: darkMode ? '#1F2937' : '#F0F3FA', marginBottom: 7 }}>
                   <MaterialCommunityIcons name="paperclip" size={16} color={requestColors.blue} />
-                  <Text numberOfLines={1} style={{ flex: 1, marginLeft: 7, color: '#37465B', fontFamily: 'JakartaSans', fontSize: 16 }}>{name}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${t.remove} ${name}`} onPress={() => setAttachments((current) => current.filter((item) => item !== url))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="close" size={17} color="#64748B" /></Pressable>
+                  <Text numberOfLines={1} style={{ flex: 1, marginLeft: 7, color: darkMode ? '#D1D5DB' : '#37465B', fontFamily: 'JakartaSans', fontSize: 16 }}>{name}</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`${t.remove} ${name}`} onPress={() => setAttachments((current) => current.filter((item) => item !== url))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="close" size={17} color={darkMode ? '#9CA3AF' : '#64748B'} /></Pressable>
                 </View>
               );
             })}
@@ -181,7 +182,7 @@ export default function LeaveRequestForm() {
               <Text style={{ marginLeft: 5, color: requestColors.blue, fontFamily: 'JakartaSans-Bold', fontSize: 16 }}>{uploading ? t.uploading : t.addPhotoOrFile}</Text>
             </Pressable>
           </RequestCard>
-          <Text style={{ color: '#8894A5', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 14, marginHorizontal: 2 }}>{t.mockUploadNotice}</Text>
+          <Text style={{ color: darkMode ? '#9CA3AF' : '#8894A5', fontFamily: 'JakartaSans', fontSize: 16, lineHeight: 14, marginHorizontal: 2 }}>{t.mockUploadNotice}</Text>
           <View style={{ height: 10 }} />
           <PrimaryButton label={existing ? t.saveChanges : t.submitRequest} onPress={() => void submit()} loading={submitting} />
         </RequestScroll>

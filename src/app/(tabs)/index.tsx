@@ -209,6 +209,7 @@ export default function HomeScreen() {
   const token = useAppStore((state) => state.token);
   const toggleLocale = useAppStore((state) => state.toggleLocale);
   const storedUnreadCount = useAppStore((state) => state.unreadNotificationCount);
+  const darkMode = useAppStore((state) => state.darkMode);
   const copy = getTranslations(locale);
   const { data, error, isLoading, isRefreshing, refresh } = useHomeScreenData(token);
   const isKhmer = locale === 'kh';
@@ -255,7 +256,7 @@ export default function HomeScreen() {
 
   return (
     // Explicit style so layout does not depend on NativeWind being applied on native.
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#FFFFFF' }} edges={['top']}>
       <HomeHeader
         unreadCount={storedUnreadCount ?? data?.unreadCount ?? 0}
         greeting={copy.greeting}
@@ -265,7 +266,7 @@ export default function HomeScreen() {
         onNotificationsPress={() => router.push('/(tabs)/notifications')}
       />
       <ScrollView
-        style={{ flex: 1, backgroundColor: '#F8FAFC' }}
+        style={{ flex: 1, backgroundColor: darkMode ? '#000000' : '#F8FAFC' }}
         contentContainerStyle={{ paddingBottom: 116, flexGrow: 1 }}
         removeClippedSubviews={false}
         refreshControl={
@@ -323,7 +324,7 @@ export default function HomeScreen() {
 
         <View className="mx-5 mt-4 rounded-2xl bg-white px-3 pb-3 pt-3">
           <View className="mb-3 flex-row items-center justify-between">
-            <AppText role="sectionTitle" style={{ color: '#111827' }}>{copy.homeServicesTitle}</AppText>
+            <AppText role="sectionTitle" style={{ color: darkMode ? '#F9FAFB' : '#111827' }}>{copy.homeServicesTitle}</AppText>
             <Pressable onPress={() => router.push('/(tabs)/services')}>
               <AppText role="button" style={{ color: '#0866FF' }}>{copy.seeAll}</AppText>
             </Pressable>
@@ -337,7 +338,7 @@ export default function HomeScreen() {
 
         <View className="mx-5 mt-4">
           <View className="mb-2 flex-row items-center justify-between">
-            <AppText role="sectionTitle" style={{ color: '#111827' }}>{copy.homeNewsTitle}</AppText>
+            <AppText role="sectionTitle" style={{ color: darkMode ? '#F9FAFB' : '#111827' }}>{copy.homeNewsTitle}</AppText>
           </View>
 
           {isLoading ? (

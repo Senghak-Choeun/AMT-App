@@ -176,7 +176,7 @@ export default function SettingsScreen() {
     ? (profile?.full_name || t.settingsNameUnavailable)
     : (registrationName || profile?.full_name || t.settingsNameUnavailable);
   const loading = Boolean(token && !hasLoadedProfile && !hasRegistrationData && registrationResultToken !== token);
-  const background = darkMode ? '#111827' : '#F8FAFC';
+  const background = darkMode ? '#000000' : '#F8FAFC';
   const primaryText = darkMode ? '#F9FAFB' : '#101828';
   const detailHref = (section: string) => router.push({ pathname: '/(tabs)/settings/[section]', params: { section } });
 
@@ -320,14 +320,15 @@ function PressableStyleCard({
   label: string;
   onPress: () => void;
 }) {
+  const darkMode = useAppStore((state) => state.darkMode);
   const colors = status === 'pending'
-    ? ['#FFF7E8', '#FFFDF7'] as const
+    ? darkMode ? ['#292524', '#1C1917'] as const : ['#FFF7E8', '#FFFDF7'] as const
     : status === 'rejected'
-      ? ['#FFF0F0', '#FFFDFD'] as const
-      : ['#E8F3FC', '#F8FBFF'] as const;
+      ? darkMode ? ['#2B1717', '#1F1212'] as const : ['#FFF0F0', '#FFFDFD'] as const
+      : darkMode ? ['#172033', '#111827'] as const : ['#E8F3FC', '#F8FBFF'] as const;
 
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="mt-4 overflow-hidden rounded-2xl border border-[#DCEAF6]">
+    <Pressable accessibilityRole="button" onPress={onPress} className={`mt-4 overflow-hidden rounded-2xl border ${darkMode ? 'border-slate-700' : 'border-[#DCEAF6]'}`}>
       <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="px-4 py-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-full bg-white">

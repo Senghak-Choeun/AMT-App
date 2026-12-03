@@ -24,6 +24,7 @@ import type {
 } from '@/components/home/home.dto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getTranslations } from '@/i18n';
+import { useAppStore } from '@/store/useAppStore';
 import communityPhoto from '../../../assets/images/home/IMG_3255.jpg';
 import studentPhoto from '../../../assets/images/home/IMG_3256.jpg';
 import wellnessPhoto from '../../../assets/images/home/IMG_3257.jpg';
@@ -60,6 +61,7 @@ const CARD_GAP = 12;
 
 export function HighlightsCarousel({ events, token, locale }: HighlightsCarouselProps) {
   const router = useRouter();
+  const darkMode = useAppStore((state) => state.darkMode);
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<CarouselSlide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -222,7 +224,7 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                 overflow: 'hidden',
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: darkMode ? '#111827' : '#FFFFFF',
               }}
             >
               <Image
@@ -260,8 +262,8 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                   paddingTop: 12,
                   paddingBottom: Math.max(insets.bottom, 16),
                   borderTopWidth: StyleSheet.hairlineWidth,
-                  borderTopColor: '#E5E7EB',
-                  backgroundColor: '#FFFFFF',
+                  borderTopColor: darkMode ? '#374151' : '#E5E7EB',
+                  backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                 }}
               >
                 <Pressable
@@ -273,9 +275,9 @@ export function HighlightsCarousel({ events, token, locale }: HighlightsCarousel
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 1,
-                    borderColor: '#A7AFB8',
+                    borderColor: darkMode ? '#4B5563' : '#A7AFB8',
                     borderRadius: 10,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: darkMode ? '#111827' : '#FFFFFF',
                   }}
                 >
                   <Text className="font-khmer text-base font-medium text-slate-700">{copy.close}</Text>

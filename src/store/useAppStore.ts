@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
+import { Appearance, Platform } from 'react-native';
 
 import { getBackendHealth } from '@/services/api';
 import type { MemberProfile } from '@/services/service.dto';
@@ -9,6 +10,18 @@ type BackendStatus = 'idle' | 'loading' | 'online' | 'offline';
 export type Locale = 'en' | 'kh';
 
 const countedReadNotifications = new Set<string>();
+
+function applyDarkMode(darkMode: boolean) {
+  if (Platform.OS === 'web') {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', darkMode);
+      document.documentElement.classList.toggle('light', !darkMode);
+      document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
+    }
+    return;
+  }
+  Appearance.setColorScheme(darkMode ? 'dark' : 'light');
+}
 
 type AppState = {
   token: string | null;
@@ -115,7 +128,12 @@ export const useAppStore = create<AppState>((set) => ({
     void AsyncStorage.setItem('amt.locale', locale).catch(() => undefined);
     return { locale };
   }),
-  toggleDarkMode: () => set((state) => ({ darkMode: !state.darkMode })),
+  toggleDarkMode: () => set((state) => {
+    const darkMode = !state.darkMode;
+    applyDarkMode(darkMode);
+    void AsyncStorage.setItem('amt.darkMode', String(darkMode)).catch(() => undefined);
+    return { darkMode };
+  }),
   checkBackendHealth: async () => {
     set({ backendStatus: 'loading', backendMessage: null });
 
@@ -133,6 +151,19 @@ export const useAppStore = create<AppState>((set) => ({
     }
   },
 }));
+
+export async function hydrateDarkMode(): Promise<void> {
+  try {
+    const stored = await AsyncStorage.getItem('amt.darkMode');
+    const darkMode = stored === 'true';
+    applyDarkMode(darkMode);
+    if (stored === 'true' || stored === 'false') {
+      useAppStore.setState({ darkMode });
+    }
+  } catch {
+    applyDarkMode(false);
+  }
+}
 
 export async function hydrateLocale(): Promise<void> {
   try {
