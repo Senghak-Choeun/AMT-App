@@ -346,20 +346,43 @@ export function MyBookings() {
   const [items, setItems] = useState<Booking[]>([]);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const skipRef = useRef(0);
+  const hasMoreRef = useRef(true);
+  const loadingRef = useRef(false);
+  const requestIdRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const load = useCallback(async (reset = false) => {
+    if (loadingRef.current && !reset) return;
+    if (!reset && !hasMoreRef.current) return;
+    const requestId = ++requestIdRef.current;
+    loadingRef.current = true;
+    if (reset) {
+      skipRef.current = 0;
+      hasMoreRef.current = true;
+    }
     setLoading(true); setError('');
     try {
       const offset = reset ? 0 : skipRef.current;
-      const rows = await getMyBookings(token, tab === 'upcoming' ? { upcoming: true, skip: offset, limit: 20 } : { skip: offset, limit: 20 });
+      const limit = 20;
+      const rows = await getMyBookings(token, tab === 'upcoming' ? { upcoming: true, skip: offset, limit } : { skip: offset, limit });
+      if (requestId !== requestIdRef.current) return;
       const visible = tab === 'upcoming' ? rows : rows.filter(item => new Date(item.end_at).getTime() < Date.now());
       setItems(previous => reset ? visible : [...previous, ...visible]);
       skipRef.current = offset + rows.length;
-    } catch (e) { setError(e instanceof Error ? e.message : c.bookingNetworkError); }
-    finally { setLoading(false); }
-  }, [token, tab, c]);
+      hasMoreRef.current = rows.length === limit;
+    } catch (e) {
+      if (requestId === requestIdRef.current) {
+        hasMoreRef.current = false;
+        setError(e instanceof Error ? e.message : c.bookingNetworkError);
+      }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
+    }
+  }, [token, tab, c.bookingNetworkError]);
   useEffect(() => {
     const timer = setTimeout(() => void load(true), 0);
     return () => clearTimeout(timer);
@@ -399,7 +422,6 @@ export function MyBookings() {
           {canCancel ? <Pressable accessibilityRole="button" onPress={() => askCancel(booking)} style={{ minHeight: 48, marginTop: 12, padding: 12, backgroundColor: '#FDEBEC', borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#B42318', fontFamily: font(locale, true) }}>{booking.status === 'pending' ? c.bookingCancelRequest : c.bookingCancel}</Text></Pressable> : null}
         </View>;
       })}
-      {loading ? <Text style={{ color: muted, textAlign: 'center', padding: 12, fontFamily: font(locale) }}>{c.bookingLoading}</Text> : null}
       {error ? <View style={{ padding: 14, backgroundColor: '#FDEBEC', borderRadius: 14 }}><Text style={{ color: '#B42318', fontFamily: font(locale) }}>{error}</Text><Pressable onPress={() => void load(true)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: blue, fontFamily: font(locale, true) }}>{c.bookingRetry}</Text></Pressable></View> : null}
       {!loading && !items.length && !error ? <Text style={{ color: muted, textAlign: 'center', padding: 30, fontFamily: font(locale) }}>{c.bookingEmpty}</Text> : null}
     </ScrollView>

@@ -185,12 +185,8 @@ export default function SettingsDetailScreen() {
   }
 
   function updateDob(value: string) {
-    const digits = value.replace(/[^0-9]/g, '').slice(0, 8);
-    const formatted = digits.length > 4
-      ? `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
-      : digits.length > 2
-        ? `${digits.slice(0, 2)}-${digits.slice(2)}`
-        : digits;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    const formatted = match ? `${match[3]}-${match[2]}-${match[1]}` : '';
     setDateOfBirth(formatted);
     setDobError(validateDob(formatted));
   }
@@ -685,7 +681,7 @@ export default function SettingsDetailScreen() {
               <ProfileInput label={t.settingsName} value={fullName || registrationName || profile?.full_name || ''} onChangeText={updateName} placeholder={t.settingsNamePlaceholder} error={nameError} />
               <ProfileInput label={t.phone} value={phone || registrationPhone || profile?.phone || ''} onChangeText={updatePhone} keyboardType="phone-pad" placeholder={t.settingsPhonePlaceholder} error={phoneError} />
               <ProfileInput label={t.settingsAddress} value={address} onChangeText={updateAddress} placeholder={t.settingsCurrentAddressPlaceholder} error={addressError} />
-              <DatePickerField label={t.settingsDateOfBirth} value={dateOfBirth} onChange={updateDob} placeholder={t.settingsDobPlaceholder} error={dobError} />
+              <DatePickerField label={t.settingsDateOfBirth} value={dateOfBirthForPicker(dateOfBirth)} onChange={updateDob} placeholder={t.settingsDobPlaceholder} error={dobError} />
               {errorMessage ? <Text className="font-khmer text-[16px] text-red-600">{errorMessage}</Text> : null}
               <Pressable
                 disabled={saving || Boolean(nameError || phoneError || addressError || dobError)}
@@ -831,6 +827,11 @@ function normalizeDobForInput(value: string | null) {
   if (!value) return '';
   const isoMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})/.exec(value);
   return isoMatch ? `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}` : value;
+}
+
+function dateOfBirthForPicker(value: string) {
+  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
 }
 
 function EmptyState({ text }: { text: string }) {
