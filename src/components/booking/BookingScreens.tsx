@@ -346,19 +346,37 @@ export function MyBookings() {
   const [items, setItems] = useState<Booking[]>([]);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const skipRef = useRef(0);
+  const loadingRef = useRef(false);
+  const hasMoreRef = useRef(true);
+  const requestIdRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const load = useCallback(async (reset = false) => {
+    if (!reset && (loadingRef.current || !hasMoreRef.current)) return;
+    const requestId = ++requestIdRef.current;
+    if (reset) {
+      skipRef.current = 0;
+      hasMoreRef.current = true;
+    }
+    loadingRef.current = true;
     setLoading(true); setError('');
     try {
       const offset = reset ? 0 : skipRef.current;
       const rows = await getMyBookings(token, tab === 'upcoming' ? { upcoming: true, skip: offset, limit: 20 } : { skip: offset, limit: 20 });
+      if (requestId !== requestIdRef.current) return;
       const visible = tab === 'upcoming' ? rows : rows.filter(item => new Date(item.end_at).getTime() < Date.now());
       setItems(previous => reset ? visible : [...previous, ...visible]);
       skipRef.current = offset + rows.length;
-    } catch (e) { setError(e instanceof Error ? e.message : c.bookingNetworkError); }
-    finally { setLoading(false); }
+      hasMoreRef.current = rows.length === 20;
+    } catch (e) {
+      if (requestId === requestIdRef.current) setError(e instanceof Error ? e.message : c.bookingNetworkError);
+    } finally {
+      if (requestId === requestIdRef.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
+    }
   }, [token, tab, c]);
   useEffect(() => {
     const timer = setTimeout(() => void load(true), 0);
@@ -381,8 +399,10 @@ export function MyBookings() {
       {(['upcoming', 'past'] as const).map(value => <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: tab === value }} onPress={() => setTab(value)} style={{ flex: 1, minHeight: 44, borderRadius: 14, backgroundColor: tab === value ? surface : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: tab === value ? blue : ink, fontFamily: font(locale, true) }}>{value === 'upcoming' ? c.bookingUpcoming : c.bookingPast}</Text></Pressable>)}
     </View>
     <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 18 }} onScroll={({ nativeEvent }) => {
-      const nearBottom = nativeEvent.layoutMeasurement.height + nativeEvent.contentOffset.y >= nativeEvent.contentSize.height - 80;
-      if (nearBottom && !loading && items.length > 0) void load();
+      const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+      const canScroll = contentSize.height > layoutMeasurement.height + 1;
+      const nearBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 80;
+      if (canScroll && nearBottom && !loadingRef.current && hasMoreRef.current && items.length > 0) void load();
     }} scrollEventThrottle={350} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { skipRef.current = 0; setRefreshKey(key => key + 1); }}/>}>
       {items.map(booking => {
         const badge = statusStyle(booking.status);
