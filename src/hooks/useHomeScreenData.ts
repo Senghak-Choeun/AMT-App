@@ -74,7 +74,10 @@ export function useHomeScreenData(token: string | null): HomeScreenState {
 
   return {
     data: token && storedData?.token === token ? storedData.data : null,
-    error: Boolean(token && (failedToken === token || storedData?.token === token && storedData.data.errors.length > 0)),
+    error: Boolean(token && (
+      failedToken === token ||
+      storedData?.token === token && storedData.data.allRequestsFailed
+    )),
     isLoading: Boolean(token && storedData?.token !== token && failedToken !== token),
     isRefreshing: refreshing,
     refresh,
