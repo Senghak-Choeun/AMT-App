@@ -77,4 +77,4 @@ Set the event service's `.env` with a development `MONGODB_URI`, `MONGODB_DB_NAM
 uv run python -m app.seed_events
 ```
 
-The command inserts four published events, attaches the bundled demo photo to them, refreshes that photo on records previously created by the seed command, and fills in missing photos on other published events without replacing existing photos.
+The command copies the bundled demo photo from `assets/` into the active upload directory (including a mounted Docker volume), inserts four published events, attaches the photo to those records, refreshes it on previously seeded records, and fills in missing photos on other published events without replacing existing photos.

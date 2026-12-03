@@ -1,6 +1,7 @@
 import asyncio
 from datetime import datetime, timedelta
 from pathlib import Path
+from shutil import copyfile
 
 from app.core.config import settings
 from app.database.mongodb import close_db, init_db
@@ -12,6 +13,18 @@ from app.utils.helpers import utcnow
 SEED_CREATED_BY = "amt-event-seed"
 SEED_CREATED_BY_EMAIL = "events@amt.app"
 DEMO_IMAGE_NAME = "demo-event.jpg"
+
+
+def ensure_demo_image(upload_dir: str | Path = settings.UPLOAD_DIR) -> Path:
+    source = Path(__file__).resolve().parents[1] / "assets" / DEMO_IMAGE_NAME
+    if not source.is_file():
+        raise FileNotFoundError(f"Bundled seed event image is missing: {source}")
+
+    image_path = Path(upload_dir) / "events" / DEMO_IMAGE_NAME
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+    if not image_path.is_file():
+        copyfile(source, image_path)
+    return image_path
 
 
 def demo_image_url(public_base_url: str = settings.PUBLIC_BASE_URL) -> str:
@@ -71,9 +84,7 @@ def build_seed_events(now: datetime | None = None) -> list[EventCreate]:
 async def seed_events() -> tuple[int, int]:
     created = 0
     photos_assigned = 0
-    image_path = Path(settings.UPLOAD_DIR) / "events" / DEMO_IMAGE_NAME
-    if not image_path.is_file():
-        raise FileNotFoundError(f"Seed event image is missing: {image_path}")
+    ensure_demo_image()
     image_url = demo_image_url()
 
     try:
